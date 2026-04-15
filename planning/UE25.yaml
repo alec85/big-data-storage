@@ -1,0 +1,116 @@
+ue_id: UE25
+title: Entscheidungslogiken und Trade-offs
+block: F
+duration_min: 45
+position_in_block: 2
+core_question: Wie begruende ich eine Speicherentscheidung sauber und nachvollziehbar?
+prerequisite_knowledge: UE07 Auswahlkriterien, UE24 Architekturbeispiele
+learning_objectives:
+  - id: UE25-LO1
+    text: Die Studierenden koennen ein Entscheidungsraster fuer Storage ausfuellen.
+    bloom_level: Anwenden
+    priority: Muss
+  - id: UE25-LO2
+    text: Die Studierenden koennen Trade-offs argumentativ bewerten.
+    bloom_level: Bewerten
+    priority: Soll
+  - id: UE25-LO3
+    text: Die Studierenden koennen Alternativen vergleichend bewerten.
+    bloom_level: Vergleichen
+    priority: Soll
+  - id: UE25-LO4
+    text: Die Studierenden koennen Minimal- und Zielarchitektur unterscheiden.
+    bloom_level: Einordnen
+    priority: Nice
+core_vs_extension:
+  core:
+    - Entscheidungsraster
+    - Trade-offs explizit
+    - Minimal vs Zielarchitektur
+  extension:
+    - Migrationspfade als Randnotiz
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Entscheidungssituation
+    content: Fall: Reporting + Realtime Alerts
+    teaching_method: Kurzimpuls
+    media: Fallfolie
+  - from_min: 5
+    to_min: 15
+    phase_title: Entscheidungsraster
+    purpose: Struktur geben
+    content: Kriterien, Gewichtung, Mindestanforderungen
+    teaching_method: Kurzvortrag
+    media: Rasterfolie
+  - from_min: 15
+    to_min: 25
+    phase_title: Trade-offs
+    purpose: Argumentation ueben
+    content: Konsistenz vs Verfuegbarkeit, Kosten vs Latenz
+    teaching_method: Vergleich
+    media: Achsen-Diagramm
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: Abwaegen ueben
+    content: Trade-off-Debatte in Gruppen
+    teaching_method: Plenum
+    media: Leitfragen
+  - from_min: 33
+    to_min: 40
+    phase_title: Minimal vs Ziel
+    purpose: Architekturplanung
+    content: MVP-Architektur vs Zielbild
+    teaching_method: Kurzvortrag
+    media: Skizze
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Transfer sichern
+    content: Entscheide fuer einen Mini-Case
+    teaching_method: Einzelarbeit
+    media: Checkfolie
+interactive_elements:
+  - title: Trade-off-Debatte
+    type: Debatte/Abwaegung
+    duration_min: 8
+    related_learning_objectives:
+      - UE25-LO2
+    implementation_note: Zwei Gruppen argumentieren fuer C vs A
+knowledge_progress:
+  entry_anchor: Kriterienraster aus UE07
+  exit_check: Nenne ein Beispiel fuer Minimalarchitektur
+  optional_self_test: Welche Trade-offs dominieren bei Streaming?
+reader_chapter:
+  working_title: Entscheidungslogik fuer Storage-Architekturen
+  purpose: Begruendungssystematik liefern
+  section_outline:
+    - Kriterienraster und Gewichtung
+    - Trade-offs argumentieren
+    - Minimal- vs Zielarchitektur
+  planned_tables:
+    - Tabelle: Kriterienraster Muster
+  planned_figures:
+    - Abbildung: Minimal vs Zielarchitektur
+lecturer_briefing:
+  teaching_intent: Argumentationsfaehigkeit trainieren
+  narrative_arc: Raster -> Trade-offs -> Planung
+  timing_notes: Debatte strukturiert moderieren
+  likely_student_questions:
+    - Gibt es eine Musterloesung?
+  common_misconceptions:
+    - Trade-offs seien rein technische Entscheidungen
+  interaction_solution_notes: Argumente sammeln, nicht nur abstimmen
+  reduction_options_if_time_runs_short: Minimal/Ziel kurz als Skizze
+visualization_plan:
+  - type: Trade-off-Achse
+    purpose: Abwaegung sichtbar machen
+    where_used: Trade-offs Phase
+exam_relevance: Hoch
+dependencies_to_other_ues:
+  - UE07
+  - UE24
+assumptions:
+  - Studierende koennen einfache Bewertungskriterien anwenden

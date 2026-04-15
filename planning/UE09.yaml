@@ -1,0 +1,117 @@
+ue_id: UE09
+title: Key-Value Stores
+block: C
+duration_min: 45
+position_in_block: 2
+core_question: Warum sind Key-Value Stores so skalierbar, und wo liegen ihre Grenzen?
+prerequisite_knowledge: UE03 Partitionierung, UE08 NoSQL-Ueberblick
+learning_objectives:
+  - id: UE09-LO1
+    text: Die Studierenden koennen die Key-Value API und deren Eigenschaften erklaeren.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE09-LO2
+    text: Die Studierenden koennen die Partitionierung via Consistent Hashing beschreiben.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE09-LO3
+    text: Die Studierenden koennen die Grundidee von Vektoruhren/Versionierung skizzieren.
+    bloom_level: Verstehen
+    priority: Soll
+  - id: UE09-LO4
+    text: Die Studierenden koennen Einsatzszenarien fuer Key-Value Stores ableiten.
+    bloom_level: Anwenden
+    priority: Soll
+core_vs_extension:
+  core:
+    - Key-Value API (get/put/delete)
+    - Skalierung durch Hashing
+    - Grenzen (keine komplexen Abfragen)
+  extension:
+    - Vektoruhren als Konfliktloesung
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Use Case setzen
+    content: Session Store fuer Web-App
+    teaching_method: Kurzimpuls
+    media: Szenariofolie
+  - from_min: 5
+    to_min: 15
+    phase_title: API und Eigenschaften
+    purpose: Konzept klarmachen
+    content: get/put, einfache Modelle, niedrige Latenz
+    teaching_method: Kurzvortrag
+    media: API-Box
+  - from_min: 15
+    to_min: 25
+    phase_title: Partitionierung
+    purpose: Skalierung verstehen
+    content: Consistent Hashing, virtuelle Nodes
+    teaching_method: Skizze
+    media: Ringdiagramm
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: Verteilung ueben
+    content: Keys auf Nodes verteilen
+    teaching_method: Gruppenarbeit
+    media: Arbeitsfolie
+  - from_min: 33
+    to_min: 40
+    phase_title: Konfliktloesung
+    purpose: Grenzen und Konsistenz
+    content: Vektoruhren, Last-Write-Wins
+    teaching_method: Kurzvortrag
+    media: Zeitlinien
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Kernideen sichern
+    content: Mini-Check (API und Grenzen)
+    teaching_method: Einzelarbeit
+    media: Checkfolie
+interactive_elements:
+  - title: Key-Distribution
+    type: Mini-Entscheidungsbaum
+    duration_min: 8
+    related_learning_objectives:
+      - UE09-LO2
+    implementation_note: 6 Keys, 3 Nodes, Ring einzeichnen
+knowledge_progress:
+  entry_anchor: Consistent Hashing aus UE03
+  exit_check: Warum sind range queries schwierig?
+  optional_self_test: Wozu dienen Vektoruhren?
+reader_chapter:
+  working_title: Key-Value Stores in der Praxis
+  purpose: Skalierungsmotiv und Grenzen klar darstellen
+  section_outline:
+    - API und Modell
+    - Verteilung und Ringmodell
+    - Konsistenz und Konflikte
+    - Typische Use Cases
+  planned_tables:
+    - Tabelle: Starke/Schwache Seiten
+  planned_figures:
+    - Abbildung: Consistent Hashing Ring
+lecturer_briefing:
+  teaching_intent: Skalierung erklaeren ohne Detailtiefe
+  narrative_arc: Use Case -> API -> Verteilung -> Grenzen
+  timing_notes: Vektoruhren nur konzeptionell
+  likely_student_questions:
+    - Kann man mit Key-Value auch Abfragen bauen?
+  common_misconceptions:
+    - Key-Value bedeutet immer eventual consistency
+  interaction_solution_notes: Key-Verteilung benoetigt nicht exakt, nur Prinzip
+  reduction_options_if_time_runs_short: Vektoruhren streichen
+visualization_plan:
+  - type: Ringdiagramm
+    purpose: Verteilung und Rebalancing erklaeren
+    where_used: Partitionierung Phase
+exam_relevance: Mittel
+dependencies_to_other_ues:
+  - UE03
+  - UE12
+assumptions:
+  - Hashing-Grundidee bekannt

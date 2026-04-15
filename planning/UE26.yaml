@@ -1,0 +1,116 @@
+ue_id: UE26
+title: Wiederholung und Vergleichslogik
+block: F
+duration_min: 45
+position_in_block: 3
+core_question: Wie haengen die Konzepte zusammen und worin unterscheiden sie sich?
+prerequisite_knowledge: Alle vorherigen UEs
+learning_objectives:
+  - id: UE26-LO1
+    text: Die Studierenden koennen Kernbegriffe aus allen Bloecken wiedergeben.
+    bloom_level: Erinnern
+    priority: Muss
+  - id: UE26-LO2
+    text: Die Studierenden koennen Vergleichstabellen vervollstaendigen.
+    bloom_level: Anwenden
+    priority: Soll
+  - id: UE26-LO3
+    text: Die Studierenden koennen typische Misskonzepte korrigieren.
+    bloom_level: Analysieren
+    priority: Soll
+  - id: UE26-LO4
+    text: Die Studierenden koennen Verknuepfungen zwischen Storage und Processing erklaeren.
+    bloom_level: Verstehen
+    priority: Nice
+core_vs_extension:
+  core:
+    - Wiederholung der Kernbegriffe
+    - Vergleichstabellen
+    - Korrektur von Misskonzepten
+  extension:
+    - Ausblick auf aktuelle Trends
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Aktivieren
+    content: Schnellrunde: 5 Begriffe definieren
+    teaching_method: Plenum
+    media: Schnellfragen
+  - from_min: 5
+    to_min: 15
+    phase_title: Kernbegriffe
+    purpose: Wiederholung
+    content: CAP, HDFS, Object Store, NoSQL-Typen
+    teaching_method: Kurzvortrag
+    media: Uebersicht
+  - from_min: 15
+    to_min: 25
+    phase_title: Vergleichstabellen
+    purpose: Vergleichslogik
+    content: DFS vs Object, NoSQL-Typen, MapReduce vs DAG
+    teaching_method: Gefuehrte Uebung
+    media: Tabellenfolie
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: Selbstcheck
+    content: Vergleichstabelle vervollstaendigen
+    teaching_method: Einzelarbeit
+    media: Arbeitsfolie
+  - from_min: 33
+    to_min: 40
+    phase_title: Misskonzepte
+    purpose: Korrektur
+    content: 3 typische Irrtuemer diskutieren
+    teaching_method: Diskussion
+    media: Stichpunkte
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Abschlusscheck
+    content: 3-2-1 Rueckblick
+    teaching_method: Einzelreflexion
+    media: Checkfolie
+interactive_elements:
+  - title: Vergleichstabelle ausfuellen
+    type: Selbstcheck
+    duration_min: 8
+    related_learning_objectives:
+      - UE26-LO2
+    implementation_note: 1 Tabelle, 6 Felder ausfuellen
+knowledge_progress:
+  entry_anchor: Gesamte Veranstaltung
+  exit_check: Nenne einen Unterschied DFS vs Object Store
+  optional_self_test: Welche NoSQL-Familie passt zu Zeitreihen?
+reader_chapter:
+  working_title: Wiederholung und Vergleich
+  purpose: Klausurorientierte Verdichtung
+  section_outline:
+    - Kernbegriffe kompakt
+    - Vergleichstabellen
+    - Typische Fehler
+  planned_tables:
+    - Tabelle: NoSQL-Vergleich
+    - Tabelle: DFS vs Object
+  planned_figures:
+    - Abbildung: Zusammenhaenge im Stack
+lecturer_briefing:
+  teaching_intent: Klausurrelevante Verdichtung ohne neue Inhalte
+  narrative_arc: Aktivieren -> Vergleichen -> Korrigieren
+  timing_notes: Diskussionen kurz halten
+  likely_student_questions:
+    - Was ist klausurrelevant?
+  common_misconceptions:
+    - NoSQL bedeutet immer Eventual Consistency
+  interaction_solution_notes: Antworten einsammeln, dann korrigieren
+  reduction_options_if_time_runs_short: Misskonzepte kuerzen
+visualization_plan:
+  - type: Vergleichstabellen
+    purpose: Wissen strukturieren
+    where_used: Vergleichsphase
+exam_relevance: Sehr hoch
+dependencies_to_other_ues:
+  - UE27
+assumptions:
+  - Studierende haben eigene Notizen

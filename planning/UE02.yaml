@@ -1,0 +1,118 @@
+ue_id: UE02
+title: Daten, Workloads und Zugriffsmuster
+block: A
+duration_min: 45
+position_in_block: 2
+core_question: Wie bestimmen Datenform und Zugriffsmuster die Speicherwahl?
+prerequisite_knowledge: UE01 Grundbegriffe, Basiswissen relationale Tabellen
+learning_objectives:
+  - id: UE02-LO1
+    text: Die Studierenden koennen Datenformen (tabellarisch, semi-strukturiert, unstrukturiert) beschreiben.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE02-LO2
+    text: Die Studierenden koennen Zugriffsmuster (point/range/append, read/write) zu Workloads zuordnen.
+    bloom_level: Anwenden
+    priority: Muss
+  - id: UE02-LO3
+    text: Die Studierenden koennen die Auswirkungen von OLTP/OLAP auf Speicherentscheidungen analysieren.
+    bloom_level: Analysieren
+    priority: Soll
+  - id: UE02-LO4
+    text: Die Studierenden koennen typische Skalierungstreiber benennen.
+    bloom_level: Verstehen
+    priority: Nice
+core_vs_extension:
+  core:
+    - Datenformen und ihre Folgen fuer Speicher
+    - Zugriffsmuster als Entscheidungskriterium
+    - OLTP vs OLAP
+  extension:
+    - Datenwachstum und Datenlebenszyklus
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Kontext herstellen
+    content: Beispiel-Use-Case (E-Commerce Logs + Transaktionen)
+    teaching_method: Kurzimpuls
+    media: Beispiel-Slide
+  - from_min: 5
+    to_min: 15
+    phase_title: Datenformen
+    purpose: Begriffe klaeren
+    content: Tabellarisch, semi-strukturiert, unstrukturiert mit Beispielen
+    teaching_method: Kurzvortrag
+    media: Vergleichstabelle
+  - from_min: 15
+    to_min: 25
+    phase_title: Zugriffsmuster
+    purpose: Muster und Konsequenzen verstehen
+    content: Point Lookup, Range Scan, Append, Batch Reads
+    teaching_method: Erklaerung mit Mini-Beispiel
+    media: Zugriffsmuster-Diagramm
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: Zuordnung ueben
+    content: Zugriffsmuster zu Datenfaellen zuordnen
+    teaching_method: Gruppenarbeit, Kurzfeedback
+    media: Karten/Slides
+  - from_min: 33
+    to_min: 40
+    phase_title: OLTP vs OLAP
+    purpose: Storage-Konsequenzen herausarbeiten
+    content: Schreib- vs leseintensiv, Normalisierung vs Denormalisierung
+    teaching_method: Vergleich
+    media: OLTP/OLAP Gegenueberstellung
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Kernpunkte festigen
+    content: 3-2-1 Rueckblick
+    teaching_method: Einzelreflexion
+    media: Checkliste
+interactive_elements:
+  - title: Zugriffsmuster zuordnen
+    type: Vergleichsaufgabe
+    duration_min: 8
+    related_learning_objectives:
+      - UE02-LO2
+    implementation_note: 4 Kurzfaelle, Zuordnung im Team
+knowledge_progress:
+  entry_anchor: Bezug auf Big-Data-Stack Ebene Storage
+  exit_check: Nenne je ein Beispiel fuer point und range access
+  optional_self_test: Welches Zugriffsmuster dominiert bei Zeitreihen?
+reader_chapter:
+  working_title: Datenformen und Zugriffsmuster
+  purpose: Verstehen, wie Datenform Workload und Speicherwahl beeinflusst
+  section_outline:
+    - Datenformen und Beispiele
+    - Zugriffsmuster und Kosten
+    - OLTP vs OLAP als Leitunterscheidung
+  planned_tables:
+    - Tabelle: Zugriffsmuster mit Beispielsystemen
+  planned_figures:
+    - Abbildung: OLTP/OLAP Achse
+lecturer_briefing:
+  teaching_intent: Zugriffsmuster als zentrales Auswahlkriterium etablieren
+  narrative_arc: Vom Use Case zu Datenform, dann zu Zugriffsmuster
+  timing_notes: Interaktion strikt begrenzen, sonst Zeitdruck
+  likely_student_questions:
+    - Warum sind Range Scans teurer?
+    - Gibt es Systeme fuer beides?
+  common_misconceptions:
+    - Datenform bestimmt automatisch das System
+    - OLAP sei nur BI
+  interaction_solution_notes: Es gibt oft mehrere plausible Zuordnungen, Begruendung zaehlt
+  reduction_options_if_time_runs_short: OLTP/OLAP nur verbal, ohne Tiefe
+visualization_plan:
+  - type: Zugriffsmuster-Iconset
+    purpose: Unterschiede visuell verankern
+    where_used: Zugriffsmuster Phase
+exam_relevance: Mittel (Grundlage fuer spaetere Entscheidungen)
+dependencies_to_other_ues:
+  - UE01
+  - UE03
+assumptions:
+  - Beispiele aus E-Commerce/Log-Analytics sind bekannt genug

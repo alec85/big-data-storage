@@ -1,0 +1,314 @@
+---
+title: "UE02: Daten, Workloads und Zugriffsmuster"
+subtitle: "Block A · Orientierung und Fundament"
+author: "Big Data Storage"
+date: ""
+format:
+  revealjs:
+    theme: default
+    css: ["../../templates/slides/theme.css"]
+    slide-number: true
+    transition: fade
+    center: false
+    width: 1280
+    height: 720
+    margin: 0.08
+---
+
+## Einstieg: Zwei Datenwelten, ein System
+
+::: {.split}
+::: {.card}
+**Transaktionen**  
+- 800 Bestellungen/Minute
+- kleine Writes, strenge Konsistenz
+- klare Tabellenstruktur
+:::
+
+::: {.card}
+**Clickstream-Logs**  
+- 2 Mio Events/Minute
+- append-only, Analyse spaeter
+- JSON mit wechselnden Feldern
+:::
+:::
+
+::: notes
+Einstieg als konkreter Spannungsbogen: gleiche Plattform, aber gegensaetzliche Anforderungen.
+:::
+
+## Leitfrage und Lernziele
+
+::: {.grid-3}
+::: {.card}
+**Leitfrage**  
+Wie bestimmen Datenform und Zugriffsmuster die Speicherwahl?
+:::
+
+::: {.card}
+**Lernziel 1**  
+Datenformen beschreiben und einordnen.
+:::
+
+::: {.card}
+**Lernziel 2**  
+Zugriffsmuster zu Workloads zuordnen.
+:::
+:::
+
+::: notes
+Kurz halten, kein Vorlesen. Nur Orientierung.
+:::
+
+## Spannungsaufbau: Falsche Speicherwahl
+
+::: {.block}
+**Symptome**: Latenzspitzen, teure Scans, unkontrollierte Kosten, fehlende Sicht auf Daten.
+:::
+
+::: {.muted}
+Ursache ist selten das "falsche Tool" – meistens das falsche Verständnis von Datenform und Zugriff.
+:::
+
+## Datenformen: Struktur entscheidet Aufwand
+
+::: {.grid-3}
+::: {.card}
+**Tabellarisch**  
+feste Spalten, klare Beziehungen
+:::
+
+::: {.card}
+**Semi-strukturiert**  
+JSON, variable Felder
+:::
+
+::: {.card}
+**Unstrukturiert**  
+Bilder, Audio, Videos
+:::
+:::
+
+::: notes
+Jede Karte kurz mit Beispiel: Bestellung, Log, Bild.
+:::
+
+## Datenformen und Speicherfolgen
+
+::: {.matrix}
+| Datenform | Typisches Beispiel | Speicherfolge |
+|---|---|---|
+| Tabellarisch | Bestellungen | Schema, Joins, Transaktionen |
+| Semi-strukturiert | Logs, Events | flexible Struktur, Indizes |
+| Unstrukturiert | Media, Archive | Metadaten + Object Storage |
+:::
+
+## Ausgearbeitetes Fallbeispiel: ShopNow (Teil 1)
+
+::: {.card}
+**Dateninventar**
+- **Orders**: 50 GB/Tag, OLTP, sehr kleine Writes
+- **Events**: 1.4 TB/Tag, append-only, Batch-Analysen
+- **Media**: 6 TB/Tag, grosse Objekte, seltene Reads
+:::
+
+::: notes
+Zahlen nur als Eindruck. Fokus auf Heterogenitaet.
+:::
+
+## ShopNow (Teil 2): Dominante Zugriffe
+
+::: {.grid-3}
+::: {.card}
+**Orders**  
+Point Lookups + Updates
+:::
+
+::: {.card}
+**Events**  
+Append + Range Scans
+:::
+
+::: {.card}
+**Media**  
+Large Object Reads
+:::
+:::
+
+## Zugriffsmuster: Das Nutzungsprofil
+
+::: {.grid-2}
+::: {.card}
+**Point Lookup**  
+Ein Key, niedrige Latenz
+:::
+
+::: {.card}
+**Range Scan**  
+Bereich lesen, Index entscheidend
+:::
+
+::: {.card}
+**Append**  
+Sequenzielles Schreiben
+:::
+
+::: {.card}
+**Batch Read**  
+Grosse, sequenzielle Lesejobs
+:::
+:::
+
+::: notes
+Hier klar verankern: Zugriffsmuster als Entscheidungskern.
+:::
+
+## Visualisierung 1: Zugriffsmuster als Kostenprofil
+
+```mermaid
+flowchart LR
+  A[Point Lookup] --> B[Indexstruktur]
+  C[Range Scan] --> D[Sortierung/Partition]
+  E[Append] --> F[Sequentielles Schreiben]
+  G[Batch Read] --> H[Durchsatz statt Latenz]
+```
+
+## Strukturdiagramm: Datenform → Zugriff → Speicher
+
+```mermaid
+flowchart LR
+  A[Datenform] --> B[Zugriffsmuster]
+  B --> C[Speicherentscheidung]
+  A1[Tabellarisch] --> B1[Point/Update]
+  A2[Semi-strukturiert] --> B2[Append/Scan]
+  A3[Unstrukturiert] --> B3[Objektzugriff]
+  B1 --> C1[Transaktionales DBMS]
+  B2 --> C2[Column/DFS]
+  B3 --> C3[Object Store]
+```
+
+::: notes
+Das ist der zentrale Zusammenhang der UE: keine Tools, sondern Logik.
+:::
+
+## Interaktion: Zugriffsmuster zuordnen
+
+**Aufgabe**  
+Ordne jedem Szenario das dominierende Zugriffsmuster zu. Begruende in einem Satz.
+
+1. Live-Preisabfrage im Webshop
+2. Tagesreport mit Aggregationen
+3. Sensorwerte, 1 Event/Sekunde
+4. Bildarchiv mit gelegentlichen Downloads
+
+::: notes
+3 Minuten Einzelarbeit, danach kurze Zurufe.
+:::
+
+## Loesungshinweise zur Interaktion
+
+::: {.grid-2}
+::: {.card}
+**1** Point Lookup  
+Sofortige Antwort, Key-basiert
+:::
+
+::: {.card}
+**2** Batch Read / Range Scan  
+Grosse Zeitraeume, aggregiert
+:::
+
+::: {.card}
+**3** Append + Range Scan  
+Zeitreihe, spaetere Analyse
+:::
+
+::: {.card}
+**4** Object Read  
+Grosse Objekte, selten
+:::
+:::
+
+## OLTP vs OLAP: Unterschied im Ziel
+
+::: {.split}
+::: {.card}
+**OLTP**  
+Korrekte Transaktionen, niedrige Latenz
+:::
+
+::: {.card}
+**OLAP**  
+Analyse, Aggregationen, Durchsatz
+:::
+:::
+
+::: notes
+Nicht nur Tabelle, sondern Zielkonflikt klar machen.
+:::
+
+## OLTP vs OLAP: Konsequenz fuer Storage
+
+::: {.block}
+**OLTP** braucht strikte Konsistenz und schnelle Writes.  
+**OLAP** braucht effiziente Scans, oft denormalisiert.
+:::
+
+## Batch vs Streaming: Zeitachse der Verarbeitung
+
+```mermaid
+timeline
+  title Verarbeitung
+  Batch : grosse Datenmengen, spaeterer Lauf
+  Streaming : kontinuierlich, geringe Latenz
+```
+
+## Entscheidungslogik (kurz)
+
+::: {.grid-3}
+::: {.card}
+**1 Datenform**  
+Struktur und Variabilitaet
+:::
+
+::: {.card}
+**2 Zugriff**  
+Point / Range / Append / Batch
+:::
+
+::: {.card}
+**3 Speicher**  
+DBMS / DFS / Object Store
+:::
+:::
+
+## Transferfolie: Neues Szenario
+
+::: {.card}
+**Smart City**  
+- 30.000 Sensoren, 1 Event/5s
+- Dashboards in Minuten, nicht Sekunden
+- Langzeitarchiv fuer Forschung
+
+**Frage:** Welche Speicherlogik passt und warum?
+:::
+
+::: notes
+Transfer auf neues Szenario, kurze Sammelphase.
+:::
+
+## Wissenssicherung
+
+**Mini-Check (3-2-1)**
+
+- 3 Begriffe: Datenform, Zugriffsmuster, Speicherlogik
+- 2 Unterschiede: OLTP vs OLAP
+- 1 Entscheidung: Welche Speicherlogik fuer Logs?
+
+## Ausblick
+
+Naechste UE: Partitionierung und horizontale Skalierung als Antwort auf grosse Last.
+
+::: notes
+Bruecke zu UE03: Zugriffsmuster muessen skaliert werden.
+:::

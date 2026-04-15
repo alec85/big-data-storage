@@ -1,0 +1,115 @@
+ue_id: UE27
+title: Klausurvorbereitung und Ausblick
+block: F
+duration_min: 45
+position_in_block: 4
+core_question: Was genau wird in der Klausur erwartet und wie uebe ich sinnvoll?
+prerequisite_knowledge: UE26 Wiederholung
+learning_objectives:
+  - id: UE27-LO1
+    text: Die Studierenden koennen Klausurformate und Erwartungshorizont erklaeren.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE27-LO2
+    text: Die Studierenden koennen Beispielfragen strukturieren.
+    bloom_level: Anwenden
+    priority: Soll
+  - id: UE27-LO3
+    text: Die Studierenden koennen eine Transferaufgabe zu einer Architekturentscheidung loesen.
+    bloom_level: Anwenden
+    priority: Soll
+  - id: UE27-LO4
+    text: Die Studierenden koennen einen persoenlichen Lernplan ableiten.
+    bloom_level: Einordnen
+    priority: Nice
+core_vs_extension:
+  core:
+    - Klausurformate und Operatoren
+    - Beispielaufgaben
+    - Transferaufgabe
+  extension:
+    - Ausblick auf aktuelle Trends
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Erwartung klaeren
+    content: Rueckblick auf Blueprint
+    teaching_method: Kurzimpuls
+    media: Blueprint-Slide
+  - from_min: 5
+    to_min: 15
+    phase_title: Klausurformate
+    purpose: Transparenz
+    content: Reproduktion, Verstehen, Anwenden, Vergleichen
+    teaching_method: Erklaerung
+    media: Tabelle
+  - from_min: 15
+    to_min: 25
+    phase_title: Beispielaufgaben
+    purpose: Erwartung konkretisieren
+    content: 2-3 Beispielaufgaben besprechen
+    teaching_method: Diskussion
+    media: Aufgabenfolien
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: Uebung
+    content: Eine Frage strukturieren (Operatoren)
+    teaching_method: Einzelarbeit
+    media: Arbeitsfolie
+  - from_min: 33
+    to_min: 40
+    phase_title: Transferaufgabe
+    purpose: Entscheidung ueben
+    content: Mini-Case zur Speicherwahl
+    teaching_method: Kurzarbeit
+    media: Fallfolie
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Abschluss
+    content: Persoenlicher Lernplan (3 Prioritaeten)
+    teaching_method: Reflexion
+    media: Checkfolie
+interactive_elements:
+  - title: Klausurfrage strukturieren
+    type: Zuordnungsaufgabe
+    duration_min: 8
+    related_learning_objectives:
+      - UE27-LO2
+    implementation_note: Operatoren mit Beispielen matchen
+knowledge_progress:
+  entry_anchor: Wiederholung aus UE26
+  exit_check: Welche Operatoren dominieren?
+  optional_self_test: Nenne 2 klausurrelevante Vergleiche
+reader_chapter:
+  working_title: Klausurcheck und Selbststeuerung
+  purpose: Lernstrategien und Erwartung klarmachen
+  section_outline:
+    - Klausurformate und Operatoren
+    - Beispielaufgaben (kommentiert)
+    - Lernplan und Priorisierung
+  planned_tables:
+    - Tabelle: Operatoren und Erwartung
+  planned_figures:
+    - Abbildung: Lernplan-Template
+lecturer_briefing:
+  teaching_intent: Erwartungshorizont transparent machen
+  narrative_arc: Blueprint -> Beispiele -> Transfer -> Lernplan
+  timing_notes: Nicht zu viele Beispielaufgaben
+  likely_student_questions:
+    - Wie detailliert muessen Antworten sein?
+  common_misconceptions:
+    - Nur Definitionen reichen aus
+  interaction_solution_notes: Operatoren klar erklaeren
+  reduction_options_if_time_runs_short: Transferaufgabe kuerzen
+visualization_plan:
+  - type: Operatoren-Tabelle
+    purpose: Erwartung sichtbar machen
+    where_used: Klausurformate Phase
+exam_relevance: Sehr hoch
+dependencies_to_other_ues:
+  - UE26
+assumptions:
+  - Studierende haben bisherige Themen mitgeschrieben

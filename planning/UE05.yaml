@@ -1,0 +1,118 @@
+ue_id: UE05
+title: Storage-Paradigmen im Ueberblick
+block: B
+duration_min: 45
+position_in_block: 1
+core_question: Welche grundlegenden Speicherparadigmen gibt es und wofuer eignen sie sich?
+prerequisite_knowledge: UE01-UE04 Grundlagen zu Workloads und Trade-offs
+learning_objectives:
+  - id: UE05-LO1
+    text: Die Studierenden koennen Storage-Paradigmen (Block, File, Object, Key-Value, DB) benennen.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE05-LO2
+    text: Die Studierenden koennen File-, Object- und DB-basierte Systeme unterscheiden.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE05-LO3
+    text: Die Studierenden koennen typische Einsatzbereiche zuordnen.
+    bloom_level: Anwenden
+    priority: Soll
+  - id: UE05-LO4
+    text: Die Studierenden koennen Grenzen der Paradigmen nennen.
+    bloom_level: Analysieren
+    priority: Nice
+core_vs_extension:
+  core:
+    - Paradigmen als Ordnungsschema
+    - Unterschiede File/Object/DB
+    - Einsatzfelder
+  extension:
+    - Block Storage als Infrastruktur-Baustein
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Orientierung
+    content: Warum eine Klassifikation hilft
+    teaching_method: Impuls
+    media: Titel-Slide
+  - from_min: 5
+    to_min: 15
+    phase_title: Paradigmen-Set
+    purpose: Begriffe setzen
+    content: Block, File, Object, Key-Value, DB
+    teaching_method: Kurzvortrag
+    media: Uebersichtstabelle
+  - from_min: 15
+    to_min: 25
+    phase_title: File vs Object vs DB
+    purpose: Unterschiede konkretisieren
+    content: Namespace, Metadaten, Zugriff, Konsistenz
+    teaching_method: Vergleich
+    media: Vergleichsmatrix
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: Zuordnung ueben
+    content: Workloads auf Paradigmen abbilden
+    teaching_method: Partnerarbeit
+    media: Karten/Slide
+  - from_min: 33
+    to_min: 40
+    phase_title: Grenzen und Fallstricke
+    purpose: Einordnung schaerfen
+    content: Warum kein Paradigma alles kann
+    teaching_method: Kurzvortrag
+    media: Stichpunkte
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Fixierung
+    content: Mini-Selbsttest (3 Zuordnungen)
+    teaching_method: Einzelarbeit
+    media: Checkfolie
+interactive_elements:
+  - title: Systemkarten zuordnen
+    type: Zuordnungsaufgabe
+    duration_min: 8
+    related_learning_objectives:
+      - UE05-LO2
+    implementation_note: 6 Workloads, jeweils 1 Begruendung
+knowledge_progress:
+  entry_anchor: Bezug auf Workloads aus UE02
+  exit_check: Worin unterscheidet sich Object von File?
+  optional_self_test: Nenne ein Beispiel fuer Block Storage
+reader_chapter:
+  working_title: Storage-Paradigmen und Klassifikation
+  purpose: Ordnung schaffen und Entscheidung vorbereiten
+  section_outline:
+    - Warum Klassifikation notwendig ist
+    - Paradigmen im Ueberblick
+    - Vergleich File/Object/DB
+    - Grenzen und typische Fehler
+  planned_tables:
+    - Tabelle: Paradigmen vs Eigenschaften
+  planned_figures:
+    - Abbildung: Paradigmen-Landkarte
+lecturer_briefing:
+  teaching_intent: Systematische Sprache fuer spaetere Vergleiche aufbauen
+  narrative_arc: Klassifikation -> Vergleich -> Grenzen
+  timing_notes: Vergleichsmatrix nicht ueberladen
+  likely_student_questions:
+    - Ist ein Object Store nicht auch ein File System?
+    - Wo gehoert HDFS hin?
+  common_misconceptions:
+    - Paradigmen seien nur Marketingbegriffe
+  interaction_solution_notes: Mehrere Zuordnungen moeglich, Begruendung zaehlt
+  reduction_options_if_time_runs_short: Grenzen kuerzen
+visualization_plan:
+  - type: Vergleichsmatrix
+    purpose: Unterschiede sichtbar machen
+    where_used: File/Object/DB Phase
+exam_relevance: Mittel (Einordnung)
+dependencies_to_other_ues:
+  - UE02
+  - UE07
+assumptions:
+  - Keine Detailkenntnis von konkreten Systemen notwendig

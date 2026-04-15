@@ -1,0 +1,116 @@
+ue_id: UE17
+title: Object Stores
+block: D
+duration_min: 45
+position_in_block: 4
+core_question: Was macht Object Stores so skalierbar und preiswert?
+prerequisite_knowledge: UE05 Paradigmen, UE14-UE16 DFS
+learning_objectives:
+  - id: UE17-LO1
+    text: Die Studierenden koennen das Object-Store-Konzept (flacher Namespace, Objekte) erklaeren.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE17-LO2
+    text: Die Studierenden koennen Grundprinzipien von S3/Blob APIs beschreiben.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE17-LO3
+    text: Die Studierenden koennen SLA- und Durability-Begriffe einordnen.
+    bloom_level: Verstehen
+    priority: Soll
+  - id: UE17-LO4
+    text: Die Studierenden koennen typische Object-Store-Use-Cases benennen.
+    bloom_level: Anwenden
+    priority: Soll
+core_vs_extension:
+  core:
+    - Objektmodell und API
+    - Skalierung durch flachen Namespace
+    - SLA/Durability
+  extension:
+    - Versioning und Lifecycle Policies
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Use Case
+    content: Datenlake fuer Logdaten
+    teaching_method: Kurzimpuls
+    media: Szenariofolie
+  - from_min: 5
+    to_min: 15
+    phase_title: Object-Store-Konzept
+    purpose: Prinzip erklaeren
+    content: Objekte, Buckets, Metadaten
+    teaching_method: Kurzvortrag
+    media: Konzeptgrafik
+  - from_min: 15
+    to_min: 25
+    phase_title: API und Zugriff
+    purpose: Praxisbezug
+    content: PUT/GET/LIST, REST-Logik, Latenz
+    teaching_method: Erklaerung
+    media: API-Box
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: API-Operationen zuordnen
+    content: Operationen vs Aufgaben
+    teaching_method: Einzelarbeit
+    media: Zuordnungsslide
+  - from_min: 33
+    to_min: 40
+    phase_title: SLA und Durability
+    purpose: Begriffe einordnen
+    content: Verfuegbarkeit, 9s, Kosten
+    teaching_method: Kurzvortrag
+    media: Tabelle
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Kernideen sichern
+    content: Transferfrage (wann Object Store, wann DFS)
+    teaching_method: Reflexion
+    media: Checkfolie
+interactive_elements:
+  - title: API-Operationen zuordnen
+    type: Zuordnungsaufgabe
+    duration_min: 8
+    related_learning_objectives:
+      - UE17-LO2
+    implementation_note: 6 Aufgaben, 4 Operationen
+knowledge_progress:
+  entry_anchor: Paradigmen aus UE05
+  exit_check: Worin liegt der Unterschied zu File System?
+  optional_self_test: Was bedeutet 11x9 Durability?
+reader_chapter:
+  working_title: Object Stores und ihre API
+  purpose: Konzept, API und SLA sauber erklaeren
+  section_outline:
+    - Objektmodell und Metadaten
+    - API-Logik
+    - SLA, Durability, Kosten
+    - Einsatzszenarien
+  planned_tables:
+    - Tabelle: Object Store vs DFS (erste Gegenueberstellung)
+  planned_figures:
+    - Abbildung: Object-Store-Architektur (logisch)
+lecturer_briefing:
+  teaching_intent: Object Store als skalierbare Standardwahl in der Praxis
+  narrative_arc: Use Case -> Konzept -> API -> SLA
+  timing_notes: SLA-Zahlen nur als Prinzip, nicht merken lassen
+  likely_student_questions:
+    - Warum ist LIST oft langsam?
+  common_misconceptions:
+    - Object Store sei nur Cloud-File-System
+  interaction_solution_notes: Operationen anhand kurzer Tasks begruenden
+  reduction_options_if_time_runs_short: SLA-Teil kuerzen
+visualization_plan:
+  - type: Objektmodell-Grafik
+    purpose: Namespace und Metadaten verdeutlichen
+    where_used: Konzept-Phase
+exam_relevance: Mittel
+dependencies_to_other_ues:
+  - UE18
+assumptions:
+  - REST als Begriff ist bekannt

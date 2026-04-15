@@ -1,0 +1,116 @@
+ue_id: UE20
+title: HBase als storage-nahes System
+block: E
+duration_min: 45
+position_in_block: 2
+core_question: Wie funktioniert HBase als Wide-Column-Store auf HDFS?
+prerequisite_knowledge: UE11 Wide Column Stores, UE19 Hadoop-Oekosystem
+learning_objectives:
+  - id: UE20-LO1
+    text: Die Studierenden koennen HBase als Wide Column auf HDFS erklaeren.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE20-LO2
+    text: Die Studierenden koennen das HBase Datenmodell (Table/RowKey/Column Family) beschreiben.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE20-LO3
+    text: Die Studierenden koennen Einsatzszenarien fuer HBase ableiten.
+    bloom_level: Anwenden
+    priority: Soll
+  - id: UE20-LO4
+    text: Die Studierenden koennen Grenzen von HBase benennen.
+    bloom_level: Verstehen
+    priority: Nice
+core_vs_extension:
+  core:
+    - HBase und HDFS Zusammenspiel
+    - Datenmodell und RowKey-Design
+    - Einsatzszenarien
+  extension:
+    - Coprocessors als Randnotiz
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Use Case
+    content: Zeitreihen mit schneller Abfrage
+    teaching_method: Kurzimpuls
+    media: Szenariofolie
+  - from_min: 5
+    to_min: 15
+    phase_title: HBase Positionierung
+    purpose: Einordnung im Oekosystem
+    content: HBase auf HDFS, RegionServer, HMaster (konzeptionell)
+    teaching_method: Kurzvortrag
+    media: Architektur-Skizze
+  - from_min: 15
+    to_min: 25
+    phase_title: Datenmodell
+    purpose: RowKey und Column Families
+    content: RowKey-Design, Spaltenfamilien, Zeitschema
+    teaching_method: Erklaerung
+    media: Tabellen-Skizze
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: RowKey-Design ueben
+    content: RowKey fuer Zeitreihen entwerfen
+    teaching_method: Partnerarbeit
+    media: Arbeitsfolie
+  - from_min: 33
+    to_min: 40
+    phase_title: Einsatz und Grenzen
+    purpose: Einordnung
+    content: Random Reads, begrenzte Abfragen, kein SQL
+    teaching_method: Kurzvortrag
+    media: Liste
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Kernideen sichern
+    content: Mini-Check (Wofuer HBase?)
+    teaching_method: Reflexion
+    media: Checkfolie
+interactive_elements:
+  - title: RowKey-Design
+    type: Transferaufgabe
+    duration_min: 8
+    related_learning_objectives:
+      - UE20-LO2
+    implementation_note: Kriterien: Zeit, Region, Sensor-ID
+knowledge_progress:
+  entry_anchor: Wide Column Stores aus UE11
+  exit_check: Warum ist der RowKey so wichtig?
+  optional_self_test: Welche Abfragen sind schwer in HBase?
+reader_chapter:
+  working_title: HBase im Hadoop-Stack
+  purpose: Einordnung und Modellierungsprinzipien
+  section_outline:
+    - HBase Architekturueberblick
+    - Datenmodell und RowKey-Strategien
+    - Einsatzszenarien und Grenzen
+  planned_tables:
+    - Tabelle: HBase Stärken/Schwaechen
+  planned_figures:
+    - Abbildung: HBase auf HDFS
+lecturer_briefing:
+  teaching_intent: HBase als Beispiel fuer storage-nahe Systeme
+  narrative_arc: Einordnung -> Datenmodell -> Einsatz/Grenzen
+  timing_notes: Architektur nur konzeptionell
+  likely_student_questions:
+    - Ist HBase eine relationale DB?
+  common_misconceptions:
+    - HBase sei fuer Ad-hoc-Analytics gedacht
+  interaction_solution_notes: RowKey-Design begruenden lassen
+  reduction_options_if_time_runs_short: Architekturteil kuerzen
+visualization_plan:
+  - type: HBase-auf-HDFS Skizze
+    purpose: Einordnung im Stack
+    where_used: HBase Positionierung Phase
+exam_relevance: Mittel
+dependencies_to_other_ues:
+  - UE11
+  - UE19
+assumptions:
+  - Zeitreihen-Use-Case ist bekannt

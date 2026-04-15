@@ -1,0 +1,117 @@
+ue_id: UE15
+title: HDFS Architektur im Detail
+block: D
+duration_min: 45
+position_in_block: 2
+core_question: Wie arbeitet HDFS beim Lesen und Schreiben?
+prerequisite_knowledge: UE14 HDFS Grundmodell
+learning_objectives:
+  - id: UE15-LO1
+    text: Die Studierenden koennen die HDFS-Komponenten und Rollen darstellen.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE15-LO2
+    text: Die Studierenden koennen den Read- und Write-Path erklaeren.
+    bloom_level: Verstehen
+    priority: Soll
+  - id: UE15-LO3
+    text: Die Studierenden koennen die Replikationsstrategie beschreiben.
+    bloom_level: Verstehen
+    priority: Soll
+  - id: UE15-LO4
+    text: Die Studierenden koennen typische Failure Scenarios identifizieren.
+    bloom_level: Analysieren
+    priority: Nice
+core_vs_extension:
+  core:
+    - NameNode vs DataNode
+    - Read/Write Path
+    - Replikationslogik
+  extension:
+    - Secondary NameNode als Konzept (historisch)
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Fokus setzen
+    content: Frage: Was passiert bei write()?
+    teaching_method: Kurzimpuls
+    media: Leitfrage-Slide
+  - from_min: 5
+    to_min: 15
+    phase_title: Komponentenrollen
+    purpose: Rollen klar unterscheiden
+    content: NameNode, DataNode, Client
+    teaching_method: Kurzvortrag
+    media: Rollen-Diagramm
+  - from_min: 15
+    to_min: 25
+    phase_title: Read/Write Path
+    purpose: Datenfluss verstehen
+    content: Schrittfolge fuer Lesen und Schreiben
+    teaching_method: Ablaufskizze
+    media: Sequenzdiagramm
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: Ablauf rekonstruiert darstellen
+    content: Read/Write Path ordnen
+    teaching_method: Partnerarbeit
+    media: Kärtchen/Slide
+  - from_min: 33
+    to_min: 40
+    phase_title: Replikation
+    purpose: Fehlertoleranz verstehen
+    content: Replikationsfaktor, Rack-Awareness
+    teaching_method: Kurzvortrag
+    media: Skizze
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Kernpunkte sichern
+    content: Mini-Quiz zu Komponenten
+    teaching_method: Einzelarbeit
+    media: Checkfolie
+interactive_elements:
+  - title: Ablaufrekonstruktion
+    type: Ablaufrekonstruktion
+    duration_min: 8
+    related_learning_objectives:
+      - UE15-LO2
+    implementation_note: 6 Schritte mischen, Reihenfolge finden
+knowledge_progress:
+  entry_anchor: HDFS Grundmodell aus UE14
+  exit_check: Warum gibt es einen NameNode?
+  optional_self_test: Was bedeutet Rack-Awareness?
+reader_chapter:
+  working_title: HDFS Architektur und Datenfluss
+  purpose: Read/Write Path nachvollziehbar machen
+  section_outline:
+    - Rollen und Komponenten
+    - Read Path
+    - Write Path
+    - Replikationsstrategie
+  planned_tables:
+    - Tabelle: Rolle vs Verantwortung
+  planned_figures:
+    - Abbildung: Read/Write Sequenz
+lecturer_briefing:
+  teaching_intent: Konkreter Datenfluss ohne Implementierungsdetails
+  narrative_arc: Komponenten -> Read/Write -> Replikation
+  timing_notes: Ablaufdiagramm klar und langsam aufbauen
+  likely_student_questions:
+    - Was passiert bei NameNode-Ausfall?
+  common_misconceptions:
+    - NameNode speichert die Daten selbst
+  interaction_solution_notes: Reihenfolge begruenden lassen
+  reduction_options_if_time_runs_short: Replikation nur kurz
+visualization_plan:
+  - type: Sequenzdiagramm
+    purpose: Datenfluss visuell verankern
+    where_used: Read/Write Phase
+exam_relevance: Hoch
+dependencies_to_other_ues:
+  - UE14
+  - UE16
+assumptions:
+  - Sequenzdiagramme sind als Darstellungsform bekannt

@@ -1,0 +1,115 @@
+ue_id: UE11
+title: Wide Column Stores
+block: C
+duration_min: 45
+position_in_block: 4
+core_question: Wie funktionieren Column-Families und wofuer sind sie optimiert?
+prerequisite_knowledge: UE06 Datenmodelle, UE08 NoSQL-Ueberblick
+learning_objectives:
+  - id: UE11-LO1
+    text: Die Studierenden koennen die Architektur von Wide Column Stores beschreiben.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE11-LO2
+    text: Die Studierenden koennen typische Zugriffsmuster (wide rows, sparse columns) einordnen.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE11-LO3
+    text: Die Studierenden koennen HBase und Cassandra grob vergleichen.
+    bloom_level: Vergleichen
+    priority: Soll
+  - id: UE11-LO4
+    text: Die Studierenden koennen den Write-Path (LSM-Idee) als Motivation nennen.
+    bloom_level: Verstehen
+    priority: Nice
+core_vs_extension:
+  core:
+    - Column Families und Row Keys
+    - Zugriffsmuster und Performance
+    - HBase vs Cassandra (grob)
+  extension:
+    - LSM Tree als Hintergrund
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Use Case setzen
+    content: Sensorzeitreihen mit vielen Attributen
+    teaching_method: Kurzimpuls
+    media: Szenariofolie
+  - from_min: 5
+    to_min: 15
+    phase_title: Datenmodell
+    purpose: Column-Family-Konzept verstehen
+    content: Row Key, Column Family, Cell
+    teaching_method: Kurzvortrag
+    media: Tabellen-Skizze
+  - from_min: 15
+    to_min: 25
+    phase_title: Zugriffsmuster
+    purpose: Performance-Logik
+    content: Wide rows, sparse columns, Range by Row Key
+    teaching_method: Erklaerung
+    media: Zugriffsmuster-Grafik
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: Modellierung ueben
+    content: Column-Family-Design fuer Sensoren
+    teaching_method: Gruppenarbeit
+    media: Arbeitsfolie
+  - from_min: 33
+    to_min: 40
+    phase_title: Systeme
+    purpose: Einordnung HBase vs Cassandra
+    content: Master/RegionServer vs Peer-to-Peer (grob)
+    teaching_method: Vergleich
+    media: Gegenueberstellung
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Kernideen sichern
+    content: Kurzcheck (Row Key Bedeutung)
+    teaching_method: Einzelarbeit
+    media: Checkfolie
+interactive_elements:
+  - title: Column-Family-Design
+    type: Transferaufgabe
+    duration_min: 8
+    related_learning_objectives:
+      - UE11-LO2
+    implementation_note: Fokus auf Row Key und Family-Zuordnung
+knowledge_progress:
+  entry_anchor: Datenmodell-Logik aus UE06
+  exit_check: Warum ist der Row Key kritisch?
+  optional_self_test: Wann sind wide rows sinnvoll?
+reader_chapter:
+  working_title: Wide Column Stores und Zugriffsmuster
+  purpose: Datenmodell und Performance-Logik erklaeren
+  section_outline:
+    - Column Families und Row Keys
+    - Zugriffsmuster und Storage
+    - HBase vs Cassandra (Ueberblick)
+  planned_tables:
+    - Tabelle: HBase vs Cassandra (grob)
+  planned_figures:
+    - Abbildung: Wide-Row Beispiel
+lecturer_briefing:
+  teaching_intent: Modellierungsfehler vermeiden helfen
+  narrative_arc: Use Case -> Datenmodell -> Zugriffsmuster -> Systeme
+  timing_notes: LSM nur als Idee
+  likely_student_questions:
+    - Ist Wide Column nur eine Tabelle mit vielen Spalten?
+  common_misconceptions:
+    - Column Store gleich relationaler Column Store
+  interaction_solution_notes: Mehrere Row-Key-Optionen, Performance erklaeren
+  reduction_options_if_time_runs_short: Systemvergleich kuerzen
+visualization_plan:
+  - type: Wide-Row Skizze
+    purpose: Modell sichtbar machen
+    where_used: Datenmodell Phase
+exam_relevance: Mittel
+dependencies_to_other_ues:
+  - UE20
+assumptions:
+  - Studierende kennen Tabellenlogik

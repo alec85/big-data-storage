@@ -1,0 +1,118 @@
+ue_id: UE01
+title: Kursueberblick und Big-Data-Storage-Perspektive
+block: A
+duration_min: 45
+position_in_block: 1
+core_question: Warum ist Storage der Engpass und Strukturgeber fuer Big Data?
+prerequisite_knowledge: Grundlagen Dateisysteme und relationale Datenbanken (Konzeptniveau)
+learning_objectives:
+  - id: UE01-LO1
+    text: Die Studierenden koennen Big Data aus Storage-Sicht definieren und zentrale Treiber benennen.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE01-LO2
+    text: Die Studierenden koennen die Ebenen des Big-Data-Stacks (Storage, Syntax, Modelle, Verarbeitung) einordnen.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE01-LO3
+    text: Die Studierenden koennen OLTP/OLAP sowie Batch/Streaming als Workload-Typen unterscheiden.
+    bloom_level: Verstehen
+    priority: Soll
+  - id: UE01-LO4
+    text: Die Studierenden koennen die Blocklogik und den Lernpfad der Veranstaltung erklaeren.
+    bloom_level: Verstehen
+    priority: Nice
+core_vs_extension:
+  core:
+    - Big Data Stack als Landkarte
+    - Storage als Engpass und Enabler
+    - Workload-Typen (OLTP/OLAP, Batch/Streaming)
+  extension:
+    - Historische Einordnung von Big-Data-Architekturen
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg und Leitfrage
+    purpose: Motivation und Orientierung
+    content: Leitfrage, Kursziel, warum Storage hier im Fokus steht
+    teaching_method: Kurzimpuls
+    media: Titel-Slide, Tafelstichwort
+  - from_min: 5
+    to_min: 15
+    phase_title: Big Data aus Storage-Sicht
+    purpose: Begriffe und Treiber klaeren
+    content: Volumen, Vielfalt, Geschwindigkeit mit Storage-Beispielen
+    teaching_method: Kurzvortrag mit Beispiel
+    media: Diagramm, Zahlenbeispiel
+  - from_min: 15
+    to_min: 25
+    phase_title: Big-Data-Stack
+    purpose: Landkarte fuer die Veranstaltung
+    content: Ebenen Storage, Syntax, Modelle, Verarbeitung und typische Systeme
+    teaching_method: Strukturierte Erklaerung
+    media: Stack-Grafik
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: Aktive Einordnung
+    content: Stack-Karten sortieren (Systeme zu Ebenen)
+    teaching_method: Partnerarbeit, kurze Auswertung
+    media: Karten/Slide mit Systemliste
+  - from_min: 33
+    to_min: 40
+    phase_title: Kurspfad und Blocklogik
+    purpose: Orientierung fuer das Semester
+    content: Block A-F, Erwartung an Transfer und Klausur
+    teaching_method: Uebersicht
+    media: Kurslandkarte
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Fixierung der Kernbegriffe
+    content: Das solltest du jetzt koennen + Mini-Check
+    teaching_method: Einzelreflexion
+    media: Checkliste
+interactive_elements:
+  - title: Stack-Karten sortieren
+    type: Zuordnungsaufgabe
+    duration_min: 8
+    related_learning_objectives:
+      - UE01-LO2
+    implementation_note: 6-8 Karten mit Systemen, kurze Begruendung im Plenum
+knowledge_progress:
+  entry_anchor: Kurzer Bezug auf bekannte relationale DBs als Ausgangspunkt
+  exit_check: Drei Begriffe definieren lassen (Stack, OLTP, Batch)
+  optional_self_test: Welche Ebene gehoert zu JSON Schema?
+reader_chapter:
+  working_title: Big Data aus Storage-Sicht
+  purpose: Begriffe und Kurslandkarte erklaeren, keine Tooldetails
+  section_outline:
+    - Motivation: Warum Storage der Engpass ist
+    - Big-Data-Stack als Orientierung
+    - Workload-Typen und Konsequenzen
+    - Ausblick auf die Bloecke
+  planned_tables:
+    - Tabelle: Workload-Typen (OLTP/OLAP, Batch/Streaming)
+  planned_figures:
+    - Abbildung: Big-Data-Stack
+lecturer_briefing:
+  teaching_intent: Fokus auf Orientierung und gemeinsame Sprache
+  narrative_arc: Vom Problem (Skalierung) zur Landkarte (Stack) zum Kurspfad
+  timing_notes: Einstieg kurz halten, Interaktion diszipliniert timen
+  likely_student_questions:
+    - Warum nicht einfach relationale DBs skalieren?
+    - Was ist der Unterschied zwischen Batch und Streaming?
+  common_misconceptions:
+    - Big Data gleich nur grosse Datenmengen
+    - Storage sei austauschbar mit Verarbeitung
+  interaction_solution_notes: Systeme sind je Ebene diskutierbar, Ziel ist Begruendung
+  reduction_options_if_time_runs_short: Kurspfad nur verbal, ohne Detailfolie
+visualization_plan:
+  - type: Layered Stack Diagram
+    purpose: Visuelle Landkarte fuer die Veranstaltung
+    where_used: Big-Data-Stack Phase
+exam_relevance: Niedrig bis mittel (Begriffe, Kurslandkarte)
+dependencies_to_other_ues:
+  - UE02
+assumptions:
+  - Studierende kennen Grundbegriffe Dateisystem vs Datenbank

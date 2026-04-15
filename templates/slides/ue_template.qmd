@@ -1,0 +1,94 @@
+---
+title: "UE XX: Titel der Unterrichtseinheit"
+subtitle: "Block X · 45 Minuten"
+author: "Big Data Storage"
+date: "<Datum>"
+format:
+  revealjs:
+    theme: default
+    css: ["theme.css"]
+    slide-number: true
+    transition: fade
+    center: false
+    width: 1280
+    height: 720
+    margin: 0.08
+    title-slide-attributes:
+      data-background-color: "#f6f2ea"
+---
+
+## Titel und Einordnung
+
+::: {.block}
+**Leitfrage:** _<Kernproblem der UE>_  
+**Einordnung:** Block X · UE XX · Anschluss an UE YY
+:::
+
+::: {.footer}
+Big Data Storage
+:::
+
+## Lernziele
+
+Die Studierenden koennen ...
+
+- ... <Lernziel 1> (Bloom: <Level>)
+- ... <Lernziel 2> (Bloom: <Level>)
+- ... <Lernziel 3> (Bloom: <Level>)
+
+## Agenda
+
+::: {.outline}
+1. <Abschnitt 1>
+2. <Abschnitt 2>
+3. <Interaktion>
+4. <Wissenssicherung>
+:::
+
+## Kernkonzept
+
+::: {.block}
+**Begriff/Prinzip:** <Definition in 1-2 Saetzen>
+:::
+
+- Wozu dient es?
+- Welche Trade-offs entstehen?
+
+## Visualisierung (geplant)
+
+> _Hier eine Skizze/Diagramm/Matrix einbetten._
+
+## Beispiel / Mini-Case
+
+- Kontext: <Kurzfall>
+- Entscheidung: <Was ist die Frage?>
+- Begruendung: <1-2 Stichpunkte>
+
+## Interaktion
+
+**Format:** <Zuordnung / Vergleich / Entscheidungsbaum>  
+**Aufgabe:** <Kurzaufgabe in 1-2 Saetzen>  
+**Ziel:** <Lernzielbezug>
+
+## Vertiefung oder Transfer
+
+::: {.block}
+**Was bedeutet das fuer die Praxis?**  
+<1-2 Transferpunkte>
+:::
+
+## Wissenssicherung
+
+- Das solltest du jetzt koennen: <3 Punkte>
+- Mini-Check: <1 Frage>
+
+## Ausblick
+
+- Anschluss an naechste UE
+- Optional: offene Frage
+
+::: notes
+- Sprechspur: <Didaktische Hinweise>
+- Timing: <Kurznotiz>
+- Stolperstellen: <Misskonzepte>
+:::

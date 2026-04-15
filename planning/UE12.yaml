@@ -1,0 +1,116 @@
+ue_id: UE12
+title: Konsistenzmodelle in NoSQL-Systemen
+block: C
+duration_min: 45
+position_in_block: 5
+core_question: Wie lassen sich Konsistenz und Verfuegbarkeit konkret austarieren?
+prerequisite_knowledge: UE04 CAP, UE09 Key-Value
+learning_objectives:
+  - id: UE12-LO1
+    text: Die Studierenden koennen zentrale Konsistenzmodelle unterscheiden.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE12-LO2
+    text: Die Studierenden koennen Quorum-Regeln (R+W>N) auf Beispiele anwenden.
+    bloom_level: Anwenden
+    priority: Soll
+  - id: UE12-LO3
+    text: Die Studierenden koennen Konfliktloesung (Read/Write Repair) erklaeren.
+    bloom_level: Verstehen
+    priority: Soll
+  - id: UE12-LO4
+    text: Die Studierenden koennen Auswirkungen auf Nutzererlebnis analysieren.
+    bloom_level: Analysieren
+    priority: Nice
+core_vs_extension:
+  core:
+    - Konsistenzmodelle
+    - Quorum-Mechanik
+    - Konfliktloesung
+  extension:
+    - Client-seitige Konsistenzgarantien
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Problem sichtbar machen
+    content: Doppelbuchung in einem Ticket-System
+    teaching_method: Kurzfall
+    media: Szenariofolie
+  - from_min: 5
+    to_min: 15
+    phase_title: Konsistenzmodelle
+    purpose: Begriffe klaeren
+    content: Strong, Eventual, Read-Your-Writes, Monotonic Reads
+    teaching_method: Kurzvortrag
+    media: Zeitlinien
+  - from_min: 15
+    to_min: 25
+    phase_title: Quorum-Mechanik
+    purpose: Steuerbarkeit verstehen
+    content: N, R, W und R+W>N
+    teaching_method: Beispielrechnung
+    media: Formel-Slide
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: Anwendung ueben
+    content: Quorum-Regeln fuer drei Settings berechnen
+    teaching_method: Einzelarbeit
+    media: Aufgabenfolie
+  - from_min: 33
+    to_min: 40
+    phase_title: Konfliktloesung
+    purpose: Praxisbezug
+    content: Read Repair, Write Repair, Last-Write-Wins
+    teaching_method: Erklaerung
+    media: Ablaufdiagramm
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Kernaussagen sichern
+    content: Mini-Check (welche Konsistenz fuer welches System)
+    teaching_method: Reflexion
+    media: Checkfolie
+interactive_elements:
+  - title: Quorum-Rechnung
+    type: Rechenaufgabe
+    duration_min: 8
+    related_learning_objectives:
+      - UE12-LO2
+    implementation_note: N=3 und N=5 Beispiele, kurze Auswertung
+knowledge_progress:
+  entry_anchor: CAP-Trade-off aus UE04
+  exit_check: Was garantiert R+W>N?
+  optional_self_test: Wann ist Read-Repair sinnvoll?
+reader_chapter:
+  working_title: Konsistenz in verteilten NoSQL-Systemen
+  purpose: Praktische Steuerung der Konsistenz zeigen
+  section_outline:
+    - Konsistenzmodelle
+    - Quorum und Parameter
+    - Konfliktloesung
+  planned_tables:
+    - Tabelle: Konsistenzmodelle und Auswirkungen
+  planned_figures:
+    - Abbildung: Quorum-Schema
+lecturer_briefing:
+  teaching_intent: Konsistenz als steuerbare Variable zeigen
+  narrative_arc: Problem -> Modelle -> Quorum -> Konflikte
+  timing_notes: Rechenaufgabe nicht zu komplex
+  likely_student_questions:
+    - Ist Quorum immer sicher?
+  common_misconceptions:
+    - Eventual Consistency bedeutet keine Konsistenz
+  interaction_solution_notes: R+W>N fuer starke Konsistenz bei Quorum
+  reduction_options_if_time_runs_short: Konfliktloesung nur kurz
+visualization_plan:
+  - type: Quorum-Diagramm
+    purpose: Parameter visualisieren
+    where_used: Quorum-Phase
+exam_relevance: Hoch
+dependencies_to_other_ues:
+  - UE04
+  - UE09
+assumptions:
+  - Grundrechnen fuer Quorum ausreichend

@@ -1,0 +1,116 @@
+ue_id: UE16
+title: HDFS Eigenschaften, Fehlertoleranz und Grenzen
+block: D
+duration_min: 45
+position_in_block: 3
+core_question: Wo ist HDFS stark und wo liegen die Grenzen?
+prerequisite_knowledge: UE15 HDFS Datenfluss
+learning_objectives:
+  - id: UE16-LO1
+    text: Die Studierenden koennen HDFS-Fehlertoleranzmechanismen erklaeren.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE16-LO2
+    text: Die Studierenden koennen Datenlokalitaet und Performance trade-offs beschreiben.
+    bloom_level: Analysieren
+    priority: Soll
+  - id: UE16-LO3
+    text: Die Studierenden koennen Grenzen von HDFS benennen.
+    bloom_level: Verstehen
+    priority: Soll
+  - id: UE16-LO4
+    text: Die Studierenden koennen Einsatzbereiche von HDFS ableiten.
+    bloom_level: Anwenden
+    priority: Nice
+core_vs_extension:
+  core:
+    - Fehlertoleranz und Block-Checks
+    - Datenlokalitaet
+    - Grenzen (Small Files, Latenz)
+  extension:
+    - Blockscanner als Detail
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Fokus auf Grenzen
+    content: Fall: Millionen kleiner Dateien
+    teaching_method: Kurzimpuls
+    media: Szenariofolie
+  - from_min: 5
+    to_min: 15
+    phase_title: Fehlertoleranz
+    purpose: Mechanismen verstehen
+    content: Replikation, Heartbeats, Block Reports
+    teaching_method: Kurzvortrag
+    media: Diagramm
+  - from_min: 15
+    to_min: 25
+    phase_title: Datenlokalitaet
+    purpose: Performance erklaeren
+    content: Task Scheduling nahe an Daten
+    teaching_method: Erklaerung
+    media: Ablaufskizze
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: Grenzen erkennen
+    content: Welche Workloads passen nicht zu HDFS?
+    teaching_method: Plenum
+    media: Fallkarten
+  - from_min: 33
+    to_min: 40
+    phase_title: Grenzen und Alternativen
+    purpose: Einordnung
+    content: Small Files, niedrige Latenz, Random Writes
+    teaching_method: Kurzvortrag
+    media: Liste
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Fixierung
+    content: Transferfrage: Wann wuerdest du HDFS waehlen?
+    teaching_method: Einzelreflexion
+    media: Checkfolie
+interactive_elements:
+  - title: HDFS-Grenzen erkennen
+    type: What-if
+    duration_min: 8
+    related_learning_objectives:
+      - UE16-LO3
+    implementation_note: 4 Workloads, je 1 Satz Begruendung
+knowledge_progress:
+  entry_anchor: Read/Write Path aus UE15
+  exit_check: Warum sind Small Files problematisch?
+  optional_self_test: Was ist der Zweck des Blockscanners?
+reader_chapter:
+  working_title: HDFS Eigenschaften und Grenzen
+  purpose: Realistische Einordnung fuer Praxis und Klausur
+  section_outline:
+    - Fehlertoleranzmechanismen
+    - Datenlokalitaet und Performance
+    - Grenzen und typische Anti-Patterns
+  planned_tables:
+    - Tabelle: HDFS geeignet vs ungeeignet
+  planned_figures:
+    - Abbildung: Datenlokalitaet Scheduling
+lecturer_briefing:
+  teaching_intent: Nicht nur Stärken, sondern Grenzen klar machen
+  narrative_arc: Fehlertoleranz -> Datenlokalitaet -> Grenzen
+  timing_notes: Interaktion als Diagnose einsetzen
+  likely_student_questions:
+    - Wie geht HDFS mit kleinen Dateien um?
+  common_misconceptions:
+    - HDFS ist fuer jede Art von Daten geeignet
+  interaction_solution_notes: Keine HDFS bei niedriger Latenz/Random Writes
+  reduction_options_if_time_runs_short: Datenlokalitaet kuerzen
+visualization_plan:
+  - type: Geeignet/ungeeignet Tabelle
+    purpose: Grenzen sichtbar machen
+    where_used: Grenzen-Phase
+exam_relevance: Hoch
+dependencies_to_other_ues:
+  - UE15
+  - UE17
+assumptions:
+  - Studierende kennen Latenz vs Durchsatz

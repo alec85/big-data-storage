@@ -1,0 +1,117 @@
+ue_id: UE07
+title: Auswahlkriterien und Einordnung von Storage-Systemen
+block: B
+duration_min: 45
+position_in_block: 3
+core_question: Wie treffe ich eine begruendete Speicherentscheidung?
+prerequisite_knowledge: UE05-UE06 Paradigmen und Datenmodelle
+learning_objectives:
+  - id: UE07-LO1
+    text: Die Studierenden koennen zentrale Auswahlkriterien (Latenz, Durchsatz, Konsistenz, Kosten) nennen.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE07-LO2
+    text: Die Studierenden koennen Kriterien auf ein Fallbeispiel anwenden.
+    bloom_level: Anwenden
+    priority: Muss
+  - id: UE07-LO3
+    text: Die Studierenden koennen eine Entscheidungsmatrix interpretieren.
+    bloom_level: Analysieren
+    priority: Soll
+  - id: UE07-LO4
+    text: Die Studierenden koennen Risiken bei Fehlwahl benennen.
+    bloom_level: Verstehen
+    priority: Nice
+core_vs_extension:
+  core:
+    - Kriterienraster fuer Entscheidungen
+    - Gewichtung von Kriterien
+    - Risiko bei Fehlentscheidungen
+  extension:
+    - Kostenmodelle (Capex/Opex) als Randnotiz
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Problemstellung
+    content: Fall: Startup mit Log-Analytics und Reporting
+    teaching_method: Kurzimpuls
+    media: Fallfolie
+  - from_min: 5
+    to_min: 15
+    phase_title: Kriterienraster
+    purpose: Kriterien definieren
+    content: Latenz, Durchsatz, Konsistenz, Skalierung, Kosten
+    teaching_method: Kurzvortrag
+    media: Tabelle
+  - from_min: 15
+    to_min: 25
+    phase_title: Gewichtung
+    purpose: Kriterien priorisieren
+    content: Was ist kritisch, was nachrangig?
+    teaching_method: Diskussion
+    media: Achsen-Diagramm
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: Entscheidung ueben
+    content: Entscheidungsmatrix fuellen
+    teaching_method: Plenum/Partnerarbeit
+    media: Matrix-Slide
+  - from_min: 33
+    to_min: 40
+    phase_title: Risiken
+    purpose: Fehlentscheidungen sichtbar machen
+    content: Beispiele fuer zu hohe Latenz, falsches Modell
+    teaching_method: Kurzvortrag
+    media: Stichpunkte
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Transfer sichern
+    content: Transferfrage: Welches Kriterium dominiert bei Streaming?
+    teaching_method: Einzelreflexion
+    media: Checkfolie
+interactive_elements:
+  - title: Entscheidungsmatrix
+    type: Entscheidungsraster
+    duration_min: 8
+    related_learning_objectives:
+      - UE07-LO2
+    implementation_note: 1 Fall, 4 Kriterien, kurze Begruendung
+knowledge_progress:
+  entry_anchor: Paradigmen aus UE05/UE06
+  exit_check: Nenne zwei Kriterien fuer Low-Latency-Use-Case
+  optional_self_test: Wie wirkt sich Konsistenz auf Kosten aus?
+reader_chapter:
+  working_title: Auswahlkriterien fuer Storage-Systeme
+  purpose: Entscheidungslogik vermitteln
+  section_outline:
+    - Kriterienraster
+    - Gewichtung je Workload
+    - Risiken der Fehlwahl
+  planned_tables:
+    - Tabelle: Kriterien und typische Zielkonflikte
+  planned_figures:
+    - Abbildung: Entscheidungsdreieck (Latenz/Skalierung/Kosten)
+lecturer_briefing:
+  teaching_intent: Transfer in Entscheidungen, nicht Toolvergleich
+  narrative_arc: Kriterien -> Gewichtung -> Entscheidung -> Risiken
+  timing_notes: Interaktion zentral, nicht ueberziehen
+  likely_student_questions:
+    - Gibt es ein optimales System fuer alles?
+  common_misconceptions:
+    - Kriterien seien gleich wichtig
+  interaction_solution_notes: Matrix nicht eindeutig, Begruendung zaehlt
+  reduction_options_if_time_runs_short: Risiken kurz als Liste
+visualization_plan:
+  - type: Entscheidungsmatrix
+    purpose: Entscheidung transparent machen
+    where_used: Interaktionsphase
+exam_relevance: Mittel bis hoch
+dependencies_to_other_ues:
+  - UE05
+  - UE06
+  - UE24
+assumptions:
+  - Studierende koennen einfache Gewichtungen vornehmen

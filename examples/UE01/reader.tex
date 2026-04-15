@@ -1,0 +1,209 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE01: Kursueberblick und Big-Data-Storage-Perspektive}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Warum ist Storage der Engpass und Strukturgeber fuer Big Data?\\
+\textbf{Einordnung:} Block A, Einstieg und Kurslandkarte
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen Big Data aus Storage-Sicht definieren und zentrale Treiber benennen. (Verstehen)
+  \item Die Studierenden koennen die Ebenen des Big-Data-Stacks einordnen. (Verstehen)
+  \item Die Studierenden koennen OLTP/OLAP sowie Batch/Streaming unterscheiden. (Verstehen)
+\end{itemize}
+
+\section{Einleitung: Problemrahmen}
+\coretag\\
+Big Data ist im Kern ein Skalierungsproblem. Dieses Problem zeigt sich nicht zuerst in Algorithmen,
+sondern in der Art, wie Daten abgelegt, verschoben und gelesen werden. Wenn ein System staendig auf
+andere Maschinen zugreifen muss, entstehen Latenzen, Kosten und Ausfaelle. Die Speicherarchitektur
+legt fest, ob ein System zuegig reagieren kann, wie teuer es pro Datenmenge wird und ob es unter
+Last stabil bleibt. Deshalb beginnt diese Vorlesung nicht bei Tools, sondern bei der
+Storage-Perspektive.
+
+Ein praktisches Beispiel verdeutlicht den Rahmen: Ein Onlinehandel speichert Bestellungen
+(strukturiert, transaktional) und Klickereignisse (semi-strukturiert, sehr volumenstark). Beide
+Datenarten koennen nicht gleich behandelt werden. Das eine verlangt schnelle Konsistenz, das andere
+vor allem hohen Durchsatz und guenstige Speicherung. Die Speicherlogik trennt also nicht nur
+Systeme, sondern auch Workloads.
+
+\section{Storage-Perspektive}
+\coretag\\
+Storage ist der Ort, an dem sich Anforderungen verdichten. Eine einzelne Maschine kann nur
+begrenzte I/O-Leistung bereitstellen. Sobald Daten horizontal verteilt werden, entstehen
+Folgeprobleme: Wie teilt man Daten auf? Wie repliziert man sie? Wie garantiert man Konsistenz?
+Diese Fragen bestimmen die Architektur, nicht die spaetere Wahl eines Tools.
+
+Wichtig ist der Unterschied zwischen Latenz und Durchsatz. Ein System, das tausende kleine Writes
+pro Sekunde verarbeiten muss, braucht andere Strukturen als ein System, das grobe Batch-Analysen
+laeuft. Storage ist also nicht neutral. Er erzwingt Trade-offs und macht implizite Annahmen
+sichtbar. Wer Storage ignoriert, trifft Entscheidungen im Blindflug.
+
+\section{Der Big-Data-Stack als Landkarte}
+\coretag\\
+Die Veranstaltung nutzt einen Stack als Ordnungssystem. Er hilft, Systeme nicht als isolierte Tools
+zu sehen, sondern als aufeinander aufbauende Schichten.
+
+\subsection{Storage, Syntax, Modelle}
+Die Storage-Ebene umfasst Dateisysteme, Object Stores und verteilte Speicher. Darauf liegen
+Encoding und Syntax, also Zeichenkodierungen und Datenformate. Danach folgen Datenmodelle
+(Tabellen, Dokumente, Graphen) und Validierung (Schemata, Regeln). Diese Ebenen bestimmen, wie
+Daten strukturiert und kontrolliert werden.
+
+\subsection{Verarbeitung und Serving}
+Erst auf den Datenmodellen bauen Verarbeitungssysteme wie MapReduce oder DAG-Engines auf. Sie
+koennen nur effizient sein, wenn die darunterliegenden Ebenen geeignet sind. Serving-Systeme
+schliessen die Kette ab, indem sie schnelle Abfragen fuer Anwendungen bereitstellen. Der Stack
+macht klar: Wer an der falschen Ebene optimiert, wird die Probleme nur verschieben.
+
+\begin{figure}[h]
+\centering
+\fbox{\parbox{0.9\columnwidth}{
+\textbf{Schema: Big-Data-Stack als Entscheidungskette}\\
+\vspace{0.4em}
+Storage $\rightarrow$ Syntax $\rightarrow$ Datenmodell $\rightarrow$ Verarbeitung $\rightarrow$ Serving\\
+\vspace{0.2em}
+Jede Ebene begrenzt die Moeglichkeiten der darueberliegenden Ebene.
+}}
+\caption{Der Stack als Orientierung fuer technische Entscheidungen.}
+\end{figure}
+
+\section{Workload-Typen und Konsequenzen}
+\coretag\\
+Workloads unterscheiden sich in Zugriffsmustern und Zielkonflikten. Die beiden wichtigsten Achsen
+sind OLTP vs OLAP und Batch vs Streaming. Beide Achsen bestimmen, welche Speicherlogik sinnvoll
+ist.
+
+OLTP (Online Transaction Processing) ist auf schnelle, konsistente Transaktionen ausgelegt. Hier
+zaehlen kurze Antwortzeiten, strikte Konsistenz und stabile Updates. OLAP (Online Analytical
+Processing) fokussiert auf Analyse und Aggregation. Hier ist der Durchsatz entscheidend, nicht die
+sofortige Antwort. Daraus ergeben sich Unterschiede in Modellierung und Indexierung.
+
+Batch-Verarbeitung verarbeitet Daten in groesseren Paketen zu festen Zeitpunkten, Streaming
+verarbeitet Daten kontinuierlich. Streaming verlangt niedrige Latenz und stabile Ingestion, Batch
+verlangt hohes Volumen und effiziente Sequenzzugriffe. Diese Unterschiede bestimmen, ob ein System
+eher auf schnelle Writes oder auf effiziente Scans optimiert wird.
+
+\begin{table}[h]
+\centering
+\caption{Workload-Typen und typische Speicherfolgen}
+\begin{tabular}{@{}p{0.22\columnwidth}p{0.32\columnwidth}p{0.38\columnwidth}@{}}
+\toprule
+\textbf{Typ} & \textbf{Ziel} & \textbf{Speicherfolge} \\
+\midrule
+OLTP & Transaktionen, Korrektheit & starke Konsistenz, schnelle Writes \\
+OLAP & Analysen, Aggregation & effiziente Scans, denormalisierte Modelle \\
+Batch & Durchsatz, Kosten & sequenzieller Zugriff, grobe Partitionen \\
+Streaming & Latenz, kontinuierlich & stabile Ingestion, Event-Modelle \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Beispiel: Logs und Transaktionen}
+\coretag\\
+Logs und Transaktionen illustrieren die Unterschiede besonders gut. Eine Transaktion ist klein,
+aber kritisch. Sie muss korrekt, schnell und nachvollziehbar sein. Das ist der klassische
+OLTP-Fall: Die Daten liegen in Tabellen, Updates sind haeufig, und der Erfolg einer Operation
+muss sofort sichtbar sein.
+
+Logs sind dagegen volumenstark, aber oft erst spaeter relevant. Sie entstehen kontinuierlich,
+werden haeufig nur angehaengt und erst in groesseren Aggregationen ausgewertet. Hier ist der
+Storage-Ansatz ein anderer: Durchsatz, guenstige Speicherung und spaetere Scans stehen im
+Vordergrund. Die gleiche Plattform kann beides enthalten, aber nicht mit derselben Speicherlogik
+bedienen.
+
+\section{Zusammenhaenge: Datenform, Zugriff, Speicherlogik}
+\coretag\\
+Die zentrale Logik dieser Vorlesung lautet: Datenform bestimmt das Zugriffsmuster, und das
+Zugriffsmuster bestimmt die Speicherentscheidung. Ein tabellarisches, hoch konsistentes
+Transaktionsschema fuehrt zu punktuellen Lese- und Schreibzugriffen und damit zu transaktionalen
+Systemen. Ein JSON-Eventstrom fuehrt zu Append-Lasten und spaeteren Scans, was verteilte
+Dateisysteme oder Object Stores nahelegt. Unstrukturierte Daten verlangen grosse, stabile Objekte
+und Metadatenverwaltung.
+
+Diese Logik ersetzt das Tooldenken. Statt ``Welche Datenbank ist modern?'' lautet die Frage
+``Welche Speicherlogik passt zu meinem Zugriff?''. Das ist klausurrelevant und praktisch
+brauchbar.
+
+\section{Heuristiken fuer die Einordnung}
+\coretag\\
+Fuer eine erste Einordnung reichen einfache Heuristiken. Wenn der dominante Zugriff ein
+Point Lookup ist, braucht man strukturierte Schluessel und schnelle Indizes. Wenn der Zugriff
+Range Scans umfasst, muessen Daten sortiert oder partitioniert vorliegen. Wenn der Zugriff
+hauptsaechlich Append ist, ist ein sequentiell optimierter Speicher sinnvoll. Diese Regeln sind
+kein Ersatz fuer eine detaillierte Analyse, aber sie verhindern die haeufigsten Fehlentscheidungen.
+
+Eine zweite Heuristik betrifft den Datenlebenszyklus. Daten, die nur kurzfristig relevant sind,
+muessen anders abgelegt werden als Daten, die jahrelang archiviert werden. Storage ist somit nicht
+nur eine Frage des Formats, sondern auch der Zeit: Was ist heiss, was ist kalt, und wie teuer ist
+ein Zugriff in zwei Jahren?
+
+\section{Kurslogik und Erwartung}
+\coretag\\
+Der Kurs folgt der Entscheidungslogik. Block A legt die Begriffe und Trade-offs, Block B ordnet
+Systemtypen und Datenmodelle, Block C vertieft NoSQL-Varianten, Block D behandelt verteilte
+Dateisysteme und Object Stores, Block E verbindet Storage mit Verarbeitung, und Block F ueberfuehrt
+das Wissen in Transfer und Klausur. Diese Logik ist im Reader bewusst sichtbar, weil Klausurfragen
+genau diese Beziehungslogik abfragen: Begriffe, Vergleich und Anwendung.
+
+\section{Typische Denkfehler}
+\coretag\\
+\textbf{Denkfehler 1:} ``Big Data bedeutet nur viel Daten.'' Die groesste Herausforderung liegt
+haeufig nicht in der Menge, sondern in der Vielfalt und in der Zugriffsdynamik. Ein System kann
+mit 100 GB ueberfordert sein, wenn die Zugriffe chaotisch sind.
+
+\textbf{Denkfehler 2:} ``Die Speicherung ist austauschbar.'' Speicher bestimmt Kosten, Latenz und
+Zuverlaessigkeit. Wer den Speicher wechselt, aendert die Architektur.
+
+\textbf{Denkfehler 3:} ``JSON ist eine Datenbank.'' JSON ist eine Syntax. Ohne Datenmodell und
+Zugriffsmuster ist die Speicherentscheidung nicht begruendbar.
+
+\section{Klausurhinweise}
+\coretag\\
+In der Klausur werden typischerweise Begriffe und Zusammenhaenge abgefragt. Wichtig ist, dass
+Antworten nicht nur Definitionen enthalten, sondern die Logik der Entscheidung nachvollziehbar
+machen. Wenn nach einer Speicherwahl gefragt wird, sollte die Antwort die Datenform und das
+Zugriffsmuster explizit benennen und daraus die Speicherlogik ableiten.
+
+Typische Operatoren sind ``erklaeren'' (Begruendungskette), ``vergleichen'' (Trade-offs) und
+``einordnen'' (Position im Stack). Wer diese Operatoren mit Beispielen belegt, erreicht
+sichere Punkte.
+
+\section{Vertiefung (optional)}
+\exttag\\
+Ein erweitertes Bild erhaelt man, wenn man die Storage-Perspektive mit Organisations- und
+Kostenfragen verbindet. Object Stores haben andere Kostenmodelle als lokale Dateisysteme.
+Datenbewegung ist oft teurer als Berechnung. In modernen Data-Lake-Architekturen wird Storage
+daher als stabiler, guenstiger Kern verstanden, waehrend Compute elastisch zugeschaltet wird.
+Diese Sichtweise erklaert, warum viele Systeme heute eine klare Trennung zwischen Storage und
+Verarbeitung verfolgen.
+
+\section*{Zusammenfassung}
+Storage ist der Strukturgeber jeder Big-Data-Plattform. Der Stack liefert eine Landkarte, um
+Systeme zu verorten. Workloads bestimmen die Anforderungen, und diese bestimmen die
+Speicherentscheidung. Wer diese Kette versteht, kann technische Entscheidungen begruenden.
+
+\end{document}

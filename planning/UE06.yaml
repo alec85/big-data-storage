@@ -1,0 +1,117 @@
+ue_id: UE06
+title: Datenmodelle, Schema und Validierung
+block: B
+duration_min: 45
+position_in_block: 2
+core_question: Wie beeinflusst das Datenmodell die Art der Abfragen und Speicherung?
+prerequisite_knowledge: UE05 Paradigmen, Basiswissen relationale Tabellen
+learning_objectives:
+  - id: UE06-LO1
+    text: Die Studierenden koennen Datenmodelle (relational, dokument, graph, cube) beschreiben.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE06-LO2
+    text: Die Studierenden koennen Zweck und Nutzen von Schema und Validierung erklaeren.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE06-LO3
+    text: Die Studierenden koennen Denormalisierung als Skalierungsstrategie begruenden.
+    bloom_level: Verstehen
+    priority: Soll
+  - id: UE06-LO4
+    text: Die Studierenden koennen die Modellwahl anhand eines Abfragebedarfs begruenden.
+    bloom_level: Analysieren
+    priority: Soll
+core_vs_extension:
+  core:
+    - Datenmodelle und Abfrageformen
+    - Schema/Validierung
+    - Denormalisierung
+  extension:
+    - JSON/XML Schema Beispiele
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Problemstellung
+    content: Ein Datensatz in drei Modellformen
+    teaching_method: Kurzimpuls
+    media: Beispiel-Slide
+  - from_min: 5
+    to_min: 15
+    phase_title: Datenmodelle
+    purpose: Begriffe klaeren
+    content: Tabellen, Dokumente, Graphen, Cubes
+    teaching_method: Kurzvortrag
+    media: Modell-Skizzen
+  - from_min: 15
+    to_min: 25
+    phase_title: Schema und Validierung
+    purpose: Qualitaet und Konsistenz verstehen
+    content: Schema on write vs schema on read, Validierungsbeispiele
+    teaching_method: Erklaerung
+    media: Tabelle
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: Modellwahl ueben
+    content: Graph vs Dokument vs Tabelle fuer Use Case
+    teaching_method: Gruppenarbeit
+    media: Fallkarten
+  - from_min: 33
+    to_min: 40
+    phase_title: Denormalisierung
+    purpose: Skalierung und Abfragekosten
+    content: Redundanz vs Join-Kosten
+    teaching_method: Vergleich
+    media: Vorher/Nachher-Skizze
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Kernideen festigen
+    content: Kurzcheck (Schema on write/read)
+    teaching_method: Einzelarbeit
+    media: Checkfolie
+interactive_elements:
+  - title: Modellwahl-Fall
+    type: Vergleichsaufgabe
+    duration_min: 8
+    related_learning_objectives:
+      - UE06-LO4
+    implementation_note: 2-3 Faelle, Begruendung im Plenum
+knowledge_progress:
+  entry_anchor: Paradigmen aus UE05
+  exit_check: Was ist der Nutzen eines Schemas?
+  optional_self_test: Wann ist Denormalisierung sinnvoll?
+reader_chapter:
+  working_title: Datenmodelle und Schema-Logik
+  purpose: Abfragebedarf als Treiber fuer Modellwahl erklaeren
+  section_outline:
+    - Uebersicht Datenmodelle
+    - Schema/Validierung und Konsequenzen
+    - Denormalisierung und Performance
+  planned_tables:
+    - Tabelle: Modell vs typische Abfrage
+  planned_figures:
+    - Abbildung: Denormalisierungsschema
+lecturer_briefing:
+  teaching_intent: Datenmodelle als Denkmodell, nicht als Toolliste
+  narrative_arc: Modelle -> Schema -> Denormalisierung
+  timing_notes: Denormalisierung nicht zu tief, nur Konzept
+  likely_student_questions:
+    - Ist Schema in NoSQL immer optional?
+    - Warum sind Graphen langsam fuer Aggregationen?
+  common_misconceptions:
+    - Schema verhindert Flexibilitaet komplett
+  interaction_solution_notes: Auswahl begruenden, keine perfekte Loesung
+  reduction_options_if_time_runs_short: Denormalisierung nur kurz
+visualization_plan:
+  - type: Modell-Skizzen (Tabelle/Dokument/Graph)
+    purpose: Visuelle Differenzierung
+    where_used: Datenmodelle Phase
+exam_relevance: Mittel
+dependencies_to_other_ues:
+  - UE05
+  - UE10
+assumptions:
+  - JSON als Begriff ist bekannt

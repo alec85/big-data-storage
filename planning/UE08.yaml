@@ -1,0 +1,116 @@
+ue_id: UE08
+title: Motivation und Konzept von NoSQL
+block: C
+duration_min: 45
+position_in_block: 1
+core_question: Warum entstanden NoSQL-Systeme und was versprechen sie?
+prerequisite_knowledge: Block A und B Grundlagen zu Skalierung und Datenmodellen
+learning_objectives:
+  - id: UE08-LO1
+    text: Die Studierenden koennen die Motivation fuer NoSQL-Systeme erklaeren.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE08-LO2
+    text: Die Studierenden koennen BASE und ACID konzeptionell beschreiben.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE08-LO3
+    text: Die Studierenden koennen Denormalisierung als Reaktion auf Skalierungsprobleme begruenden.
+    bloom_level: Analysieren
+    priority: Soll
+  - id: UE08-LO4
+    text: Die Studierenden koennen die NoSQL-Familien im Ueberblick benennen.
+    bloom_level: Verstehen
+    priority: Soll
+core_vs_extension:
+  core:
+    - Skalierungsdruck als Treiber
+    - BASE vs ACID
+    - NoSQL-Familien
+  extension:
+    - Historische Beispiele (Web-Scale)
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Problemstellung
+    content: Skalierungsproblem in globaler Web-App
+    teaching_method: Kurzfall
+    media: Szenariofolie
+  - from_min: 5
+    to_min: 15
+    phase_title: Motivation
+    purpose: Treiber fuer NoSQL klarmachen
+    content: Skalierung, Latenz, flexible Daten
+    teaching_method: Kurzvortrag
+    media: Treiber-Grafik
+  - from_min: 15
+    to_min: 25
+    phase_title: ACID vs BASE
+    purpose: Begriffe unterscheiden
+    content: ACID-Perspektive vs BASE/Eventually Consistent
+    teaching_method: Vergleich
+    media: Tabelle
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: Unterschiede festigen
+    content: ACID/BASE Aussagen sortieren
+    teaching_method: Einzelarbeit
+    media: Karten
+  - from_min: 33
+    to_min: 40
+    phase_title: NoSQL-Familien
+    purpose: Ueberblick
+    content: Key-Value, Document, Wide Column, Graph
+    teaching_method: Kurzvortrag
+    media: Uebersichtsfolie
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Kernideen sichern
+    content: Das solltest du jetzt koennen
+    teaching_method: Reflexion
+    media: Checkfolie
+interactive_elements:
+  - title: ACID vs BASE sortieren
+    type: Zuordnungsaufgabe
+    duration_min: 8
+    related_learning_objectives:
+      - UE08-LO2
+    implementation_note: 8 Aussagen, schnelle Auswertung
+knowledge_progress:
+  entry_anchor: CAP aus UE04
+  exit_check: Nenne zwei Treiber fuer NoSQL
+  optional_self_test: Welche NoSQL-Familie passt zu JSON?
+reader_chapter:
+  working_title: NoSQL als Antwort auf Skalierung
+  purpose: Motivation und Begriffe sauber definieren
+  section_outline:
+    - Skalierungsprobleme klassischer DBs
+    - BASE als Denkmodell
+    - NoSQL-Familien im Ueberblick
+  planned_tables:
+    - Tabelle: ACID vs BASE
+  planned_figures:
+    - Abbildung: NoSQL-Familien-Landkarte
+lecturer_briefing:
+  teaching_intent: NoSQL nicht als Toolliste, sondern als Prinzip
+  narrative_arc: Problem -> BASE -> Familien
+  timing_notes: ACID/BASE sauber trennen
+  likely_student_questions:
+    - Ist NoSQL immer ohne Schema?
+  common_misconceptions:
+    - NoSQL bedeutet keine Konsistenz
+  interaction_solution_notes: Aussagen zu Latenz und Verfuegbarkeit diskutieren
+  reduction_options_if_time_runs_short: Familien nur kurz nennen
+visualization_plan:
+  - type: NoSQL-Familien-Landkarte
+    purpose: Orientierung fuer Block C
+    where_used: Familien-Phase
+exam_relevance: Mittel
+dependencies_to_other_ues:
+  - UE04
+  - UE09
+assumptions:
+  - Begriffe ACID bekannt, aber auffrischungsbeduerftig

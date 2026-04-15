@@ -1,0 +1,116 @@
+ue_id: UE23
+title: Lambda- und Kappa-Architektur, Streaming-Logik
+block: E
+duration_min: 45
+position_in_block: 5
+core_question: Wie kombiniere ich Batch- und Streaming-Anforderungen sinnvoll?
+prerequisite_knowledge: UE21 MapReduce, UE22 Spark/DAG
+learning_objectives:
+  - id: UE23-LO1
+    text: Die Studierenden koennen Lambda und Kappa Architekturen definieren.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE23-LO2
+    text: Die Studierenden koennen eine Architekturwahl fuer einen Streaming-Use-Case begruenden.
+    bloom_level: Anwenden
+    priority: Soll
+  - id: UE23-LO3
+    text: Die Studierenden koennen Latenz vs Genauigkeit als Trade-off beschreiben.
+    bloom_level: Analysieren
+    priority: Soll
+  - id: UE23-LO4
+    text: Die Studierenden koennen typische Fehlerquellen benennen.
+    bloom_level: Verstehen
+    priority: Nice
+core_vs_extension:
+  core:
+    - Lambda vs Kappa
+    - Batch/Streaming Trade-off
+    - Architekturentscheidung
+  extension:
+    - Genau-once Semantik als Randnotiz
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Problemstellung
+    content: Realtime-Alerts vs Tagesreport
+    teaching_method: Kurzimpuls
+    media: Szenariofolie
+  - from_min: 5
+    to_min: 15
+    phase_title: Lambda-Architektur
+    purpose: Konzept verstehen
+    content: Batch Layer, Speed Layer, Serving Layer
+    teaching_method: Kurzvortrag
+    media: Architektur-Skizze
+  - from_min: 15
+    to_min: 25
+    phase_title: Kappa-Architektur
+    purpose: Alternative erklaeren
+    content: Ein Streaming-Pfad, Log als Quelle
+    teaching_method: Vergleich
+    media: Skizze
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: Entscheidung ueben
+    content: Lambda vs Kappa fuer 2 Use Cases
+    teaching_method: Plenum
+    media: Entscheidungsfolie
+  - from_min: 33
+    to_min: 40
+    phase_title: Trade-offs
+    purpose: Latenz vs Genauigkeit
+    content: Genauigkeit, Komplexitaet, Kosten
+    teaching_method: Kurzvortrag
+    media: Achsen-Diagramm
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Kernideen sichern
+    content: Mini-Check (wann Kappa?)
+    teaching_method: Einzelarbeit
+    media: Checkfolie
+interactive_elements:
+  - title: Lambda vs Kappa Entscheidung
+    type: Mini-Entscheidungsbaum
+    duration_min: 8
+    related_learning_objectives:
+      - UE23-LO2
+    implementation_note: 2 Szenarien, 1 Satz Begruendung
+knowledge_progress:
+  entry_anchor: Batch vs Streaming aus UE22
+  exit_check: Worin unterscheiden sich Lambda und Kappa?
+  optional_self_test: Was ist der Preis der doppelten Pipeline?
+reader_chapter:
+  working_title: Architekturmuster fuer Streaming
+  purpose: Entscheidung zwischen Lambda/Kappa erklaeren
+  section_outline:
+    - Lambda-Architektur
+    - Kappa-Architektur
+    - Trade-offs und Entscheidungskriterien
+  planned_tables:
+    - Tabelle: Lambda vs Kappa
+  planned_figures:
+    - Abbildung: Architekturvergleich
+lecturer_briefing:
+  teaching_intent: Architekturentscheidungen begruenden lassen
+  narrative_arc: Problem -> Lambda -> Kappa -> Trade-offs
+  timing_notes: Vergleich klar und knapp
+  likely_student_questions:
+    - Ist Kappa immer moderner?
+  common_misconceptions:
+    - Streaming loest alle Batch-Probleme
+  interaction_solution_notes: Entscheidung an Latenz- und Genauigkeitsbedarf koppeln
+  reduction_options_if_time_runs_short: Trade-off-Teil kuerzen
+visualization_plan:
+  - type: Architekturvergleich (zwei Skizzen)
+    purpose: Unterschiede sichtbar machen
+    where_used: Lambda/Kappa Phase
+exam_relevance: Mittel
+dependencies_to_other_ues:
+  - UE22
+  - UE24
+assumptions:
+  - Batch/Streaming Begriffe sind bekannt

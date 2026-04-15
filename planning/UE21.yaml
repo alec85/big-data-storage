@@ -1,0 +1,115 @@
+ue_id: UE21
+title: MapReduce als Batch-Paradigma
+block: E
+duration_min: 45
+position_in_block: 3
+core_question: Wie funktioniert die Zwei-Phasen-Verarbeitung und wann ist sie passend?
+prerequisite_knowledge: UE19 Hadoop-Oekosystem, UE14 Datenlokalitaet
+learning_objectives:
+  - id: UE21-LO1
+    text: Die Studierenden koennen den MapReduce Ablauf (Map, Shuffle, Reduce) erklaeren.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE21-LO2
+    text: Die Studierenden koennen geeignete Batch-Probleme erkennen.
+    bloom_level: Anwenden
+    priority: Soll
+  - id: UE21-LO3
+    text: Die Studierenden koennen datennahe Verarbeitung begruenden.
+    bloom_level: Verstehen
+    priority: Soll
+  - id: UE21-LO4
+    text: Die Studierenden koennen Grenzen von MapReduce benennen.
+    bloom_level: Verstehen
+    priority: Nice
+core_vs_extension:
+  core:
+    - Map, Shuffle, Reduce
+    - Batch-Charakter
+    - Grenzen (Iterationen, Latenz)
+  extension:
+    - Combiner als Optimierung
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Problemstellung
+    content: Wortzaehlen auf grossen Logs
+    teaching_method: Kurzimpuls
+    media: Beispiel-Slide
+  - from_min: 5
+    to_min: 15
+    phase_title: Ablauf
+    purpose: Pipeline verstehen
+    content: Map -> Shuffle/Sort -> Reduce
+    teaching_method: Ablaufskizze
+    media: Diagramm
+  - from_min: 15
+    to_min: 25
+    phase_title: Datennahes Rechnen
+    purpose: Performancebegruendung
+    content: Warum MapReduce zu Daten geht
+    teaching_method: Erklaerung
+    media: Skizze
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: Ablauf ueben
+    content: Map/Reduce Schritte fuer Beispiel definieren
+    teaching_method: Gruppenarbeit
+    media: Arbeitsfolie
+  - from_min: 33
+    to_min: 40
+    phase_title: Grenzen
+    purpose: Einordnung
+    content: Iterative Algorithmen, Latenz, komplexe DAGs
+    teaching_method: Kurzvortrag
+    media: Liste
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Kernideen sichern
+    content: Mini-Check (wann MapReduce sinnvoll)
+    teaching_method: Einzelarbeit
+    media: Checkfolie
+interactive_elements:
+  - title: Map/Reduce Ablauf rekonstruieren
+    type: Ablaufrekonstruktion
+    duration_min: 8
+    related_learning_objectives:
+      - UE21-LO1
+    implementation_note: Wortzaehlen oder Log-Aggregation
+knowledge_progress:
+  entry_anchor: Datenlokalitaet aus UE14
+  exit_check: Warum ist Shuffle teuer?
+  optional_self_test: Welche Probleme sind iterativ?
+reader_chapter:
+  working_title: MapReduce verstehen
+  purpose: Ablauf und Einsatzgrenzen erklaeren
+  section_outline:
+    - Grundidee und Pipeline
+    - Datennahes Rechnen
+    - Grenzen und Alternativen
+  planned_tables:
+    - Tabelle: Geeignet vs ungeeignet
+  planned_figures:
+    - Abbildung: MapReduce Pipeline
+lecturer_briefing:
+  teaching_intent: Prozesslogik ohne Coding vermitteln
+  narrative_arc: Beispiel -> Pipeline -> Grenzen
+  timing_notes: Interaktion knapp halten
+  likely_student_questions:
+    - Warum nicht immer MapReduce?
+  common_misconceptions:
+    - MapReduce sei ein Datenbanksystem
+  interaction_solution_notes: Map/Reduce Schritte klar benennen lassen
+  reduction_options_if_time_runs_short: Grenzen kurz als Liste
+visualization_plan:
+  - type: Pipeline-Diagramm
+    purpose: Ablauf visualisieren
+    where_used: Ablauf-Phase
+exam_relevance: Mittel
+dependencies_to_other_ues:
+  - UE22
+assumptions:
+  - Studierende koennen einfache Aggregationen verstehen

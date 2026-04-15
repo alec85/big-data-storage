@@ -1,0 +1,116 @@
+ue_id: UE19
+title: Hadoop-Oekosystem im Ueberblick
+block: E
+duration_min: 45
+position_in_block: 1
+core_question: Wie greifen Storage und Processing im Hadoop-Oekosystem ineinander?
+prerequisite_knowledge: Block D DFS/Object, Block C NoSQL Ueberblick
+learning_objectives:
+  - id: UE19-LO1
+    text: Die Studierenden koennen zentrale Hadoop-Bausteine benennen.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE19-LO2
+    text: Die Studierenden koennen das Zusammenspiel von HDFS, YARN und MapReduce erklaeren.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE19-LO3
+    text: Die Studierenden koennen die Rolle von Metadaten/Metastore erklaeren.
+    bloom_level: Verstehen
+    priority: Soll
+  - id: UE19-LO4
+    text: Die Studierenden koennen eine Beispiel-Architektur skizzieren.
+    bloom_level: Anwenden
+    priority: Soll
+core_vs_extension:
+  core:
+    - HDFS, YARN, MapReduce
+    - Metadaten und Abstraktionen
+    - Zusammenspiel der Komponenten
+  extension:
+    - Weitere Tools (Hive, Pig) als Randnotiz
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Oekosystem einordnen
+    content: Von DFS zu Verarbeitung
+    teaching_method: Kurzimpuls
+    media: Uebersichtsgrafik
+  - from_min: 5
+    to_min: 15
+    phase_title: Kernkomponenten
+    purpose: Begriffe setzen
+    content: HDFS, YARN, MapReduce, Hive (ueberblick)
+    teaching_method: Kurzvortrag
+    media: Komponentenlandkarte
+  - from_min: 15
+    to_min: 25
+    phase_title: Zusammenspiel
+    purpose: Datenfluss verstehen
+    content: Job -> YARN -> MapReduce -> HDFS
+    teaching_method: Ablaufskizze
+    media: Diagramm
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: Komponenten zuordnen
+    content: Bausteine an Architekturkarte haengen
+    teaching_method: Plenum
+    media: Landkartenfolie
+  - from_min: 33
+    to_min: 40
+    phase_title: Metadaten und Abstraktion
+    purpose: Bedeutung verstehen
+    content: Metastore, Schema, Tabellen auf Files
+    teaching_method: Kurzvortrag
+    media: Skizze
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Kernideen sichern
+    content: Mini-Check (Rolle YARN)
+    teaching_method: Einzelarbeit
+    media: Checkfolie
+interactive_elements:
+  - title: Ecosystem-Landkarte
+    type: Zuordnungsaufgabe
+    duration_min: 8
+    related_learning_objectives:
+      - UE19-LO1
+    implementation_note: Bausteine auf eine einfache Architekturkarte kleben
+knowledge_progress:
+  entry_anchor: HDFS aus Block D
+  exit_check: Wozu braucht man YARN?
+  optional_self_test: Was ist ein Metastore?
+reader_chapter:
+  working_title: Hadoop-Oekosystem und Komponentenlogik
+  purpose: Zusammenspiel von Storage und Processing erklaeren
+  section_outline:
+    - Uebersicht der Komponenten
+    - Datenfluss im Job
+    - Rolle von Metadaten
+  planned_tables:
+    - Tabelle: Komponente und Aufgabe
+  planned_figures:
+    - Abbildung: Hadoop-Architekturkarte
+lecturer_briefing:
+  teaching_intent: Oekosystem als Koordinatensystem einpraegen
+  narrative_arc: Komponenten -> Zusammenspiel -> Metadaten
+  timing_notes: Nicht in Tool-Details verlieren
+  likely_student_questions:
+    - Ist Hadoop noch relevant?
+  common_misconceptions:
+    - Hadoop sei nur ein Storage-System
+  interaction_solution_notes: Bausteine korrekt benennen lassen
+  reduction_options_if_time_runs_short: Metadaten kuerzen
+visualization_plan:
+  - type: Architektur-Landkarte
+    purpose: Uebersicht schaffen
+    where_used: Komponenten-Phase
+exam_relevance: Mittel
+dependencies_to_other_ues:
+  - UE21
+  - UE22
+assumptions:
+  - Studierende kennen HDFS-Grundlagen

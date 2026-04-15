@@ -1,0 +1,117 @@
+ue_id: UE03
+title: Partitionierung und horizontale Skalierung
+block: A
+duration_min: 45
+position_in_block: 3
+core_question: Wie verteilt man Daten so, dass Last und Wachstum beherrschbar bleiben?
+prerequisite_knowledge: UE02 Zugriffsmuster, Grundlagen Datenverteilung
+learning_objectives:
+  - id: UE03-LO1
+    text: Die Studierenden koennen Ziele der Partitionierung (Skalierung, Latenz, Verfuegbarkeit) erklaeren.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE03-LO2
+    text: Die Studierenden koennen Hash- und Range-Sharding vergleichen und passend waehlen.
+    bloom_level: Vergleichen
+    priority: Muss
+  - id: UE03-LO3
+    text: Die Studierenden koennen die Grundidee von Consistent Hashing skizzieren.
+    bloom_level: Verstehen
+    priority: Soll
+  - id: UE03-LO4
+    text: Die Studierenden koennen Hotspots erkennen und Gegenmassnahmen nennen.
+    bloom_level: Anwenden
+    priority: Soll
+core_vs_extension:
+  core:
+    - Horizontale Skalierung durch Sharding
+    - Hash vs Range Partitionierung
+    - Hotspots und Rebalancing
+  extension:
+    - Virtuelle Nodes und Token-Ringe
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Problem zuspitzen
+    content: Lastspitzen in einer User-Tabelle
+    teaching_method: Kurzfall
+    media: Diagramm
+  - from_min: 5
+    to_min: 15
+    phase_title: Ziele der Partitionierung
+    purpose: Begruende das Warum
+    content: Skalierung, Parallelitaet, Latenz
+    teaching_method: Kurzvortrag
+    media: Stichwortfolie
+  - from_min: 15
+    to_min: 25
+    phase_title: Sharding-Strategien
+    purpose: Vergleich und Konsequenzen
+    content: Range vs Hash inkl. Vor- und Nachteile
+    teaching_method: Vergleich
+    media: Tabelle
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: Entscheidung ueben
+    content: Sharding fuer drei Use Cases entscheiden
+    teaching_method: Plenumsabstimmung
+    media: Fallkarten
+  - from_min: 33
+    to_min: 40
+    phase_title: Consistent Hashing
+    purpose: Rebalancing-Problem loesen
+    content: Ringmodell, virtuelle Nodes
+    teaching_method: Skizze
+    media: Tafelbild
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Kernideen festigen
+    content: Mini-Selbsttest (Hash vs Range)
+    teaching_method: Einzelarbeit
+    media: Checkfolie
+interactive_elements:
+  - title: Sharding-Entscheidung
+    type: Mini-Entscheidungsbaum
+    duration_min: 8
+    related_learning_objectives:
+      - UE03-LO2
+    implementation_note: Drei Use Cases, Begruendung in 1 Satz
+knowledge_progress:
+  entry_anchor: Zugriffsmuster aus UE02
+  exit_check: Nenne einen Nachteil von Range-Sharding
+  optional_self_test: Wie hilft Consistent Hashing bei Node-Ausfall?
+reader_chapter:
+  working_title: Partitionierung als Skalierungsprinzip
+  purpose: Konzept sauber begruenden und Varianten vergleichen
+  section_outline:
+    - Skalierungsproblem und Ziele
+    - Hash vs Range Sharding
+    - Consistent Hashing und Rebalancing
+  planned_tables:
+    - Tabelle: Vor- und Nachteile Sharding-Strategien
+  planned_figures:
+    - Abbildung: Consistent Hashing Ring
+lecturer_briefing:
+  teaching_intent: Entscheidungen aus Workload ableiten lassen
+  narrative_arc: Problem -> Strategien -> Rebalancing
+  timing_notes: Consistent Hashing nur konzeptionell, kein Detailbeweis
+  likely_student_questions:
+    - Warum nicht immer Hash?
+    - Was passiert bei ungleich verteilten Keys?
+  common_misconceptions:
+    - Partitionierung loest Konsistenzfragen automatisch
+  interaction_solution_notes: Mehrere plausible Antworten, Begruendung zaehlt
+  reduction_options_if_time_runs_short: Consistent Hashing nur kurz erwaehnen
+visualization_plan:
+  - type: Sharding-Vergleichstabelle
+    purpose: Unterschiede sichtbar machen
+    where_used: Sharding-Strategien Phase
+exam_relevance: Hoch (Grundprinzip Skalierung)
+dependencies_to_other_ues:
+  - UE02
+  - UE04
+assumptions:
+  - Grundidee von Hashfunktion ist bekannt

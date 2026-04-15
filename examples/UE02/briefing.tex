@@ -1,0 +1,145 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE02}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Lernziele (interpretiert)}
+Ziel dieser UE ist, Zugriffsmuster als zentrale Entscheidungsgrundlage zu verankern. Die
+Studierenden sollen erkennen, dass Speicherwahl nicht an Tools beginnt, sondern an Datenform
+und Nutzung. Die Lernziele sind bewusst niedrigschwellig (Verstehen/Anwenden), weil die UE
+als Fundament fuer spaetere Detailthemen dient. Am Ende sollen die Studierenden in der Lage
+sein, bei einem Fallbeispiel die dominanten Zugriffe zu benennen und daraus eine plausible
+Speicherlogik abzuleiten.
+
+\section*{Detaillierter Erzaehlbogen}
+Beginnen Sie mit dem Zwei-Welten-Fall (Orders vs Clickstream), um eine klare Spannung zu
+erzeugen: gleiche Plattform, aber gegensaetzliche Anforderungen. Dieser Einstieg ist die
+emotionale Klammer der UE. Anschliessend bauen Sie die Begriffe in drei Stufen auf: Datenform,
+Zugriffsmuster, Speicherlogik. Jede Stufe bekommt ein klares Beispiel und eine Konsequenz.
+
+Nach den Datenformen wechseln Sie bewusst auf die Zugriffsebene und machen deutlich, dass die
+Zugriffslogik haeufig wichtiger ist als die Datenform selbst. Nutzen Sie hier die
+Visualisierung ``Datenform → Zugriff → Speicher`` als Anker. Danach folgt die Interaktion, damit
+Studierende die Zuordnung selbst leisten. Erst danach setzen Sie die Achse OLTP vs OLAP ein, um
+zu zeigen, dass Workloads nicht nur durch Datenform, sondern auch durch Zielkonflikte
+beschrieben werden. Die UE endet mit einer Transferfolie und einer kurzen Wissenssicherung.
+
+\section*{Timing-Hinweise (45 Min) mit Puffer}
+\begin{itemize}[leftmargin=*]
+  \item 0--5 Min: Einstieg (Zwei Datenwelten) und Leitfrage
+  \item 5--12 Min: Datenformen mit Beispielen (nicht zu lang)
+  \item 12--20 Min: Zugriffsmuster und Visualisierung (Kernaussage)
+  \item 20--28 Min: Fallbeispiel ShopNow (Dateninventar + Zugriff)
+  \item 28--34 Min: Interaktion + Loesungshinweise
+  \item 34--40 Min: OLTP vs OLAP, Batch vs Streaming (Einordnung)
+  \item 40--45 Min: Transferfolie + Wissenssicherung
+\end{itemize}
+
+Puffer: Wenn die Diskussion lebhaft ist, kuerzen Sie die OLTP/OLAP-Vertiefung, nicht die
+Interaktion. Die Interaktion ist didaktisch zentral.
+
+\section*{Formulierungsvorschlaege (zentrale Stellen)}
+\textbf{Einstieg:} ``Wir haben zwei Datenwelten, die sich im selben System treffen. Die Frage ist
+nicht, welche Datenbank modern ist, sondern welche Speicherlogik zu welchem Zugriff passt.''
+
+\textbf{Uebergang Datenform → Zugriff:} ``Eine Tabelle sagt noch nichts ueber den Zugriff. Erst wenn
+wir wissen, wie die Daten genutzt werden, koennen wir Speicher sinnvoll bewerten.''
+
+\textbf{Zusammenhang betonen:} ``Datenform bestimmt den Zugriff, der Zugriff bestimmt den Speicher.
+Diese Kette ist der rote Faden der gesamten Vorlesung.''
+
+\section*{Typische Fehlvorstellungen und Aufloesung}
+\textbf{Fehlvorstellung 1:} Datenform und Zugriffsmuster seien dasselbe.  
+\textbf{Aufloesung:} Zeigen Sie ein JSON-Event, das sowohl als Append-Stream als auch fuer Range Scans
+verwendet werden kann. Das gleiche Datenformat kann unterschiedliche Zugriffe erzeugen.
+
+\textbf{Fehlvorstellung 2:} OLAP bedeute nur Reporting-Tools.  
+\textbf{Aufloesung:} Betonen Sie, dass OLAP ein Zugriffstyp ist (Aggregationen und Scans), nicht ein
+bestimmtes Tool.
+
+\textbf{Fehlvorstellung 3:} ``Ein schneller Speicher loest alles.''  
+\textbf{Aufloesung:} Zeigen Sie, dass falsche Zugriffslogik zu teuren Scans fuehrt, egal wie schnell
+das Medium ist.
+
+\section*{Erwartbare Rueckfragen und Antwortlogik}
+\textbf{Frage:} ``Gibt es Systeme, die OLTP und OLAP gleich gut koennen?''  
+\textbf{Antwortlogik:} In der Regel nein, weil die Optimierungen gegensaetzlich sind. Hybride
+Systeme existieren, aber sie sind Kompromisse. Die Entscheidung basiert auf dem dominanten
+Workload.
+
+\textbf{Frage:} ``Warum sind Range Scans teuer?''  
+\textbf{Antwortlogik:} Range Scans brauchen Sortierung oder Partitionierung, sonst wird die gesamte
+Datenmenge gelesen. Der Aufwand skaliert mit Datenvolumen.
+
+\textbf{Frage:} ``Warum nicht alles in einen Object Store legen?''  
+\textbf{Antwortlogik:} Object Stores sind guenstig und skalierbar, aber nicht fuer niedrige Latenz
+oder transaktionale Updates gebaut. Fuer OLTP braucht man andere Strukturen.
+
+\section*{Interaktion: detaillierte Loesung}
+Die Interaktion umfasst vier Szenarien. Erwartete Zuordnungen:
+
+\begin{itemize}[leftmargin=*]
+  \item Live-Preisabfrage: Point Lookup. Begruendung: Key-basiert, sofortige Antwort.
+  \item Tagesreport: Batch Read / Range Scan. Begruendung: grosse Zeitraeume, Aggregationen.
+  \item Sensorwerte: Append + spaetere Range Scans. Begruendung: kontinuierliche Events.
+  \item Bildarchiv: Object Reads. Begruendung: grosse Objekte, seltene Zugriffe.
+\end{itemize}
+
+Wenn Studierende alternative Zuordnungen nennen, fordern Sie eine Begruendung. Das Ziel ist
+nicht ``richtig/falsch'', sondern der Bezug auf das dominante Zugriffsmuster.
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Gutes Verstaendnis zeigt sich, wenn Studierende in ihren Begruendungen explizit Datenform und
+Zugriff nennen und die Speicherlogik daraus ableiten. Warnsignal ist, wenn nur Toolnamen genannt
+werden (``MongoDB, S3''), ohne Zugriffsmuster.
+
+\section*{Wo verliere ich Studierende typischerweise?}
+Der kritischste Punkt ist der Uebergang von Datenform zu Zugriffsmuster. Viele wollen direkt in
+Systeme springen. Nutzen Sie hier die Strukturfolie als Anker und lassen Sie diese gedanklich
+wiederholen, bevor Sie weitergehen.
+
+\section*{Klare Kuerszungsstrategie bei Zeitmangel}
+Wenn Zeit fehlt, kuerzen Sie zuerst die OLTP/OLAP-Vertiefung (nur eine Folie) und die Batch vs
+Streaming-Einordnung. Die Interaktion und die Strukturfolie bleiben ungekuerzt. Der Einstieg
+und die Wissenssicherung bleiben ebenfalls erhalten, da sie den roten Faden sichern.
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Folie \"Datenformen\":} ``Datenformen beschreiben die Struktur. Entscheidend ist nicht,
+welches Format wir haben, sondern wie stabil oder variabel es ist. Die Struktur bestimmt, wie
+viel Vorausplanung ein System leisten muss.''
+
+\textbf{Folie \"Zugriffsmuster\":} ``Hier entsteht die eigentliche Entscheidung. Wenn Sie nur einen
+Key brauchen, ist der Zugriff billig. Wenn Sie Bereiche lesen, muessen Daten organisiert sein.
+Append ist billig beim Schreiben, teuer bei spaeteren Scans.''
+
+\textbf{Folie \"Strukturdiagramm\":} ``Merken Sie sich diese Kette. Datenform erzeugt Zugriff,
+Zugriff erzwingt Speicherlogik. Wer diese Kette beherrscht, braucht keine Toolliste auswendig.''
+
+\section*{Hinweise zu Visualisierungen}
+Bauen Sie die Strukturfolie langsam auf. Fragen Sie waehrenddessen: ``Welche Datenform sehen Sie
+im Fallbeispiel? Welches Zugriffsmuster ergibt sich daraus?'' So wird die Visualisierung zum
+aktiven Denkwerkzeug. Beim OLTP/OLAP-Vergleich vermeiden Sie eine reine Tabelle, indem Sie die
+Zielkonflikte (Latenz vs Durchsatz) verbal hervorheben.
+
+\section*{Rueckfrage- und Diskussionsmanagement}
+Wenn Diskussionen abdriften, holen Sie sie mit einer Rueckfrage auf den roten Faden zurueck:
+``Welches Zugriffsmuster dominiert?'' Diese Frage ist kurz, klar und bringt die Gruppe in die
+entscheidungsrelevante Ebene. Nutzen Sie diese Frage, um sowohl zu vertiefen als auch zu kuerzen.
+
+\end{document}

@@ -1,0 +1,118 @@
+ue_id: UE04
+title: Replikation, Konsistenz und CAP
+block: A
+duration_min: 45
+position_in_block: 4
+core_question: Wie balancieren verteilte Systeme Konsistenz und Verfuegbarkeit?
+prerequisite_knowledge: UE03 Partitionierung, Grundbegriffe Transaktionen
+learning_objectives:
+  - id: UE04-LO1
+    text: Die Studierenden koennen Ziele der Replikation erklaeren (Verfuegbarkeit, Latenz, Ausfallschutz).
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE04-LO2
+    text: Die Studierenden koennen Konsistenzmodelle (strong, eventual) unterscheiden.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE04-LO3
+    text: Die Studierenden koennen das CAP-Theorem auf einfache Szenarien anwenden.
+    bloom_level: Anwenden
+    priority: Soll
+  - id: UE04-LO4
+    text: Die Studierenden koennen ACID und CAP konzeptionell abgrenzen.
+    bloom_level: Vergleichen
+    priority: Soll
+core_vs_extension:
+  core:
+    - Replikationsziele
+    - Konsistenzmodelle
+    - CAP als Trade-off
+  extension:
+    - Quorum-Idee als Bruecke zu UE12
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Problem sichtbar machen
+    content: Beispiel aus Multi-Region Deployment
+    teaching_method: Kurzfall
+    media: Szenariofolie
+  - from_min: 5
+    to_min: 15
+    phase_title: Replikation
+    purpose: Ziele und Varianten
+    content: Sync/Async, Read Replicas, Write Replicas
+    teaching_method: Kurzvortrag
+    media: Diagramm
+  - from_min: 15
+    to_min: 25
+    phase_title: Konsistenzmodelle
+    purpose: Begriffe klaeren
+    content: Strong vs Eventual, Stale Reads, Read-Your-Writes
+    teaching_method: Erklaerung
+    media: Zeitlinien
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: CAP anwenden
+    content: CAP-Entscheidung fuer drei Szenarien
+    teaching_method: Einzelarbeit, kurze Auswertung
+    media: Szenario-Karten
+  - from_min: 33
+    to_min: 40
+    phase_title: ACID vs CAP
+    purpose: Einordnung und Abgrenzung
+    content: Warum ACID lokal, CAP verteilt
+    teaching_method: Vergleich
+    media: Gegenueberstellung
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Kernidee festigen
+    content: Mini-Quiz (CAP-Trade-off)
+    teaching_method: Einzelreflexion
+    media: Checkfolie
+interactive_elements:
+  - title: CAP-Szenario
+    type: What-if
+    duration_min: 8
+    related_learning_objectives:
+      - UE04-LO3
+    implementation_note: 3 Szenarien, je 1 Entscheidung mit Begruendung
+knowledge_progress:
+  entry_anchor: Partitionierung aus UE03
+  exit_check: Welche CAP-Eigenschaft opfern wir bei Netzpartition?
+  optional_self_test: Was bedeutet Read-Your-Writes?
+reader_chapter:
+  working_title: Replikation und Konsistenz
+  purpose: Trade-offs klar erklaeren, Begriffe sauber trennen
+  section_outline:
+    - Ziele der Replikation
+    - Konsistenzmodelle
+    - CAP-Theorem und Beispiele
+    - ACID vs CAP
+  planned_tables:
+    - Tabelle: Konsistenzmodelle mit Folgen
+  planned_figures:
+    - Abbildung: CAP-Dreieck
+lecturer_briefing:
+  teaching_intent: Nicht dogmatisch, sondern trade-off-orientiert
+  narrative_arc: Replikation -> Konsistenz -> CAP -> Abgrenzung
+  timing_notes: CAP nur kurz beweisfrei, Fokus auf Anwendung
+  likely_student_questions:
+    - Gibt es Systeme mit allen drei CAP-Eigenschaften?
+    - Ist Eventual Consistency immer schlecht?
+  common_misconceptions:
+    - CAP bedeutet, man kann nie Konsistenz haben
+  interaction_solution_notes: Bei Partition muss P gehalten werden, dann C oder A
+  reduction_options_if_time_runs_short: ACID-Abgrenzung als kurze Folie
+visualization_plan:
+  - type: CAP-Dreieck
+    purpose: Trade-offs sichtbar machen
+    where_used: CAP-Phase
+exam_relevance: Hoch (CAP, Konsistenz)
+dependencies_to_other_ues:
+  - UE03
+  - UE12
+assumptions:
+  - ACID als Begriff ist aus Datenbankgrundlagen bekannt

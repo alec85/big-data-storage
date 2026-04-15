@@ -1,0 +1,65 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE01}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} Gemeinsame Sprache und Kurslandkarte etablieren.\\
+\textbf{Leitfrage:} Warum ist Storage der Engpass und Strukturgeber fuer Big Data?
+
+\section*{Roter Faden}
+Starte mit der Beobachtung, dass Datenmengen schneller wachsen als einzelne Systeme. Fokussiere
+auf Storage als Strukturgeber und leite daraus den Big-Data-Stack als Landkarte ab. Zeige dann die
+Workload-Typen (OLTP/OLAP, Batch/Streaming) als Entscheidungsbasis. Schliesse mit der Blocklogik
+und dem Ausblick auf UE02.
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item Einstieg und Leitfrage: 0--5 Min
+  \item Big Data aus Storage-Sicht: 5--15 Min
+  \item Big-Data-Stack: 15--25 Min
+  \item Interaktion (Stack-Karten): 25--33 Min
+  \item Kurspfad und Einordnung: 33--40 Min
+  \item Wissenssicherung: 40--45 Min
+\end{itemize}
+
+\section*{Didaktische Stolperstellen}
+\begin{itemize}[leftmargin=*]
+  \item Big Data wird auf reine Datenmenge reduziert.
+  \item Storage wird als austauschbare Infrastruktur verstanden.
+\end{itemize}
+
+\section*{Erwartbare Rueckfragen}
+\begin{itemize}[leftmargin=*]
+  \item Warum reichen relationale Datenbanken nicht aus?
+  \item Wie klar ist die Grenze zwischen Batch und Streaming?
+\end{itemize}
+
+\section*{Interaktion: Loesungshinweise}
+Stack-Karten sind bewusst nicht eindeutig. Ziel ist eine Begruendung der Einordnung, nicht die
+perfekte Zuordnung. Beispiel: JSON gehoert zur Syntax-Ebene, JSON Schema zur Validierung.
+
+\section*{Hinweise fuer Uebergaenge}
+Verweise auf UE02: Datenformen und Zugriffsmuster bestimmen die Speicherwahl. Die Stack-Landkarte
+wird dort konkret an Beispielen genutzt.
+
+\section*{Kuerszungsoptionen}
+Bei Zeitdruck: Kurspfad nur verbal, Interaktion auf 5 Minuten kuerzen.
+
+\end{document}

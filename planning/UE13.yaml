@@ -1,0 +1,119 @@
+ue_id: UE13
+title: NoSQL-Vergleich und Use Cases
+block: C
+duration_min: 45
+position_in_block: 6
+core_question: Welcher NoSQL-Typ passt zu welchem Problem?
+prerequisite_knowledge: UE09-UE12 NoSQL-Typen und Konsistenz
+learning_objectives:
+  - id: UE13-LO1
+    text: Die Studierenden koennen NoSQL-Typen vergleichend darstellen.
+    bloom_level: Vergleichen
+    priority: Muss
+  - id: UE13-LO2
+    text: Die Studierenden koennen eine Use-Case-Entscheidung begruenden.
+    bloom_level: Anwenden
+    priority: Muss
+  - id: UE13-LO3
+    text: Die Studierenden koennen ein grobes Datenmodell fuer einen Use Case skizzieren.
+    bloom_level: Anwenden
+    priority: Soll
+  - id: UE13-LO4
+    text: Die Studierenden koennen Trade-offs knapp zusammenfassen.
+    bloom_level: Einordnen
+    priority: Nice
+core_vs_extension:
+  core:
+    - Vergleich Key-Value, Document, Wide Column, Graph
+    - Entscheidung anhand Workload
+    - Trade-offs
+  extension:
+    - Multi-Model Systeme als Randnotiz
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Ueberblick aktivieren
+    content: Drei Use Cases als Teaser
+    teaching_method: Kurzimpuls
+    media: Fallfolie
+  - from_min: 5
+    to_min: 15
+    phase_title: Vergleichsrahmen
+    purpose: Kriterien festlegen
+    content: Modell, Abfragen, Konsistenz, Skalierung
+    teaching_method: Kurzvortrag
+    media: Vergleichsmatrix
+  - from_min: 15
+    to_min: 25
+    phase_title: Vergleich der NoSQL-Typen
+    purpose: Unterschiede sichtbar machen
+    content: Key-Value vs Document vs Wide Column vs Graph
+    teaching_method: Vergleich
+    media: Matrix-Slide
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: Entscheidung ueben
+    content: Use Cases zuordnen und begruenden
+    teaching_method: Plenum/Gruppe
+    media: Fallkarten
+  - from_min: 33
+    to_min: 40
+    phase_title: Modellskizzen
+    purpose: Transfer auf Datenmodell
+    content: Skizze fuer einen Use Case
+    teaching_method: Kurzarbeit
+    media: Skizzenfolie
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Fazit sichern
+    content: Vergleichstabelle vervollstaendigen
+    teaching_method: Einzelarbeit
+    media: Checkfolie
+interactive_elements:
+  - title: NoSQL-Typenvergleich
+    type: Vergleichsaufgabe
+    duration_min: 8
+    related_learning_objectives:
+      - UE13-LO1
+      - UE13-LO2
+    implementation_note: 3 Use Cases, 1 Satz Begruendung
+knowledge_progress:
+  entry_anchor: NoSQL-Typen aus UE09-UE12
+  exit_check: Welcher Typ passt fuer Zeitreihen?
+  optional_self_test: Nenne einen typischen Graph-Use-Case
+reader_chapter:
+  working_title: Auswahl von NoSQL-Systemen
+  purpose: Vergleichslogik und Entscheidungsfindung festigen
+  section_outline:
+    - Vergleichsrahmen
+    - Gegenueberstellung der Typen
+    - Use-Case-Entscheidung
+  planned_tables:
+    - Tabelle: NoSQL-Typenvergleich
+  planned_figures:
+    - Abbildung: Entscheidungsbaum (vereinfacht)
+lecturer_briefing:
+  teaching_intent: Entscheidungskompetenz sichtbar machen
+  narrative_arc: Kriterien -> Vergleich -> Entscheidung
+  timing_notes: Interaktion zentral, nicht ueberziehen
+  likely_student_questions:
+    - Warum nicht immer Document Store?
+  common_misconceptions:
+    - Ein System koenne alle NoSQL-Use-Cases gleich gut
+  interaction_solution_notes: Begruendungen sammeln, nicht nur richtig/falsch
+  reduction_options_if_time_runs_short: Modellskizzen kuerzen
+visualization_plan:
+  - type: Vergleichsmatrix
+    purpose: Unterschiede auf einen Blick
+    where_used: Vergleichsphase
+exam_relevance: Hoch
+dependencies_to_other_ues:
+  - UE09
+  - UE10
+  - UE11
+  - UE12
+assumptions:
+  - Graphdatenbanken werden nur ueberblicksartig behandelt

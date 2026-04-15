@@ -1,0 +1,123 @@
+---
+title: "UE01: Kursueberblick und Big-Data-Storage-Perspektive"
+subtitle: "Block A · Orientierung und Fundament"
+author: "Big Data Storage"
+date: ""
+format:
+  revealjs:
+    theme: default
+    css: ["../../templates/slides/theme.css"]
+    slide-number: true
+    transition: fade
+    center: false
+    width: 1280
+    height: 720
+    margin: 0.08
+---
+
+## Titel und Einordnung
+
+::: {.block}
+**Leitfrage:** _Warum ist Storage der Engpass und Strukturgeber fuer Big Data?_  
+**Einordnung:** Block A · UE01 · Einstieg und Kurslandkarte
+:::
+
+::: {.footer}
+Big Data Storage
+:::
+
+## Lernziele
+
+Die Studierenden koennen ...
+
+- ... Big Data aus Storage-Sicht definieren und zentrale Treiber benennen. (Verstehen)
+- ... die Ebenen des Big-Data-Stacks einordnen. (Verstehen)
+- ... OLTP/OLAP sowie Batch/Streaming unterscheiden. (Verstehen)
+
+## Einstieg: Warum Storage?
+
+::: {.block}
+**Beobachtung:** Datenmengen wachsen schneller als einzelne Systeme skalieren koennen.
+:::
+
+- Speicher bestimmt Latenz, Kosten und Architektur
+- Verarbeitung folgt der Speicherlogik
+
+## Big Data aus Storage-Sicht
+
+**Drei Vs, konkret aus Storage-Sicht**
+
+- **Volume:** Dateien/Objekte sprengen einzelne Server
+- **Variety:** Tabellen, Dokumente, Logs, Bilder
+- **Velocity:** ingest + ablegen + verarbeiten in kurzen Zyklen
+
+::: notes
+Kurzbeispiel: Logdaten + Transaktionsdaten entstehen parallel und brauchen unterschiedliche Speicherlogik.
+:::
+
+## Der Big-Data-Stack als Landkarte
+
+```mermaid
+graph TD
+  A[Storage] --> B[Encoding]
+  B --> C[Syntax]
+  C --> D[Datenmodelle]
+  D --> E[Validierung]
+  E --> F[Verarbeitung]
+  F --> G[Serving]
+```
+
+::: {.muted}
+Storage ist die Basis, alles darueber baut darauf auf.
+:::
+
+## Beispiele je Ebene
+
+::: {.block}
+- Storage: HDFS, Object Store
+- Syntax: CSV, JSON
+- Modelle: Tabellen, Dokumente, Graphen
+- Verarbeitung: MapReduce, Spark
+:::
+
+## Workload-Typen
+
+| Achse | Typ A | Typ B | Konsequenz |
+|---|---|---|---|
+| Zugriff | OLTP | OLAP | Schreib- vs leseintensiv |
+| Zeit | Batch | Streaming | Durchsatz vs Latenz |
+
+::: notes
+Nicht in Details verlieren, Ziel ist die Unterscheidung.
+:::
+
+## Interaktion: Stack-Karten sortieren
+
+**Aufgabe:** Ordnet Systeme den Ebenen zu (Storage, Syntax, Modelle, Verarbeitung).  
+**Ziel:** Begruendung in einem Satz.
+
+## Kurspfad (Block A bis F)
+
+- **A:** Fundament (Skalierung, Konsistenz, CAP)
+- **B:** Paradigmen und Modelle
+- **C:** NoSQL-Familien
+- **D:** DFS und Object Stores
+- **E:** Processing-nahe Speicher
+- **F:** Transfer und Klausur
+
+## Wissenssicherung
+
+- Das solltest du jetzt koennen:
+  - Big Data aus Storage-Sicht erklaeren
+  - Stack-Ebenen benennen
+  - OLTP/OLAP und Batch/Streaming unterscheiden
+
+**Mini-Check:** In welche Stack-Ebene gehoert JSON Schema?
+
+## Ausblick
+
+Naechste UE: Datenformen, Workloads und Zugriffsmuster als Entscheidungsbasis.
+
+::: notes
+Timing im Blick behalten, Interaktion nach 25 Min.
+:::

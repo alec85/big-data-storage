@@ -1,0 +1,116 @@
+ue_id: UE22
+title: Spark und DAG-basierte Verarbeitung
+block: E
+duration_min: 45
+position_in_block: 4
+core_question: Warum sind DAG-Engines flexibler als MapReduce?
+prerequisite_knowledge: UE21 MapReduce, UE19 Hadoop-Oekosystem
+learning_objectives:
+  - id: UE22-LO1
+    text: Die Studierenden koennen DAG-basierte Verarbeitung erklaeren.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE22-LO2
+    text: Die Studierenden koennen zentrale Spark-Konzepte (RDD/DataFrame) grob einordnen.
+    bloom_level: Verstehen
+    priority: Soll
+  - id: UE22-LO3
+    text: Die Studierenden koennen Batch vs Streaming in Spark unterscheiden.
+    bloom_level: Vergleichen
+    priority: Soll
+  - id: UE22-LO4
+    text: Die Studierenden koennen Ressourcenmanagement (YARN/Cluster Manager) erklaeren.
+    bloom_level: Verstehen
+    priority: Nice
+core_vs_extension:
+  core:
+    - DAG-Logik
+    - Spark als Beispiel
+    - Batch vs Streaming
+  extension:
+    - Tez/Flink als Randnotiz
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Problem MapReduce Grenzen
+    content: Iterative Algorithmen als Motiv
+    teaching_method: Kurzimpuls
+    media: Beispiel-Slide
+  - from_min: 5
+    to_min: 15
+    phase_title: DAG-Prinzip
+    purpose: Konzept verstehen
+    content: Operatoren als Graph, optimierbar
+    teaching_method: Kurzvortrag
+    media: DAG-Skizze
+  - from_min: 15
+    to_min: 25
+    phase_title: Spark Konzepte
+    purpose: Orientierung
+    content: RDD/DataFrame, Lazy Evaluation, In-Memory
+    teaching_method: Erklaerung
+    media: Konzeptfolie
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: Vergleich ueben
+    content: DAG vs MapReduce Vorteile markieren
+    teaching_method: Einzelarbeit
+    media: Vergleichsfolie
+  - from_min: 33
+    to_min: 40
+    phase_title: Batch vs Streaming
+    purpose: Einordnung
+    content: Micro-Batch vs Stream, Latenz
+    teaching_method: Vergleich
+    media: Tabelle
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Kernideen sichern
+    content: Checkfrage (wann Spark)
+    teaching_method: Reflexion
+    media: Checkfolie
+interactive_elements:
+  - title: DAG vs MapReduce markieren
+    type: Vergleichsaufgabe
+    duration_min: 8
+    related_learning_objectives:
+      - UE22-LO1
+    implementation_note: 6 Aussagen, markieren welche Engine besser passt
+knowledge_progress:
+  entry_anchor: MapReduce Grenzen aus UE21
+  exit_check: Warum sind DAGs effizienter?
+  optional_self_test: Was bedeutet Lazy Evaluation?
+reader_chapter:
+  working_title: DAG-Engines und Spark
+  purpose: Unterschied zu MapReduce und Einsatz erklaeren
+  section_outline:
+    - DAG-Prinzip
+    - Spark-Konzepte
+    - Batch vs Streaming
+  planned_tables:
+    - Tabelle: MapReduce vs DAG
+  planned_figures:
+    - Abbildung: Beispiel-DAG
+lecturer_briefing:
+  teaching_intent: Warum moderne Engines flexibler sind
+  narrative_arc: Problem -> DAG -> Spark -> Einsatz
+  timing_notes: Spark nicht als Tooltraining
+  likely_student_questions:
+    - Ist Spark immer schneller?
+  common_misconceptions:
+    - DAG bedeutet automatisch Echtzeit
+  interaction_solution_notes: Aussagen kurz begruenden lassen
+  reduction_options_if_time_runs_short: Streaming-Teil kuerzen
+visualization_plan:
+  - type: DAG-Skizze
+    purpose: Graph-Logik sichtbar machen
+    where_used: DAG-Prinzip Phase
+exam_relevance: Mittel
+dependencies_to_other_ues:
+  - UE21
+  - UE23
+assumptions:
+  - Studierende kennen den Begriff Graph grob

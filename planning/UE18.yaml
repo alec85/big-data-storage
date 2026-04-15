@@ -1,0 +1,118 @@
+ue_id: UE18
+title: DFS vs Object Store und moderne Architekturen
+block: D
+duration_min: 45
+position_in_block: 5
+core_question: Wie entscheide ich zwischen DFS und Object Store in modernen Datenplattformen?
+prerequisite_knowledge: UE14-UE17 DFS und Object Stores
+learning_objectives:
+  - id: UE18-LO1
+    text: Die Studierenden koennen DFS und Object Stores vergleichen.
+    bloom_level: Vergleichen
+    priority: Muss
+  - id: UE18-LO2
+    text: Die Studierenden koennen Data Lake und Lakehouse einordnen.
+    bloom_level: Verstehen
+    priority: Soll
+  - id: UE18-LO3
+    text: Die Studierenden koennen eine Architekturentscheidung fuer ein Beispiel begruenden.
+    bloom_level: Anwenden
+    priority: Soll
+  - id: UE18-LO4
+    text: Die Studierenden koennen Kosten- und Performance-Abwaegungen beschreiben.
+    bloom_level: Analysieren
+    priority: Nice
+core_vs_extension:
+  core:
+    - Vergleich DFS vs Object
+    - Data Lake Prinzip
+    - Entscheidung fuer Use Case
+  extension:
+    - Lakehouse als Hybrid
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Vergleich motivieren
+    content: Zwei Plattformen fuer gleiche Daten
+    teaching_method: Kurzimpuls
+    media: Gegenueberstellung
+  - from_min: 5
+    to_min: 15
+    phase_title: Vergleichsrahmen
+    purpose: Kriterien definieren
+    content: Namespace, Latenz, Metadaten, Zugriff, Kosten
+    teaching_method: Kurzvortrag
+    media: Vergleichstabelle
+  - from_min: 15
+    to_min: 25
+    phase_title: Data Lake / Lakehouse
+    purpose: Moderne Architektur einordnen
+    content: Trennung Storage/Compute, offene Formate
+    teaching_method: Erklaerung
+    media: Architektur-Skizze
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: Entscheidung ueben
+    content: DFS vs Object fuer drei Use Cases
+    teaching_method: Gruppenarbeit
+    media: Fallkarten
+  - from_min: 33
+    to_min: 40
+    phase_title: Abwaegungen
+    purpose: Trade-offs benennen
+    content: Performance vs Kosten vs Governance
+    teaching_method: Kurzvortrag
+    media: Achsen-Diagramm
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Kerngedanken sichern
+    content: Transferfrage (welche Entscheidung und warum)
+    teaching_method: Einzelreflexion
+    media: Checkfolie
+interactive_elements:
+  - title: DFS vs Object Entscheidung
+    type: Entscheidungsraster
+    duration_min: 8
+    related_learning_objectives:
+      - UE18-LO1
+      - UE18-LO3
+    implementation_note: Drei Use Cases, je 1 Satz Begruendung
+knowledge_progress:
+  entry_anchor: DFS- und Object-Store-Grundlagen
+  exit_check: Nenne einen Vorteil von Object Stores
+  optional_self_test: Was ist der Kern von Lakehouse?
+reader_chapter:
+  working_title: Vergleich DFS und Object Stores
+  purpose: Entscheidung und moderne Architekturprinzipien erklaeren
+  section_outline:
+    - Vergleich DFS vs Object
+    - Data Lake Prinzip
+    - Lakehouse als Hybrid
+    - Entscheidungslogik
+  planned_tables:
+    - Tabelle: DFS vs Object Store
+  planned_figures:
+    - Abbildung: Data Lake Architektur
+lecturer_briefing:
+  teaching_intent: Vergleich als Entscheidungshilfe nutzen
+  narrative_arc: Vergleich -> moderne Architektur -> Entscheidung
+  timing_notes: Lakehouse nur als Konzept
+  likely_student_questions:
+    - Ist HDFS ueberholt?
+  common_misconceptions:
+    - Object Store sei immer besser
+  interaction_solution_notes: Kriterien an Workload koppeln
+  reduction_options_if_time_runs_short: Lakehouse kurz erwaehnen
+visualization_plan:
+  - type: Vergleichstabelle
+    purpose: Unterschiede klar zeigen
+    where_used: Vergleichsphase
+exam_relevance: Mittel bis hoch
+dependencies_to_other_ues:
+  - UE17
+  - UE24
+assumptions:
+  - Begriff Data Lake ist schon gehoert, aber unscharf

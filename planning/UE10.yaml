@@ -1,0 +1,118 @@
+ue_id: UE10
+title: Document Stores
+block: C
+duration_min: 45
+position_in_block: 3
+core_question: Wann sind Dokumente das passende Datenmodell?
+prerequisite_knowledge: UE06 Datenmodelle, UE08 NoSQL-Ueberblick
+learning_objectives:
+  - id: UE10-LO1
+    text: Die Studierenden koennen das Konzept von Document Stores erklaeren.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE10-LO2
+    text: Die Studierenden koennen JSON/BSON-Strukturen und Indizes einordnen.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE10-LO3
+    text: Die Studierenden koennen ein Dokumentmodell fuer einen Use Case skizzieren.
+    bloom_level: Anwenden
+    priority: Soll
+  - id: UE10-LO4
+    text: Die Studierenden koennen Grenzen von Document Stores benennen.
+    bloom_level: Verstehen
+    priority: Nice
+core_vs_extension:
+  core:
+    - Dokumentmodell und Abfragen
+    - Indizes und Aggregationen
+    - Denormalisierung in Dokumenten
+  extension:
+    - Transaktionen in modernen Document Stores
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Anwendungsfall setzen
+    content: Produktkatalog mit variablen Attributen
+    teaching_method: Kurzimpuls
+    media: Beispiel-Slide
+  - from_min: 5
+    to_min: 15
+    phase_title: Dokumentmodell
+    purpose: Konzept verstehen
+    content: JSON/BSON, Einbettung vs Referenzen
+    teaching_method: Kurzvortrag
+    media: Dokument-Skizze
+  - from_min: 15
+    to_min: 25
+    phase_title: Abfragen und Indizes
+    purpose: Leistung erklaeren
+    content: Indexe, Aggregationspipeline, typische Query-Muster
+    teaching_method: Erklaerung
+    media: Query-Flow
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: Modellieren ueben
+    content: Dokumentmodell fuer Bestellungen skizzieren
+    teaching_method: Partnerarbeit
+    media: Arbeitsfolie
+  - from_min: 33
+    to_min: 40
+    phase_title: Grenzen
+    purpose: Einordnung
+    content: Joins, Multi-Dokument-Transaktionen, konsistente Updates
+    teaching_method: Kurzvortrag
+    media: Stichpunkte
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Kernideen sichern
+    content: Transferfrage (wann Dokument, wann relational)
+    teaching_method: Einzelreflexion
+    media: Checkfolie
+interactive_elements:
+  - title: Dokumentmodell skizzieren
+    type: Transferaufgabe
+    duration_min: 8
+    related_learning_objectives:
+      - UE10-LO3
+    implementation_note: 1 Use Case, 2-3 Dokumente, kurze Begruendung
+knowledge_progress:
+  entry_anchor: Datenmodelle aus UE06
+  exit_check: Nenne einen Vorteil der Einbettung
+  optional_self_test: Wann sind Referenzen sinnvoll?
+reader_chapter:
+  working_title: Document Stores und JSON-Modellierung
+  purpose: Modellierungsprinzipien und Grenzen erklaeren
+  section_outline:
+    - Dokumentprinzip und Strukturierung
+    - Abfragen und Indizes
+    - Modellierungsentscheidungen
+    - Grenzen und Alternativen
+  planned_tables:
+    - Tabelle: Einbettung vs Referenzen
+  planned_figures:
+    - Abbildung: Dokumentmodell-Beispiel
+lecturer_briefing:
+  teaching_intent: Modellierungslogik in den Vordergrund stellen
+  narrative_arc: Use Case -> Modell -> Abfragen -> Grenzen
+  timing_notes: Interaktion braucht klare Vorgabe
+  likely_student_questions:
+    - Warum nicht immer Einbetten?
+    - Wie sieht eine Transaktion in MongoDB aus?
+  common_misconceptions:
+    - Document Stores seien schemalos und daher beliebig
+  interaction_solution_notes: Mehrere Modelle sind moeglich, Begruendung zaehlt
+  reduction_options_if_time_runs_short: Abfragen nur ueberblicksartig
+visualization_plan:
+  - type: Dokumentstruktur-Skizze
+    purpose: Einbettung visuell zeigen
+    where_used: Dokumentmodell Phase
+exam_relevance: Mittel
+dependencies_to_other_ues:
+  - UE06
+  - UE13
+assumptions:
+  - JSON als Datenformat ist bekannt

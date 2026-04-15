@@ -1,0 +1,118 @@
+ue_id: UE24
+title: Architekturbeispiele aus der Praxis
+block: F
+duration_min: 45
+position_in_block: 1
+core_question: Wie sieht eine komplette Big-Data-Storage-Architektur aus?
+prerequisite_knowledge: Bloecke A-E
+learning_objectives:
+  - id: UE24-LO1
+    text: Die Studierenden koennen ein Architekturbeispiel skizzieren.
+    bloom_level: Anwenden
+    priority: Muss
+  - id: UE24-LO2
+    text: Die Studierenden koennen Speicher-, Processing- und Serving-Komponenten zuordnen.
+    bloom_level: Anwenden
+    priority: Muss
+  - id: UE24-LO3
+    text: Die Studierenden koennen die Speicherwahl begruenden.
+    bloom_level: Analysieren
+    priority: Soll
+  - id: UE24-LO4
+    text: Die Studierenden koennen Risiken und Migrationen benennen.
+    bloom_level: Einordnen
+    priority: Nice
+core_vs_extension:
+  core:
+    - End-to-End Architektur
+    - Komponentenrollen
+    - Speicherwahl
+  extension:
+    - Betrieb und Governance als Randnotiz
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Problemstellung
+    content: Log-Analytics in einer Plattform
+    teaching_method: Kurzimpuls
+    media: Szenariofolie
+  - from_min: 5
+    to_min: 15
+    phase_title: Beispielarchitektur
+    purpose: Gesamtbild zeigen
+    content: Ingestion -> Storage -> Processing -> Serving
+    teaching_method: Erklaerung
+    media: Architekturdiagramm
+  - from_min: 15
+    to_min: 25
+    phase_title: Komponentenrollen
+    purpose: Rollen verstehen
+    content: Object Store, HDFS, NoSQL Serving
+    teaching_method: Kurzvortrag
+    media: Rollen-Matrix
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: Zuordnung ueben
+    content: Komponenten in Architektur einhaengen
+    teaching_method: Gruppenarbeit
+    media: Bausteinfolie
+  - from_min: 33
+    to_min: 40
+    phase_title: Risiken und Migration
+    purpose: Realismus schaffen
+    content: Vendor Lock-in, Datenbewegung, Kosten
+    teaching_method: Kurzvortrag
+    media: Stichpunkte
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Transfer sichern
+    content: Skizziere in 3 Boxen eine Architektur
+    teaching_method: Einzelarbeit
+    media: Checkfolie
+interactive_elements:
+  - title: Architekturbausteine zuordnen
+    type: Zuordnungsaufgabe
+    duration_min: 8
+    related_learning_objectives:
+      - UE24-LO2
+    implementation_note: Bausteine (Storage/Processing/Serving) auf Diagramm platzieren
+knowledge_progress:
+  entry_anchor: Alle vorherigen Bloecke
+  exit_check: Nenne eine Speicherkomponente im Beispiel
+  optional_self_test: Welcher Teil braucht niedrige Latenz?
+reader_chapter:
+  working_title: Fallbeispiel einer Big-Data-Architektur
+  purpose: Transfer auf reale Systeme
+  section_outline:
+    - Beschreibung des Use Cases
+    - Architektur und Komponenten
+    - Begruendung der Speicherwahl
+    - Risiken und Migration
+  planned_tables:
+    - Tabelle: Komponente -> Aufgabe
+  planned_figures:
+    - Abbildung: End-to-End Architekturdiagramm
+lecturer_briefing:
+  teaching_intent: Transfer und Zusammenfuehrung des Wissens
+  narrative_arc: Use Case -> Architektur -> Begruendung -> Risiken
+  timing_notes: Architekturdiagramm langsam aufbauen
+  likely_student_questions:
+    - Warum mehrere Speicherarten parallel?
+  common_misconceptions:
+    - Eine Plattform nutzt nur ein Speichersystem
+  interaction_solution_notes: Rollen klar benennen lassen
+  reduction_options_if_time_runs_short: Risiken kurz als Liste
+visualization_plan:
+  - type: Architekturdiagramm (End-to-End)
+    purpose: Gesamtbild schaffen
+    where_used: Beispielarchitektur Phase
+exam_relevance: Hoch
+dependencies_to_other_ues:
+  - UE07
+  - UE18
+  - UE23
+assumptions:
+  - Use Case Log-Analytics ist nachvollziehbar

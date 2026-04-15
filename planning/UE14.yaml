@@ -1,0 +1,115 @@
+ue_id: UE14
+title: Motivation und Anforderungen an Distributed File Systems
+block: D
+duration_min: 45
+position_in_block: 1
+core_question: Warum brauchen wir verteilte Dateisysteme?
+prerequisite_knowledge: Block A/B Grundlagen zu Skalierung und Paradigmen
+learning_objectives:
+  - id: UE14-LO1
+    text: Die Studierenden koennen Anforderungen an DFS (Skalierung, Durchsatz, Fehlertoleranz) nennen.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE14-LO2
+    text: Die Studierenden koennen das HDFS-Grundmodell (Blocks, NameNode, DataNode) erklaeren.
+    bloom_level: Verstehen
+    priority: Muss
+  - id: UE14-LO3
+    text: Die Studierenden koennen das Prinzip der Datenlokalitaet erklaeren.
+    bloom_level: Verstehen
+    priority: Soll
+  - id: UE14-LO4
+    text: Die Studierenden koennen DFS gegenueber lokalem File System abgrenzen.
+    bloom_level: Vergleichen
+    priority: Nice
+core_vs_extension:
+  core:
+    - Anforderungen an DFS
+    - HDFS Grundbausteine
+    - Datenlokalitaet
+  extension:
+    - Beispiel: GFS als Vorlaeufer
+fine_structure:
+  - from_min: 0
+    to_min: 5
+    phase_title: Einstieg
+    purpose: Bedarf zeigen
+    content: Datenvolumen sprengt lokales FS
+    teaching_method: Kurzimpuls
+    media: Zahlenfolie
+  - from_min: 5
+    to_min: 15
+    phase_title: Anforderungen
+    purpose: Kriterien klar definieren
+    content: Durchsatz, Fehlertoleranz, Skalierung, einfache Metadaten
+    teaching_method: Kurzvortrag
+    media: Liste
+  - from_min: 15
+    to_min: 25
+    phase_title: HDFS Grundmodell
+    purpose: Architektur einfuehren
+    content: Blocks, NameNode, DataNode, Blockgroessen
+    teaching_method: Erklaerung
+    media: Architektur-Skizze
+  - from_min: 25
+    to_min: 33
+    phase_title: Interaktion
+    purpose: Anforderungen priorisieren
+    content: DFS-Anforderungen nach Wichtigkeit sortieren
+    teaching_method: Gruppenarbeit
+    media: Karten
+  - from_min: 33
+    to_min: 40
+    phase_title: Datenlokalitaet
+    purpose: Performance-Logik
+    content: Compute zu Daten bringen, nicht umgekehrt
+    teaching_method: Kurzvortrag
+    media: Diagramm
+  - from_min: 40
+    to_min: 45
+    phase_title: Wissenssicherung
+    purpose: Kernpunkte sichern
+    content: 3-2-1 Rueckblick
+    teaching_method: Einzelarbeit
+    media: Checkfolie
+interactive_elements:
+  - title: Anforderungen priorisieren
+    type: Ranking
+    duration_min: 8
+    related_learning_objectives:
+      - UE14-LO1
+    implementation_note: 5 Anforderungen sortieren, Begruendung in Stichworten
+knowledge_progress:
+  entry_anchor: Storage-Paradigmen aus UE05
+  exit_check: Warum grosse Blockgroessen?
+  optional_self_test: Was ist Datenlokalitaet?
+reader_chapter:
+  working_title: Distributed File Systems als Antwort auf Skalierung
+  purpose: Anforderungen und HDFS-Grundkonzepte erklaeren
+  section_outline:
+    - Motivation und Anforderungen
+    - HDFS Grundbausteine
+    - Datenlokalitaet
+  planned_tables:
+    - Tabelle: DFS vs lokales FS
+  planned_figures:
+    - Abbildung: HDFS Grundarchitektur
+lecturer_briefing:
+  teaching_intent: DFS als Antwort auf Durchsatzproblem positionieren
+  narrative_arc: Bedarf -> Anforderungen -> HDFS Grundmodell
+  timing_notes: Architektur nur konzeptionell
+  likely_student_questions:
+    - Warum grosse Blockgroessen?
+  common_misconceptions:
+    - DFS sei nur ein grosses NAS
+  interaction_solution_notes: Priorisierung diskutieren, nicht nur richtig/falsch
+  reduction_options_if_time_runs_short: Datenlokalitaet nur verbal
+visualization_plan:
+  - type: HDFS Architektur-Skizze
+    purpose: Komponenten visuell verankern
+    where_used: HDFS Grundmodell Phase
+exam_relevance: Hoch
+dependencies_to_other_ues:
+  - UE15
+assumptions:
+  - Studierende kennen lokales File System Konzept

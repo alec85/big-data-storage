@@ -1,0 +1,88 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE02: Daten, Workloads und Zugriffsmuster}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Wie bestimmen Datenform und Zugriffsmuster die Speicherwahl?\\
+\textbf{Einordnung:} Block A, Anschluss an UE01
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen Datenformen (tabellarisch, semi-strukturiert, unstrukturiert) beschreiben. (Verstehen)
+  \item Die Studierenden koennen Zugriffsmuster zu Workloads zuordnen. (Anwenden)
+  \item Die Studierenden koennen Auswirkungen von OLTP/OLAP auf Speicherentscheidungen analysieren. (Analysieren)
+\end{itemize}
+
+\section{Datenformen und Struktur}
+\coretag\\
+Daten liegen nicht immer als saubere Tabellen vor. Logdaten, JSON-Dokumente oder Medieninhalte
+haben andere Eigenschaften als relationale Tabellen. Die Datenform beeinflusst die Art, wie
+Daten gespeichert, validiert und abgefragt werden koennen.
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Tabellarisch:} feste Spalten, klare Integritaet, typisch fuer Transaktionen.
+  \item \textbf{Semi-strukturiert:} flexible Attribute, z. B. JSON-Logs.
+  \item \textbf{Unstrukturiert:} grosse Objekte, Metadaten sind entscheidend.
+\end{itemize}
+
+\section{Zugriffsmuster als Entscheidungsbasis}
+\coretag\\
+Speicherwahl ist ohne Zugriffsmuster nicht sinnvoll. Vier Muster sind besonders haeufig:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Point Lookup:} Zugriff ueber einen Schluessel.
+  \item \textbf{Range Scan:} Abfrage ueber einen Wertebereich (z. B. Zeitachsen).
+  \item \textbf{Append:} sequentielles Schreiben von Ereignissen.
+  \item \textbf{Batch Read:} grosser, sequenzieller Lesezugriff.
+\end{itemize}
+
+Diese Muster bestimmen, ob Indexe wichtig sind, ob Daten lokal liegen muessen und ob
+Durchsatz oder Latenz priorisiert wird.
+
+\section{OLTP vs OLAP}
+\coretag\\
+OLTP-Systeme fokussieren auf viele kleine Transaktionen mit niedriger Latenz. OLAP-Systeme
+optimieren aggregierte Abfragen und Scans. Daraus folgen unterschiedliche Datenmodelle
+(Normalisierung vs Denormalisierung) und unterschiedliche Speicherarchitekturen.
+
+\section{Mini-Case}
+Ein E-Commerce-System speichert Bestellungen (tabellarisch) und klickbasierte Events
+(semi-strukturiert). Die Bestellungen benoetigen konsistente Transaktionen, die Events
+benoetigen hohen Durchsatz und kosteneffiziente Speicherung. Zwei Datenformen fuehren zu
+zwei Speicheranforderungen.
+
+\section{Wissenssicherung}
+\begin{itemize}[leftmargin=*]
+  \item Das solltest du jetzt koennen: Datenformen unterscheiden, Zugriffsmuster benennen,
+  OLTP/OLAP einordnen.
+  \item Transferfrage: Welches Zugriffsmuster dominiert bei Zeitreihen?
+\end{itemize}
+
+\section*{Zusammenfassung}
+Datenformen beschreiben die Struktur, Zugriffsmuster beschreiben die Nutzung. Erst die
+Kombination bestimmt die passende Speicherlogik. OLTP und OLAP bilden eine zentrale Achse
+fuer die Einordnung.
+
+\end{document}
