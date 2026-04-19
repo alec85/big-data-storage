@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE20}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} HBase als storage-nahes Beispiel im Hadoop-Stack einordnen und die Modellierungsrolle des RowKey klar machen.\\
+\textbf{Leitfrage:} Wie funktioniert HBase als Wide-Column-Store auf HDFS?
+
+\section*{Einordnung in den Block}
+UE20 baut bewusst auf zwei frueheren Linien auf: dem Wide-Column-Verstaendnis aus UE11 und der Oekosystemperspektive aus UE19. Didaktisch sollte die UE deshalb nicht wie eine vollstaendig neue Datenbankwelt wirken, sondern wie eine konsequente Weiterfuehrung bekannter Prinzipien in einer storage-nahen Plattformumgebung.
+
+\section*{Roter Faden}
+Starten Sie mit einem Zeitreihen- oder Monitoring-Szenario. Danach ordnen Sie HBase im Stack auf HDFS ein. Im Mittelteil folgt das Datenmodell mit Table, RowKey und Column Family. Die Interaktion zum RowKey-Design ist der didaktische Kern der UE. Im Schlussdrittel geht es um Staerken, Grenzen und die klare Abgrenzung gegen relationale oder frei analytische Erwartungen.
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item 0--5 Min: Einstieg ueber Zeitreihen-Use-Case
+  \item 5--15 Min: HBase im Oekosystem
+  \item 15--25 Min: Datenmodell und RowKey-Logik
+  \item 25--33 Min: Interaktion zum RowKey-Entwurf
+  \item 33--40 Min: Staerken und Grenzen
+  \item 40--45 Min: Transfer und Wissenssicherung
+\end{itemize}
+
+\section*{Was unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item HBase baut auf HDFS auf und ist kein unabhaengiges Filesystem.
+  \item Table, RowKey und Column Family sind die zentralen Modellbegriffe.
+  \item Der RowKey ist die eigentliche Zugriffsidee des Systems.
+  \item HBase ist nicht fuer jede SQL- oder Ad-hoc-Analytics-Welt gedacht.
+\end{itemize}
+
+\section*{Didaktische Stolperstellen}
+\textbf{Stolperstelle 1:} Tabellenoptik wird sofort relational gelesen.\\
+\textbf{Hinweis:} Betonen Sie, dass Tabellenform hier nicht relationale Vollfunktion bedeutet.
+
+\textbf{Stolperstelle 2:} Der RowKey wird als technischer Identifier unterschätzt.\\
+\textbf{Hinweis:} Fragen Sie immer, welche Zugriffswelt der Key tragen soll.
+
+\textbf{Stolperstelle 3:} HBase wird mit einer allgemeinen Analytics-Datenbank verwechselt.\\
+\textbf{Hinweis:} Kontrastieren Sie schluesselnahe Zugriffe mit freier SQL-Analyse.
+
+\section*{Erwartbare Rueckfragen}
+\textbf{Ist HBase eine relationale Datenbank?}\\
+Antwortlogik: Nein. Tabellenform bedeutet hier nicht relationale Query-Welt.
+
+\textbf{Warum ist der RowKey so wichtig?}\\
+Antwortlogik: Weil er Zugriff, Ordnung und Lastverteilung mitformt.
+
+\textbf{Wann ist HBase eher keine gute Wahl?}\\
+Antwortlogik: Wenn freie Abfragen, komplexe Joins oder ad-hoc-analytische Flexibilitaet dominieren.
+
+\section*{Interaktion: Erwartungshorizont}
+Beim RowKey-Entwurf sollte die Begruendung im Mittelpunkt stehen. Es reicht nicht, drei Attribute hintereinanderzuschreiben. Fragen Sie nach der vermuteten Hauptabfrage und danach, warum genau diese Reihenfolge im Key sinnvoll waere. Nur dann wird aus der Uebung echte Modellierung und nicht bloss Notation.
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Hero-Folie:} \glqq HBase ist interessant, weil es eine Speicherbasis mit einer zugriffsnahen Datenlogik verbindet.\grqq
+
+\textbf{HBase-auf-HDFS-Folie:} \glqq Unten liegt weiter HDFS. HBase legt eine andere Zugriffswelt darueber.\grqq
+
+\textbf{Zeilen-Visualisierung:} \glqq Die eigentliche Frage lautet nicht, was in der Zeile steht, sondern wie man sie spaeter wiederfindet.\grqq
+
+\textbf{Starken und Grenzen:} \glqq HBase ist stark, wenn der RowKey die Fachfrage traegt. Es wird unnatuerlich, wenn freie Analytics-Welten erwartet werden.\grqq
+
+\section*{Hinweise fuer Uebergaenge}
+Der Uebergang aus UE19 kann lauten: \glqq Wir haben das Oekosystem als Schichtenmodell gesehen. Jetzt betrachten wir ein System, das auf dieser Plattformbasis eine zugriffsnahe Datenwelt anbietet.\grqq Ein Uebergang zu spaeteren Verarbeitungsthemen sollte andeuten, dass HBase eine andere Frage beantwortet als reine Batch- oder SQL-Systeme.
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Verstaendnis zeigt sich daran, dass Studierende beim Use Case nicht nur \glqq grosse Daten\grqq\ oder \glqq viele Zeilen\grqq\ nennen, sondern RowKey, Bereichszugriff und passende Zugriffsmuster zusammen denken. Ein Warnsignal ist, wenn HBase sofort als allgemeiner Ersatz fuer relationale oder analytische Systeme beschrieben wird.
+
+\section*{Kuerzungsoptionen}
+Wenn Zeit fehlt, kuerzen Sie zuerst die ausfuehrlichere Architektur-Einordnung und danach die Transferdiskussion. Nicht kuerzen sollten Sie die HBase-auf-HDFS-Folie, die RowKey-Interaktion, die Staerken-Grenzen-Einordnung und die Wissenssicherung.
+
+\section*{Typische Fehlvorstellungen}
+\begin{itemize}[leftmargin=*]
+  \item HBase sei einfach eine relationale Tabelle auf HDFS.
+  \item Der RowKey sei nur ein Identifier ohne Modellbedeutung.
+  \item HBase sei automatisch gut fuer freie Analytics.
+  \item HDFS und HBase loesten dieselbe Aufgabe.
+\end{itemize}
+
+\section*{Diskussionsmanagement}
+Wenn Diskussionen zu schnell in API-Sonderfaelle oder Produktdetails gehen, holen Sie sie mit einer Rueckfrage zurueck: \glqq Welche Zugriffswelt traegt dieses Modell?\grqq Diese Rueckfrage haelt die UE auf dem Niveau, das fuer die Klausur und die Architekturperspektive entscheidend ist.
+
+\end{document}

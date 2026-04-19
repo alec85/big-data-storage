@@ -1,0 +1,424 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../../templates/slides/beamer_preamble.tex}
+
+\title[UE06: Datenmodelle und Schema]{UE06: Datenmodelle, Schema und Validierung}
+\subtitle[Block B]{Block B · Storage-Paradigmen im Ueberblick}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Titel, Einordnung, Leitfrage}
+  \begin{block}{Leitfrage}
+    Wie beeinflusst das Datenmodell die Art der Abfragen und Speicherung?
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{itemize}
+      \item UE06 baut auf UE05 auf: Nach dem Paradigma folgt die Modellfrage.
+      \item Es geht um Modellwahl, Schema und Validierung, nicht um Toolsyntax.
+      \item Denormalisierung erscheint als Antwort auf Abfrage- und Skalierungskosten.
+    \end{itemize}
+    \column{0.38\textwidth}
+    \begin{exampleblock}{Klausurrelevanz}
+      Mittel: Modellwahl begruenden, Schema on write/read einordnen.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Lernziele}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Beschreiben}
+      relationale, dokumentorientierte, graph- und cube-basierte Modelle abgrenzen
+    \end{block}
+    \begin{block}{Erklaeren}
+      Schema und Validierung als Qualitaets- und Betriebsfrage einordnen
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Begruenden}
+      Denormalisierung als Antwort auf Join- und Zugriffskosten erklaeren
+    \end{block}
+    \begin{block}{Anwenden}
+      ein Modell aus dem Abfragebedarf heraus waehlen
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Einstieg: Ein Kundenvorgang in drei Modellformen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.30\textwidth}
+    \begin{block}{Tabelle}
+      Kunde, Bestellung, Positionen in Zeilen
+    \end{block}
+    \column{0.30\textwidth}
+    \begin{block}{Dokument}
+      Bestellung mit eingebetteten Positionen
+    \end{block}
+    \column{0.30\textwidth}
+    \begin{alertblock}{Graph}
+      Kunde, Produkt und Bestellung als Knoten und Kanten
+    \end{alertblock}
+  \end{columns}
+  \vspace{0.3cm}
+  \begin{exampleblock}{Frage}
+    Warum veraendert dieselbe Fachwelt ihre Form je nach Abfrageziel?
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSInk] (current page.south west) rectangle (current page.north east);
+    \fill[BDSGold] (current page.south west) rectangle ([xshift=0.9cm]current page.north east);
+  \end{tikzpicture}
+  \vspace*{1.8cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.76\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}Datenmodelle\par}
+    \vspace{0.35cm}
+    {\Large\color{white!82}Die Form der Daten ist immer auch eine Form der Abfrage.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \vspace*{2.2cm}
+  \begin{center}
+    {\fontsize{31}{35}\selectfont\bfseries\color{white}Ein Datenmodell priorisiert Beziehungen, Dokumente oder Aggregationen.\par}
+    \vspace{0.55cm}
+    {\Large\color{white!78}Deshalb ist Modellwahl nie neutral.\par}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Vier Modelle, vier Blickrichtungen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.24\textwidth}
+    \begin{block}{Relational}
+      Tabellen und Joins
+    \end{block}
+    \column{0.24\textwidth}
+    \begin{block}{Dokument}
+      Einheiten als JSON-aehnliche Bloecke
+    \end{block}
+    \column{0.24\textwidth}
+    \begin{block}{Graph}
+      Beziehungen als Erstklassiges Element
+    \end{block}
+    \column{0.24\textwidth}
+    \begin{block}{Cube}
+      Kennzahlen entlang von Dimensionen
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Relationales Modell}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.46\textwidth}
+    \begin{block}{Staerke}
+      saubere Struktur, klare Joins, stark fuer konsistente Fachdaten
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{alertblock}{Preis}
+      verteilte oder sehr tiefe Join-Pfade koennen teuer werden
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Dokumentenmodell}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.46\textwidth}
+    \begin{block}{Staerke}
+      zusammengehoerige Informationen koennen in einem Dokument gebuendelt werden
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{alertblock}{Preis}
+      Wiederverwendung und globale Konsistenz ueber viele Dokumente werden schwieriger
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Graph- und Cube-Modell}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Graph}
+      stark fuer Pfade, Netze, Empfehlungen und viele Beziehungsspruenge
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Cube}
+      stark fuer Aggregation, Analyse und Kennzahlen entlang von Dimensionen
+    \end{block}
+  \end{columns}
+  \vspace{0.25cm}
+  \begin{exampleblock}{Merksatz}
+    Graph fragt nach Verbindungen, Cube nach Verdichtung.
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Visualisierung: Dasselbe Fachobjekt in vier Modellen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.245\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,ht=3.85cm,dp=0.16cm,rounded=true,shadow=false,sep=0.12cm]{block body}
+      {\large\bfseries\color{BDSBlue}Relational\par}
+      \vspace{0.03cm}
+      \begin{center}
+        \begin{tikzpicture}[x=1cm,y=1cm]
+          \draw[draw=BDSInk,line width=1.3pt,fill=BDSBlue!8,rounded corners=3pt] (0.02,0.22) rectangle (1.08,1.18);
+          \draw[draw=BDSInk,line width=1.3pt,fill=BDSBlue!8,rounded corners=3pt] (1.42,0.22) rectangle (2.48,1.18);
+          \draw[line width=1.0pt,BDSInk] (0.10,0.88) -- (1.00,0.88);
+          \draw[line width=1.0pt,BDSInk] (1.50,0.88) -- (2.40,0.88);
+          \draw[line width=2.1pt,BDSBlue] (1.10,0.70) -- (1.40,0.70);
+          \node[font=\scriptsize\bfseries\color{BDSNavy}] at (0.55,1.36) {Tabelle};
+          \node[font=\scriptsize\bfseries\color{BDSNavy}] at (1.95,1.36) {Join};
+        \end{tikzpicture}
+      \end{center}
+      \vfill
+      {\scriptsize\bfseries\color{BDSNavy}Welche Zeilen gehören zusammen?\par}
+    \end{beamercolorbox}
+
+    \column{0.245\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,ht=3.85cm,dp=0.16cm,rounded=true,shadow=false,sep=0.12cm]{block body}
+      {\large\bfseries\color{BDSTeal}Dokument\par}
+      \vspace{0.03cm}
+      \begin{center}
+        \begin{tikzpicture}[x=1cm,y=1cm]
+          \draw[draw=BDSInk,line width=1.5pt,fill=BDSTeal!8,rounded corners=4pt] (0.20,0.10) rectangle (2.30,1.35);
+          \draw[line width=1.2pt,BDSTeal] (0.38,1.03) -- (2.12,1.03);
+          \node[anchor=west,font=\scriptsize\bfseries\color{BDSTeal}] at (0.42,1.18) {\{order\}};
+          \node[anchor=west,font=\scriptsize\bfseries\color{BDSNavy}] at (0.46,0.78) {customer};
+          \node[anchor=west,font=\scriptsize\bfseries\color{BDSNavy}] at (0.46,0.52) {items[]};
+          \node[anchor=west,font=\scriptsize\bfseries\color{BDSNavy}] at (0.46,0.26) {sum};
+        \end{tikzpicture}
+      \end{center}
+      \vfill
+      {\scriptsize\bfseries\color{BDSNavy}Was wird gemeinsam gelesen/geschrieben?\par}
+    \end{beamercolorbox}
+
+    \column{0.245\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,ht=3.85cm,dp=0.16cm,rounded=true,shadow=false,sep=0.12cm]{block body}
+      {\large\bfseries\color{BDSGold!80!black}Graph\par}
+      \vspace{0.03cm}
+      \begin{center}
+        \begin{tikzpicture}[x=1cm,y=1cm]
+          \node[draw=BDSInk,line width=1.4pt,fill=BDSGold!12,circle,minimum size=0.52cm,font=\scriptsize\bfseries\color{BDSNavy}] (a) at (0.45,0.72) {A};
+          \node[draw=BDSInk,line width=1.4pt,fill=BDSGold!12,circle,minimum size=0.52cm,font=\scriptsize\bfseries\color{BDSNavy}] (b) at (1.25,1.05) {B};
+          \node[draw=BDSInk,line width=1.4pt,fill=BDSGold!12,circle,minimum size=0.52cm,font=\scriptsize\bfseries\color{BDSNavy}] (c) at (2.05,0.72) {C};
+          \draw[line width=2.0pt,BDSGold!80!black] (a) -- (b);
+          \draw[line width=2.0pt,BDSGold!80!black] (b) -- (c);
+          \draw[line width=2.0pt,BDSGold!80!black] (a) -- (c);
+        \end{tikzpicture}
+      \end{center}
+      \vfill
+      {\scriptsize\bfseries\color{BDSNavy}Welche Beziehungen sind relevant?\par}
+    \end{beamercolorbox}
+
+    \column{0.245\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,ht=3.85cm,dp=0.16cm,rounded=true,shadow=false,sep=0.12cm]{block body}
+      {\large\bfseries\color{BDSNavy}Cube\par}
+      \vspace{0.03cm}
+      \begin{center}
+        \begin{tikzpicture}[x=1cm,y=1cm]
+          \draw[draw=BDSInk,line width=1.4pt,fill=BDSNavy!7,rounded corners=3pt] (0.20,0.20) rectangle (2.25,1.30);
+          \draw[line width=1.0pt,BDSInk] (0.88,0.20) -- (0.88,1.30);
+          \draw[line width=1.0pt,BDSInk] (1.56,0.20) -- (1.56,1.30);
+          \draw[line width=1.0pt,BDSInk] (0.20,0.75) -- (2.25,0.75);
+          \node[font=\scriptsize\bfseries\color{BDSNavy}] at (0.54,1.48) {Zeit};
+          \node[font=\scriptsize\bfseries\color{BDSNavy}] at (1.22,1.48) {Region};
+          \node[font=\scriptsize\bfseries\color{BDSNavy}] at (1.90,1.48) {Umsatz};
+          \node[font=\scriptsize\bfseries\color{BDSNavy}] at (1.22,0.47) {42};
+        \end{tikzpicture}
+      \end{center}
+      \vfill
+      {\scriptsize\bfseries\color{BDSNavy}Welche Kennzahl wird aggregiert?\par}
+    \end{beamercolorbox}
+  \end{columns}
+
+  \vspace{0.03cm}
+  \begin{center}
+    \begin{beamercolorbox}[wd=0.50\textwidth,ht=0.48cm,dp=0.10cm,rounded=true,shadow=false,center]{block body}
+      {\small\bfseries\color{BDSNavy}Gleiche Daten -- unterschiedliche Fragen}
+    \end{beamercolorbox}
+  \end{center}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+    \fill[BDSBlue] (current page.west) rectangle ([xshift=1.0cm]current page.east);
+  \end{tikzpicture}
+  \vspace*{1.85cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.74\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}Schema und Validierung\par}
+    \vspace{0.35cm}
+    {\Large\color{white!84}Flexibilitaet ohne Kontrolle ist kein Vorteil.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{Was ein Schema leistet}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Erwartung}
+      legt fest, welche Struktur als gueltig gilt
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Qualitaet}
+      reduziert Inkonsistenzen, Tippfehler und fehlende Felder
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Betrieb}
+      vereinfacht Weiterverarbeitung, Monitoring und Migrationen
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Schema on Write vs. Schema on Read}
+  \begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+    & Schema on Write & Schema on Read \\
+    Zeitpunkt & beim Schreiben pruefen & spaeter beim Auswerten interpretieren \\
+    Staerke & hohe Fruehkontrolle & hohe Flexibilitaet \\
+    Preis & weniger Spielraum bei Aenderungen & mehr Last fuer spaetere Verarbeitung \\
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{Validierung ist kein Luxus}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Ohne Validierung}
+      Status = \texttt{paid}, \texttt{Payed}, \texttt{PAYD} koennen nebeneinander auftauchen
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{exampleblock}{Mit Validierung}
+      erlaubte Werte, Pflichtfelder und Typen werden systematisch gesichert
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Interaktion: Welches Modell wuerden Sie waehlen?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{exampleblock}{Arbeitsauftrag}
+      Waehlen Sie fuer jeden Fall \textbf{relational}, \textbf{Dokument}, \textbf{Graph} oder \textbf{Cube} und begruenden Sie knapp.
+    \end{exampleblock}
+    \begin{enumerate}
+      \item Freundesempfehlungen in einem Netzwerk
+      \item Produktkatalog mit variablen Attributen
+      \item Monatsreporting nach Region und Produkt
+    \end{enumerate}
+    \column{0.36\textwidth}
+    \begin{alertblock}{Ziel}
+      Modellwahl ueber Abfragebedarf erklaeren.
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Auswertung der Interaktion}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Naheliegende Antworten}
+      Empfehlungen $\rightarrow$ Graph\\
+      variabler Katalog $\rightarrow$ Dokument
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Naheliegende Antworten}
+      Monatsreporting $\rightarrow$ Cube\\
+      relational bleibt stark fuer konsistente Transaktionswelten
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSSand] (current page.south west) rectangle (current page.north east);
+    \fill[BDSWarn] (current page.west) rectangle ([xshift=1.6cm]current page.east);
+  \end{tikzpicture}
+  \vspace*{1.95cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.74\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{BDSNavy}Denormalisierung\par}
+    \vspace{0.35cm}
+    {\Large\color{BDSNavy!80}Weniger Joins, dafuer mehr Redundanz.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{Warum Denormalisierung ueberhaupt?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Problem}
+      viele Reads ueber mehrere Tabellen oder Dokumente verteuern den Zugriff
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{exampleblock}{Antwort}
+      haeufig gemeinsam benoetigte Daten werden naeher zusammengebracht
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Vorher und nachher}
+  \begin{center}
+    \begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+      \node[font=\Large\bfseries\color{BDSNavy}] at (2.2,3.55) {normalisiert};
+      \node[draw=BDSInk,line width=1.6pt,fill=BDSBlue,text=white,rounded corners=7pt,minimum width=1.8cm,minimum height=0.8cm,font=\bfseries] (k) at (1.2,2.4) {Kunde};
+      \node[draw=BDSInk,line width=1.6pt,fill=BDSTeal,text=white,rounded corners=7pt,minimum width=1.8cm,minimum height=0.8cm,font=\bfseries] (b) at (3.2,2.4) {Bestellung};
+      \node[draw=BDSInk,line width=1.6pt,fill=BDSGold,text=white,rounded corners=7pt,minimum width=1.8cm,minimum height=0.8cm,font=\bfseries] (p) at (2.2,1.1) {Positionen};
+      \draw[line width=2.2pt,BDSInk] (k) -- (b);
+      \draw[line width=2.2pt,BDSInk] (b) -- (p);
+      \draw[->,line width=3pt,BDSWarn] (4.3,1.9) -- (5.3,1.9);
+      \node[font=\Large\bfseries\color{BDSNavy}] at (8.4,3.55) {denormalisiert};
+      \node[draw=BDSInk,line width=1.8pt,fill=BDSNavy,text=white,rounded corners=8pt,minimum width=4.0cm,minimum height=2.2cm,font=\bfseries,align=center] at (8.4,1.95) {Order-Dokument\\[0.15cm]\footnotesize Kunde + Bestellung + Positionen};
+      \node[font=\small\bfseries\color{BDSMute}] at (8.4,0.45) {weniger Join-Kosten, mehr Redundanz};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Preis der Denormalisierung}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{Redundanz}
+      dieselbe Information liegt mehrfach vor
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Aenderungskosten}
+      Updates muessen mehrere Kopien sauber nachziehen
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Fit}
+      sinnvoll, wenn Reads deutlich dominieren
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \vspace*{2.2cm}
+  \begin{center}
+    {\fontsize{30}{34}\selectfont\bfseries\color{white}Das Datenmodell ist eine Antwort auf typische Fragen an die Daten.\par}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Transferfolie}
+  \begin{block}{Szenario}
+    Eine Lernplattform speichert Einschreibungen, Diskussionsbeziehungen, Kurskataloge und Auswertungen ueber Semester hinweg.
+  \end{block}
+  \vspace{0.2cm}
+  \textbf{Frage:} Welche zwei dieser Teilwelten wuerden Sie bewusst verschieden modellieren und wo waere Validierung besonders wichtig?
+\end{frame}
+
+\begin{frame}{Wissenssicherung}
+  \begin{alertblock}{Das sollte jetzt sitzen}
+    \begin{itemize}
+      \item Datenmodelle priorisieren unterschiedliche Abfrageformen.
+      \item Schema und Validierung sind Betriebs- und Qualitaetswerkzeuge, nicht nur Formalitaeten.
+      \item Denormalisierung ist ein bewusster Tausch zwischen Lesekosten und Redundanz.
+    \end{itemize}
+  \end{alertblock}
+\end{frame}
+
+\end{document}

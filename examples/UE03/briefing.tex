@@ -1,0 +1,105 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE03}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} Partitionierung als erste echte Skalierungsentscheidung verankern, ohne schon in Replikation und CAP abzurutschen.\\
+\textbf{Leitfrage:} Wie verteilt man Daten so, dass Last und Wachstum beherrschbar bleiben?
+
+\section*{Einordnung in den Block}
+UE03 ist die direkte Konsequenz aus UE02. Dort wurde hergeleitet, dass Zugriffsmuster Speicherentscheidungen bestimmen. Jetzt wird dieser Zusammenhang auf horizontale Skalierung uebertragen: Wenn ein Zugriffsmuster bekannt ist, muss entschieden werden, wie die Daten physisch verteilt werden. Diese UE ist daher konzeptionell wichtiger als viele spaetere Detailsysteme. Wenn die Gruppe hier die Logik versteht, lassen sich NoSQL-, DFS- und Object-Store-Themen spaeter deutlich leichter erklaeren.
+
+\section*{Roter Faden}
+Starten Sie nicht mit Definitionen, sondern mit dem Lastproblem einer einzelnen Tabelle. Die Studierenden sollen zunaechst spüren, warum ein einzelner Knoten kein nachhaltiges Modell ist. Erst dann fuehren Sie den Begriff Partitionierung ein. Danach bauen Sie den Vergleich der beiden Kernstrategien auf: Range-Sharding und Hash-Sharding. Wichtig ist, dass die Gegenueberstellung nicht als Toolvergleich erscheint, sondern als Workload-Entscheidung. Im letzten Drittel wechselt die Erzaehlspur von der statischen zur dynamischen Sicht: Hotspots, Rebalancing und die Grundidee von Consistent Hashing. Damit endet die UE mit einer offenen Bruecke zu UE04 und spaeteren NoSQL-Systemen.
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item 0--5 Min: Einstieg ueber eine ueberlastete User-Tabelle
+  \item 5--12 Min: Ziele der Partitionierung sauber aufbauen
+  \item 12--24 Min: Range- und Hash-Sharding vergleichen
+  \item 24--32 Min: Interaktion zu drei Sharding-Faellen
+  \item 32--40 Min: Hotspots, Rebalancing, Consistent Hashing
+  \item 40--45 Min: Transfer und Wissenssicherung
+\end{itemize}
+
+\section*{Was unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item Partitionierung verteilt Last und Datenmenge, loest aber nicht automatisch Konsistenz.
+  \item Range-Sharding passt zu Bereichszugriffen, Hash-Sharding zu gleichartigen Point Lookups.
+  \item Hotspots sind keine Betriebsrandnotiz, sondern eine direkte Folge der Verteilungslogik.
+\end{itemize}
+
+\section*{Didaktische Stolperstellen}
+\textbf{Stolperstelle 1:} Studierende vermischen Partitionierung und Replikation.\\
+\textbf{Hinweis:} Sagen Sie explizit: \glqq Heute verteilen wir. Morgen sichern wir ab.\grqq\ Halten Sie die Begriffe sichtbar getrennt.
+
+\textbf{Stolperstelle 2:} Hash wird vorschnell als \glqq immer besser\grqq\ gelesen, weil es gleichmaessiger verteilt.\\
+\textbf{Hinweis:} Setzen Sie sofort den Preis dagegen: Bereichsabfragen verlieren ihre physische Naehe.
+
+\textbf{Stolperstelle 3:} Consistent Hashing droht zu mathematisch zu werden.\\
+\textbf{Hinweis:} Vermeiden Sie Detailbeweise. Es reicht, die Idee \glqq nur lokale Aenderungen statt kompletter Neuverteilung\grqq\ sauber zu verankern.
+
+\section*{Erwartbare Rueckfragen}
+\textbf{Warum nicht immer Hash?}\\
+Antwortlogik: Hash verteilt oft besser, aber opfert die Ordnung. Sobald Bereichszugriffe wichtig sind, kann genau das teuer werden.
+
+\textbf{Warum nicht immer Range?}\\
+Antwortlogik: Range bleibt fuer Scans attraktiv, ist aber anfaellig fuer ungleiche Last. Aktuelle oder besonders beliebte Bereiche koennen einzelne Partitionen ueberlasten.
+
+\textbf{Ist Consistent Hashing nur fuer NoSQL relevant?}\\
+Antwortlogik: Nein. Es illustriert ein allgemeines Rebalancing-Prinzip verteilter Systeme. Konkrete Auspraegungen tauchen spaeter in mehreren Systemfamilien auf.
+
+\section*{Interaktion: Erwartungshorizont}
+Bei den drei Faellen zaehlt die Begruendung mehr als die nackte Loesung. Erwartbare Zuordnungen sind:
+\begin{itemize}[leftmargin=*]
+  \item Smart-Meter-Zeitreihen: eher Range, weil Zeitfenster haeufig gemeinsam gelesen werden.
+  \item Nutzerprofile per User-ID: eher Hash, weil einzelne Keys dominieren.
+  \item Archivierte Rechnungen nach Jahr: eher Range, weil Jahresbereiche fachlich zusammenhaengen.
+\end{itemize}
+Wenn Studierende abweichen, verlangen Sie die Rueckbindung an Zugriffsmuster und Hotspot-Risiko.
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Folie \glqq Warum partitionieren?\grqq:} \glqq Die Daten wachsen nicht nur im Volumen. Auch die gleichzeitigen Zugriffe wachsen. Partitionierung verteilt deshalb nicht nur Speicherplatz, sondern vor allem Last.\grqq
+
+\textbf{Folie \glqq Range vs Hash\grqq:} \glqq Beide Strategien loesen dasselbe Problem, aber auf unterschiedliche Weise. Range bewahrt Ordnung. Hash erzeugt Gleichverteilung. Genau dieser Tausch ist der eigentliche Stoff.\grqq
+
+\textbf{Folie \glqq Consistent Hashing\grqq:} \glqq Die Pointe ist nicht der Ring als Grafik. Die Pointe ist, dass Wachstum nicht den ganzen Datenraum neu sortieren sollte.\grqq
+
+\section*{Hinweise fuer Uebergaenge}
+Der Uebergang von UE02 zu UE03 gelingt ueber die Frage: \glqq Wenn wir nun wissen, welche Zugriffe dominieren, wie verteilen wir die Daten passend dazu?\grqq Der Uebergang zu UE04 lautet: \glqq Jetzt sind die Daten verteilt. Als naechstes muessen wir klaeren, wie verteilte Kopien konsistent bleiben und was bei Netzproblemen passiert.\grqq
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Die Gruppe hat die UE verstanden, wenn Begruendungen nicht bei \glqq Range\grqq\ oder \glqq Hash\grqq\ stehen bleiben, sondern Zugriffsmuster, Lastverteilung und Hotspot-Risiko explizit verknuepfen. Ein Warnsignal ist, wenn nur ueber Gleichverteilung gesprochen wird, ohne den Preis fuer Bereichsoperationen zu benennen.
+
+\section*{Kuerzungsoptionen}
+Wenn Zeit fehlt, kuerzen Sie zuerst die Vertiefung zu virtuellen Nodes. Die Interaktion bleibt erhalten, weil dort die eigentliche Entscheidungslogik geuebt wird. Consistent Hashing kann dann auf die Grundidee \glqq lokale Umverteilung statt kompletter Neuverteilung\grqq\ verdichtet werden.
+
+\section*{Typische Fehlvorstellungen}
+\begin{itemize}[leftmargin=*]
+  \item Partitionierung loese Verfuegbarkeit automatisch.
+  \item Gleichmaessige Datenverteilung bedeute automatisch gleichmaessige Lastverteilung.
+  \item Bereichszugriffe seien nur ein kleines Performance-Detail und kein Architekturtreiber.
+\end{itemize}
+
+\section*{Diskussionsmanagement}
+Wenn Studierende frueh konkrete Produkte nennen, holen Sie sie mit einer Rueckfrage auf die Konzeptebene zurueck: \glqq Welches Zugriffsmuster soll diese Wahl rechtfertigen?\grqq Diese Rueckfrage wirkt in UE03 besonders gut, weil sie direkt an UE02 anschliesst und Produktdebatten entemotionalisiert.
+
+\end{document}

@@ -1,0 +1,132 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE06: Datenmodelle, Schema und Validierung}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Wie beeinflusst das Datenmodell die Art der Abfragen und Speicherung?\\
+\textbf{Einordnung:} Block B, Anschluss an UE05
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen Datenmodelle beschreiben und gegeneinander abgrenzen. (Bloom: Verstehen)
+  \item Die Studierenden koennen Zweck und Nutzen von Schema und Validierung erklaeren. (Bloom: Verstehen)
+  \item Die Studierenden koennen die Modellwahl aus einem Abfragebedarf begruenden. (Bloom: Analysieren)
+\end{itemize}
+
+\section{Von der Speicherform zur Modellfrage}
+\coretag\\
+UE05 hat eingefuehrt, dass Speicherparadigmen unterschiedliche Ordnungslogiken anbieten. Damit ist aber noch nicht entschieden, wie Fachdaten \emph{innerhalb} eines Systems modelliert werden. Genau hier setzt UE06 an. Die zentrale Einsicht lautet: Dieselben fachlichen Daten koennen in sehr unterschiedlichen Formen abgelegt werden, und jede dieser Formen priorisiert bestimmte Arten des Zugriffs. Ein Datenmodell ist deshalb keine bloss aesthetische Entscheidung, sondern eine Antwort auf die Frage, welche Anfragen typischerweise an die Daten gestellt werden.
+
+Das laesst sich an einem einfachen Beispiel zeigen. Eine Bestellung kann relational als mehrere Tabellen mit Schluesseln und Joins modelliert werden. Sie kann dokumentorientiert als ein grosser Datensatz mit eingebetteten Positionen gespeichert werden. Sie kann als Teil eines Graphen erscheinen, in dem Kunden, Produkte und Bestellungen durch Beziehungen verbunden sind. Oder sie kann in aggregierter Form als Kennzahl in einem analytischen Cube auftauchen. Dieselbe Fachwelt nimmt also je nach Nutzung eine andere Form an.
+
+\section{Vier Datenmodelle als vier Blickrichtungen}
+\subsection{Relational}
+Das relationale Modell organisiert Daten in Tabellen. Beziehungen entstehen ueber Schluessel, und komplexere Fachbilder werden ueber Joins wieder zusammengesetzt. Die Staerke dieses Modells liegt in seiner Klarheit: Struktur, Integritaet und transaktionsnahe Konsistenz sind oft sehr gut beherrschbar. Genau deshalb ist das relationale Modell fuer viele operative Fachsysteme weiterhin stark.
+
+Sein Preis wird sichtbar, wenn viele verteilte oder tiefe Join-Ketten benoetigt werden. Dann koennen Abfragen teuer werden, und die saubere Zerlegung in viele Tabellen fuehrt im Betrieb zu Last. Relationalitaet ist also kein Selbstzweck, sondern ein Modell mit klaren Staerken und klaren Kosten.
+
+\subsection{Dokument}
+Das Dokumentenmodell fasst zusammengehoerige Informationen in einem Dokument. Eine Bestellung kann dann beispielsweise Positionen, Lieferadresse und Summen direkt eingebettet enthalten. Diese Form ist attraktiv, wenn die Einheit des Lesens oder Schreibens ohnehin das Gesamtobjekt ist. Gerade bei variablen oder halbstrukturierten Daten ist das Modell oft sehr natuerlich.
+
+Die Kehrseite besteht darin, dass dieselbe Information in mehreren Dokumenten auftauchen kann oder dass globale Konsistenz ueber viele Dokumente schwieriger wird. Das Dokumentenmodell spart also haeufig Join-Kosten, erkauft sich das aber mit potentieller Redundanz und aufwendigerem Aenderungsmanagement.
+
+\subsection{Graph}
+Das Graphmodell setzt Beziehungen in den Mittelpunkt. Knoten und Kanten bilden nicht nur Datenpunkte ab, sondern auch deren Verbindung. Diese Form eignet sich besonders dann, wenn Pfade, Nachbarschaften oder Beziehungsnetzwerke selbst der Kern der Fragestellung sind, etwa in sozialen Netzwerken, Empfehlungssystemen oder Betrugsanalysen.
+
+Graphen sind nicht deshalb wichtig, weil sie \glqq moderner\grqq\ wirken, sondern weil sie eine andere Frage beantworten. Wer vor allem Beziehungsspruenge analysiert, arbeitet im Graphmodell oft natuerlicher als in Tabellen oder Dokumenten. Wer dagegen grossvolumige Standardaggregation benoetigt, findet dort nicht automatisch das beste Modell.
+
+\subsection{Cube}
+Das Cube-Modell oder allgemein multidimensionale Modellierung richtet sich auf Kennzahlen und Dimensionen. Statt einzelner Transaktionen stehen Verdichtungen im Vordergrund, etwa Umsatz nach Zeit, Region und Produktgruppe. Das Modell ist daher weniger ein operatives Fachmodell als eine analytische Form. Seine Staerke liegt in schnellen Aggregationen und einer fuer Analysezwecke guenstigen Struktur.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Modell} & \textbf{Kernlogik} & \textbf{Typische Staerke} & \textbf{Typischer Preis} \\
+\midrule
+Relational & Tabellen und Joins & klare Struktur, Integritaet, transaktionsnahe Fachdaten & Join-Kosten, besonders bei verteilten oder tiefen Zugriffspfaden \\
+Dokument & zusammengehoerige Daten als Einheit & natuerlich fuer Objektwelten und variable Felder & Redundanz und schwierigeres globales Aktualisieren \\
+Graph & Beziehungen als erstklassige Struktur & Pfade, Netzwerke, Nachbarschaften & fuer reine Aggregation oft unguenstiger als spezialisierte Modelle \\
+Cube & Kennzahlen entlang von Dimensionen & analytische Verdichtung und Reporting & kein Ersatz fuer operative Detailmodelle \\
+\bottomrule
+\end{tabularx}
+\caption{Datenmodelle priorisieren unterschiedliche Arten, Fragen an Daten zu stellen.}
+\end{table*}
+
+\section{Schema und Validierung als Qualitaetslogik}
+Die Modellfrage fuehrt direkt zur naechsten UE06-Kernidee: Daten brauchen nicht nur eine Form, sondern haeufig auch Regeln fuer gueltige Formen. Ein Schema beschreibt, welche Struktur, welche Felder, welche Typen und welche Beziehungen erwartet werden. Validierung prueft, ob eine konkrete Dateninstanz diese Erwartungen einhaelt. Beide Konzepte werden in Einfuehrungsveranstaltungen oft als Formalitaet behandelt. Fuer verteilte Datenwelten ist das zu kurz. In der Praxis sind Schema und Validierung zentrale Werkzeuge fuer Qualitaet, Betriebsstabilitaet und spaetere Auswertbarkeit.
+
+Das wird besonders deutlich, wenn Daten ohne klare Regeln wachsen. Schon kleine Inkonsistenzen in Feldnamen, Datentypen oder Statuswerten summieren sich spaeter zu grossen Problemen. Wenn in einem System fuer denselben Status \texttt{paid}, \texttt{Payed} und \texttt{PAYD} existieren, liegt das Problem nicht in der Syntax, sondern in fehlender Steuerung. Validierung ist deshalb kein Luxus, sondern ein frueher Mechanismus gegen spaetere Datenunklarheit.
+
+\subsection{Schema on Write und Schema on Read}
+Die Unterscheidung zwischen Schema on Write und Schema on Read beschreibt, \emph{wann} Struktur verbindlich gemacht wird. Bei Schema on Write werden Daten bereits beim Schreiben gegen ein erwartetes Modell geprueft. Das bringt fruehe Qualitaetskontrolle und erleichtert spaetere Verarbeitung. Der Preis ist geringere Flexibilitaet, wenn sich Strukturen aendern oder neue Varianten schnell aufgenommen werden muessen.
+
+Bei Schema on Read werden Daten zunaechst flexibler abgelegt, und die Interpretation erfolgt spaeter bei Auswertung oder Nutzung. Diese Form ist attraktiv, wenn Datenquellen heterogen sind oder wenn die spaetere Analyse noch nicht vollstaendig feststeht. Der Preis liegt darin, dass die Komplexitaet verschoben wird. Was nicht beim Schreiben geklaert wird, muss spaeter bei Auswertung, Bereinigung und Konsolidierung geleistet werden.
+
+\section{Modellwahl aus dem Abfragebedarf ableiten}
+Die wichtigste Transferleistung in UE06 lautet: Nicht vom Modell als Schlagwort ausgehen, sondern vom Abfragebedarf. Ein Graph ist nicht deshalb passend, weil Beziehungen \glqq auch vorkommen\grqq, sondern wenn Beziehungen der eigentliche Kern der Abfrage sind. Ein Dokument ist nicht deshalb gut, weil JSON bekannt ist, sondern wenn Daten haeufig gemeinsam gelesen und geschrieben werden und als Einheit sinnvoll erscheinen. Relationale Modellierung ist nicht einfach \glqq alt\grqq, sondern oft dort stark, wo sauber strukturierte, konsistente Fachdaten im Zentrum stehen. Ein Cube ist passend, wenn Kennzahlen entlang klarer Dimensionen ausgewertet werden sollen.
+
+Didaktisch hilfreich ist daher folgende Reihenfolge: Zuerst wird gefragt, welche Anfragen typischerweise auftreten. Danach wird untersucht, welche Daten dabei gemeinsam benoetigt werden. Erst dann wird entschieden, welches Modell diese Fragen mit akzeptablen Kosten beantwortet. Diese Reihenfolge verhindert die haeufige Fehlvorstellung, das Datenmodell sei bloss ein Geschmacksthema.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth]
+  \node[font=\Large\bfseries\color{blue!75!black}] at (2.3,3.4) {normalisiert};
+  \node[draw=black!85,line width=1.5pt,fill=blue!70!black,text=white,rounded corners=7pt,minimum width=1.9cm,minimum height=0.9cm,font=\bfseries] (k) at (1.2,2.1) {Kunde};
+  \node[draw=black!85,line width=1.5pt,fill=teal!70!black,text=white,rounded corners=7pt,minimum width=1.9cm,minimum height=0.9cm,font=\bfseries] (b) at (3.4,2.1) {Bestellung};
+  \node[draw=black!85,line width=1.5pt,fill=orange!85!black,text=white,rounded corners=7pt,minimum width=1.9cm,minimum height=0.9cm,font=\bfseries] (p) at (2.3,0.9) {Positionen};
+  \draw[line width=2.1pt,black!80] (k) -- (b);
+  \draw[line width=2.1pt,black!80] (b) -- (p);
+  \draw[->,line width=3pt,red!75!black] (4.7,1.7) -- (5.8,1.7);
+  \node[font=\Large\bfseries\color{blue!75!black}] at (8.7,3.4) {denormalisiert};
+  \node[draw=black!85,line width=1.8pt,fill=blue!80!black,text=white,rounded corners=8pt,minimum width=4.2cm,minimum height=2.2cm,font=\bfseries,align=center] at (8.7,1.7) {Order-Dokument\\[0.2cm]\footnotesize Kunde + Bestellung + Positionen};
+\end{tikzpicture}
+\caption{Denormalisierung verschiebt den Schwerpunkt von sauberer Zerlegung zu guenstigerem Lesen haeufig gemeinsam genutzter Daten.}
+\end{figure*}
+
+\section{Denormalisierung als bewusster Trade-off}
+\coretag\\
+Denormalisierung ist in UE06 die Bruecke zwischen Datenmodell und Performancefrage. Sie bedeutet nicht, dass Struktur \glqq schlechter\grqq\ wird, sondern dass eine zuvor getrennte Struktur wieder naeher zusammengefuehrt wird, um bestimmte Zugriffe guenstiger zu machen. In einer normalisierten Welt werden Daten sauber aufgeteilt, um Redundanz zu reduzieren und Aenderungen konsistent halten zu koennen. In einer denormalisierten Welt werden Daten bewusst zusammenkopiert oder eingebettet, wenn haeufige Zugriffe dadurch schneller, einfacher oder verteilter moeglich werden.
+
+Der zentrale Nutzen liegt meist bei read-lastigen Systemen. Wenn dieselben Informationen immer wieder gemeinsam benoetigt werden, koennen wiederholte Joins oder verteilte Folgezugriffe teuer sein. Dann lohnt es sich, Daten naeher zusammenzubringen. Der Preis ist allerdings sofort sichtbar: Redundanz steigt, und Aenderungen muessen an mehreren Stellen sauber nachgezogen werden. Denormalisierung ist deshalb kein Trick, sondern ein Tausch zwischen Lesekosten und Aenderungskosten.
+
+\section{Wie argumentiere ich in der Klausur?}
+Bei Aufgaben zur Modellwahl reicht eine Begriffsliste nicht aus. Beim Operator \textbf{erklaeren} sollte deutlich werden, welche Frage ein Modell besonders gut beantwortet. Ein Dokumentenmodell wird dann etwa nicht nur beschrieben, sondern aus dem Gedanken entwickelt, dass zusammen gehoerige Daten als Einheit gelesen und geschrieben werden. Beim Operator \textbf{vergleichen} muessen die Modelle entlang derselben Kriterien gegenuebergestellt werden, etwa Struktur, typische Anfrageform, Staerke und Preis.
+
+Beim Operator \textbf{einordnen} oder \textbf{begruenden} ist der Abfragebedarf der Ausgangspunkt. Eine belastbare Antwort lautet zum Beispiel nicht bloss \glqq Ich waehle Graph\grqq, sondern: \glqq Da Beziehungen und mehrstufige Verbindungen die eigentliche Fachfrage sind, liegt ein Graphmodell naeher als eine rein tabellarische Struktur.\grqq\ Ebenso sollte bei Fragen zu Schema nicht nur \glqq Kontrolle\grqq\ gesagt werden, sondern die Folge fuer Datenqualitaet, Weiterverarbeitung und Betriebsstabilitaet benannt werden.
+
+\section{Vertiefung: Schema in NoSQL heisst nicht Schemafreiheit}
+\exttag\\
+Ein verbreitetes Missverstaendnis besteht darin, NoSQL-Systeme mit kompletter Schemafreiheit gleichzusetzen. Tatsaechlich verschiebt sich haeufig nur der Ort der Durchsetzung. Manche Systeme erzwingen weniger streng beim Schreiben, andere verlagern Regeln in Anwendungscode, Validierungsregeln oder spaetere Verarbeitungspipelines. Fuer UE06 ist wichtig, diesen Punkt begrifflich sauber zu halten: Weniger starres Schema bedeutet nicht automatisch weniger Bedarf an Regeln.
+
+\section*{Zusammenfassung}
+UE06 zeigt, dass das Datenmodell immer auch eine Antwort auf typische Fragen an die Daten ist. Relationale Modelle sind stark fuer strukturierte Fachdaten und Joins, Dokumentenmodelle fuer zusammengehoerige Einheiten, Graphmodelle fuer Beziehungen und Cubes fuer analytische Verdichtung. Schema und Validierung sichern Qualitaet und Betriebsfaehigkeit. Denormalisierung ist eine bewusste Strategie, Lesekosten zu senken und dafuer Redundanz in Kauf zu nehmen. Gute Einordnungen beginnen deshalb beim Abfragebedarf und nicht beim Modenamen eines Modells.
+
+\end{document}

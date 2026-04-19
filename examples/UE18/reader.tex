@@ -1,0 +1,139 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE18: DFS vs Object Store und moderne Architekturen}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Wie entscheide ich zwischen DFS und Object Store in modernen Datenplattformen?\\
+\textbf{Einordnung:} Vergleichs- und Entscheidungs-UE zum Abschluss von Block D
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen DFS und Object Stores anhand klarer Kriterien vergleichen. (Bloom: Vergleichen)
+  \item Die Studierenden koennen Data Lake und Lakehouse einordnen. (Bloom: Verstehen)
+  \item Die Studierenden koennen eine Speicherentscheidung fuer einen Fall begruenden. (Bloom: Anwenden)
+\end{itemize}
+
+\section{Warum UE18 eine Entscheidungs-UE ist}
+\coretag\\
+Mit UE18 endet Block D nicht durch ein weiteres Speichersystem, sondern durch eine Vergleichs- und Entscheidungslogik. Genau das ist didaktisch sinnvoll. Nach UE14 bis UE17 kennen die Studierenden sowohl die verteilte Dateisystemperspektive als auch die Object-Store-Perspektive. Nun geht es darum, diese beiden Linien nicht bloss nebeneinander zu erinnern, sondern sie in eine belastbare Wahlkompetenz zu ueberfuehren.
+
+Die zentrale Einsicht lautet: Weder ein DFS noch ein Object Store ist pauschal \glqq besser\grqq. Beide sind Antworten auf unterschiedliche Betriebs-, Zugriffs- und Plattformwelten. Wer diese Welten nicht sauber beschreibt, landet leicht bei unproduktiven Pauschalen wie \glqq Object ist moderner\grqq\ oder \glqq HDFS ist schneller\grqq. UE18 soll genau solche Kurzschluesse vermeiden.
+
+\section{Ein Vergleich braucht Kriterien}
+Vergleich wird in UE18 erst dann tragfaehig, wenn die Kriterien klar sind. Fuer diese UE genuegen fuenf Leitfragen: In welchem Modell wird gespeichert? Wie wird zugegriffen? Welche Leistungsziele dominieren? Wie sieht die Betriebs- und Plattformlogik aus? Welche Kosten- und Governance-Folgen sind zu erwarten? Dieser Rahmen hilft, den Vergleich von technischen Schlagworten weg und hin zu einer strukturierten Speicherentscheidung zu bringen.
+
+Didaktisch ist der Kriterienrahmen deshalb so wichtig, weil er auch fuer spaetere Architekturthemen wiederverwendbar bleibt. Studierende sollen nicht nur wissen, dass Object Stores einen flachen Namespace und HDFS eine Datei- und Blocklogik besitzen. Sie sollen zeigen koennen, warum genau diese Unterschiede fuer Speicherentscheidung, Plattformdesign und Workload-Passung relevant sind.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Kriterium} & \textbf{DFS} & \textbf{Object Store} \\
+\midrule
+Modell & Datei- und Blocklogik & Objekt- und API-Logik \\
+Zugriff & dateisystemnah, pfadorientiert & schluessel- und API-orientiert \\
+Staerke & Compute-Naehe, Batch-Logik & Plattformspeicher, Skalierung, Wirtschaftlichkeit \\
+Grenze & Small Files, Plattformoffenheit & Dateiillusion und bestimmte Pfaderwartungen \\
+\bottomrule
+\end{tabularx}
+\caption{DFS und Object Store werden erst ueber gemeinsame Kriterien wirklich vergleichbar.}
+\end{table*}
+
+\section{DFS und Object Store im direkten Gegenueber}
+Ein Distributed File System ist stark, wenn Datei- und Blocklogik mit compute-naher Verarbeitung zusammenkommen. HDFS wurde im Kurs als Speicherform erklaert, die von grossen Datenstroemen, Datenlokalitaet und geordnetem Batch-Zugriff profitiert. Ein Object Store ist dagegen stark, wenn Speicher als Plattformdienst gedacht wird: ueber Objekte, API-Zugriffe, grosse Skalierung und eine wirtschaftliche, serviceartige Bereitstellung.
+
+Wichtig ist, dass dieser Unterschied nicht nur technisch, sondern auch organisatorisch gelesen werden kann. DFS-Denken ist oft naeher an einer integrierten Speicher- und Verarbeitungsperspektive. Object-Store-Denken passt oft besser zu entkoppelten Plattformen, mehreren Verarbeitungsengines und einer Speicherbasis, die als gemeinsamer Dienst funktioniert. Genau an dieser Stelle beginnt die Bruecke zu Data-Lake- und Lakehouse-Ideen.
+
+\section{Data Lake als Speicherprinzip}
+Der Data Lake ist in UE18 keine Produktkategorie, sondern ein Architekturprinzip. Gemeint ist die Idee, Rohdaten zentral und moeglichst offen abzulegen, sodass verschiedene Teams und Verarbeitungssysteme spaeter darauf zugreifen koennen. Speicher und Compute werden dabei deutlicher getrennt, als es in klassischen, stark gekoppelten Systemen oft der Fall war.
+
+Didaktisch hilft der Begriff, weil er die Plattformperspektive des Object Stores sichtbar macht. Ein Data Lake ist nicht einfach ein grosser Datentopf. Er ist eine Speicherbasis, auf der spaetere Verarbeitung, Governance und unterschiedliche Nutzungsszenarien aufsetzen. Damit wird klar, warum Object Stores in vielen modernen Architekturen so gut passen: Ihr Modell ist nah an einer solchen Plattformlogik.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=black!85,line width=1.5pt,fill=blue!75!black,text=white,rounded corners=7pt,minimum width=2.6cm,minimum height=0.9cm,font=\bfseries] at (1.7,0) {Quellen};
+  \node[draw=black!85,line width=1.5pt,fill=teal!70!black,text=white,rounded corners=7pt,minimum width=3.2cm,minimum height=0.9cm,font=\bfseries] at (5.7,0) {Storage Layer};
+  \node[draw=black!85,line width=1.5pt,fill=orange!85!black,text=white,rounded corners=7pt,minimum width=2.4cm,minimum height=0.9cm,font=\bfseries] at (9.5,0) {Compute};
+  \draw[->,line width=1.4pt,black!85] (3.0,0) -- (4.0,0);
+  \draw[->,line width=1.4pt,black!85] (7.3,0) -- (8.1,0);
+\end{tikzpicture}
+\caption{Der Data-Lake-Gedanke trennt Speicherbasis und spaetere Verarbeitung deutlich sichtbarer voneinander.}
+\end{figure*}
+
+\section{Lakehouse als Hybrid}
+Das Lakehouse wird in UE18 nur als Konzept benoetigt. Gemeint ist die Idee, die Offenheit und Speicherbasis eines Data Lake mit mehr Struktur, Tabellenlogik und Governance zu verbinden. Didaktisch ist das nuetzlich, weil damit sichtbar wird, dass moderne Architekturen die reine Lake-Idee weiter organisieren, statt sie einfach nur zu ersetzen.
+
+Fuer die Klausur und den Kurs reicht die Einordnung: Das Lakehouse ist keine dritte Speichergrundform neben DFS und Object Store, sondern eine staerker organisierte Architektur auf einer Lake-nahen Speicherbasis. Diese Klarstellung verhindert, dass Studierende Lakehouse als blosses Buzzword behandeln.
+
+\section{Entscheidungslogik fuer Fallfragen}
+Eine gute Entscheidungslogik beginnt nicht mit dem Speicherprodukt, sondern mit dem Workload. Zuerst wird geklaert, ob compute-nahe, scan-orientierte Batch-Verarbeitung im Vordergrund steht oder ob eine offene, serviceartige Speicherplattform benoetigt wird. Im zweiten Schritt folgt die Frage nach Modell und Zugriff: Datei- und Pfadlogik oder Objekt- und API-Logik? Im dritten Schritt werden Kosten, Governance und organisatorische Nutzungsformen betrachtet.
+
+Diese Reihenfolge ist didaktisch stark, weil sie auch in der Praxis tragfaehig bleibt. Wer allein aufgrund aktueller Popularitaet zu einem Object Store greift oder allein aufgrund bekannter HDFS-Mechanik ein DFS bevorzugt, entscheidet am Problem vorbei. Gute Entscheidungen beschreiben daher immer zuerst die dominierende Speicher- und Plattformwelt.
+
+\section{Mini-Case: Batch-Cluster oder Plattformbasis?}
+Nehmen wir zwei Faelle. Im ersten Fall betreibt ein Team einen stark batch-orientierten Analysecluster mit enger Kopplung zwischen Speicher und Rechenjobs. Im zweiten Fall soll eine offene Rohdatenbasis fuer mehrere Teams entstehen, auf die verschiedene Engines spaeter zugreifen koennen. Beide Faelle arbeiten mit grossen Datenmengen, aber die naheliegende Speicherentscheidung ist unterschiedlich.
+
+Im ersten Fall kann ein DFS durch Compute-Naehe, Datei- und Blocklogik sowie verteilte Verarbeitung gut passen. Im zweiten Fall wirkt ein Object Store natuerlicher, weil die Plattformlogik, die Entkopplung von Compute und Storage und die organisatorische Offenheit im Vordergrund stehen. Genau diese Gegenueberstellung soll UE18 verankern: Nicht die Datenmenge allein entscheidet, sondern welche Architekturidee die Nutzung besser traegt.
+
+\section{Performance, Kosten und Governance gemeinsam lesen}
+Ein haeufiger Fehler in Vergleichen besteht darin, nur auf eine Achse zu schauen. Wer nur Performance betrachtet, uebersieht Plattform- und Betriebskosten. Wer nur Speicherpreis betrachtet, uebersieht Compute-Naehe und Zugriffspfade. Wer nur Governance betrachtet, verliert moeglicherweise den eigentlichen Workload aus dem Blick. UE18 soll deshalb bewusst drei Perspektiven zusammenfuehren: Performance, Kosten und Governance.
+
+Didaktisch ist das deshalb wertvoll, weil Studierende hier lernen, dass Architekturentscheidungen selten auf einer einzigen Metrik beruhen. Ein Speicher ist nicht schon dann passend, wenn er billig ist. Er ist auch nicht automatisch besser, nur weil er in einem Spezialfall schneller reagiert. Erst die Kombination aus Workload, Plattformziel und organisatorischem Rahmen liefert eine tragfaehige Wahl.
+
+\section{Warum moderne Architekturen oft entkoppeln}
+Ein wiederkehrendes Motiv moderner Datenplattformen ist die Entkopplung von Storage und Compute. Diese Entkopplung ist kein Selbstzweck. Sie wird attraktiv, wenn viele unterschiedliche Verarbeitungssysteme auf dieselbe Datenbasis zugreifen sollen oder wenn Speicherkapazitaet und Rechenleistung unterschiedlich wachsen. Genau in solchen Konstellationen gewinnen Object-Store- und Data-Lake-nahe Architekturen an Gewicht.
+
+Didaktisch hilft dieser Abschnitt, die Lake-Perspektive nicht als reines Buzzword wahrzunehmen. Die Trennung von Speicher und Verarbeitung ist eine echte Architekturantwort auf Plattformanforderungen. Sie erklaert, warum der Vergleich in UE18 nicht nur technisch, sondern auch organisatorisch und betriebswirtschaftlich gelesen werden muss.
+
+\section{Ein kompakter Entscheidungsrahmen fuer Fallaufgaben}
+Fuer Fallaufgaben laesst sich die Speicherentscheidung in vier kurze Schritte zerlegen. Erstens: Welche Art von Zugriff dominiert, etwa scan-orientierte Batch-Last oder offene Plattformnutzung? Zweitens: Welche Modelllogik passt dazu, Datei oder Objekt? Drittens: Wie wichtig sind Compute-Naehe, Wirtschaftlichkeit und Governance? Viertens: Welche Alternative waere plausibel, und warum wird sie hier schwacher?
+
+Dieser Rahmen ist fuer die Klausur hilfreich, weil er eine klare Argumentationsreihenfolge erzeugt. Antworten werden damit nicht laenger, aber deutlich sauberer. Vor allem verhindert der Rahmen, dass Studierende vorschnell vom Produktnamen zur Entscheidung springen, ohne die eigentliche Problemklasse zu beschreiben.
+
+\section{Warum derselbe Datenbestand unterschiedlich gelesen werden kann}
+Eine didaktisch besonders ergiebige Einsicht von UE18 lautet, dass derselbe Datenbestand je nach Plattformziel unterschiedlich gelesen werden kann. Dieselben Log- oder Rohdaten koennen in einem stark compute-nahen Analysecluster eher dateisystemnah gedacht werden. Sie koennen aber ebenso als offene Speicherbasis fuer mehrere Teams und Engines in einer lake-nahen Architektur organisiert sein. Die Daten aendern sich dabei nicht unbedingt grundsaetzlich, wohl aber die Architekturfrage.
+
+Diese Beobachtung ist wichtig, weil sie den Fokus von der reinen Datenmenge weg auf die Nutzung lenkt. Speicherentscheidungen folgen nicht allein aus der Fachdomäne der Daten, sondern aus ihrer Rolle in einer groesseren Plattform. Genau deshalb ist die Entscheidungslogik von UE18 so wertvoll: Sie zeigt, wie aus derselben Datenwelt unterschiedliche Speicherantworten entstehen koennen.
+
+\section{Vergleich als Vorbereitung auf spaetere Architekturen}
+UE18 endet nicht nur einen Block, sondern bereitet auch den Blick auf spaetere Architekturfragen vor. Wer hier sauber zwischen verarbeitungsnaher Speicherwelt und offener Plattformbasis unterscheiden kann, wird spaeter auch Lambda-, Kappa- oder Lakehouse-Diskussionen deutlich leichter einordnen. Der Vergleich von DFS und Object Store ist daher nicht nur Stoffwiederholung, sondern ein methodischer Uebergang zu komplexeren Architekturentscheidungen.
+
+Gerade fuer den Reader ist dieser Ausblick wichtig, weil Studierende so erkennen, dass Vergleichen keine isolierte Klausurtechnik ist. Es handelt sich um ein wiederverwendbares Denkmuster: Kriterium waehlen, Problemklasse beschreiben, passende Speicherlogik zuordnen und Alternativen abgrenzen. Diese Struktur traegt weit ueber UE18 hinaus.
+
+\section{Wie argumentiere ich in der Klausur?}
+Beim Operator \textbf{vergleichen} sollten immer gemeinsame Kriterien sichtbar werden. Eine gute Antwort stellt DFS und Object Store nicht als lose Einzelbeschreibungen nebeneinander, sondern arbeitet an denselben Vergleichsachsen. Beim Operator \textbf{einordnen} hilft die Unterscheidung, ob Speicher eher als verarbeitungsnahe Infrastruktur oder als offene Plattformbasis gedacht wird. Beim Operator \textbf{begruenden} sollte immer klar werden, welches Kriterium die eigentliche Entscheidung traegt.
+
+Ein guter Klausursatz lautet zum Beispiel: \glqq Fuer diesen Use Case passt ein Object Store besser, weil die Speicherbasis von der spaeteren Verarbeitung entkoppelt werden soll und mehrere Engines ueber eine offene Plattform auf dieselben Rohdaten zugreifen.\grqq Genau solche Sätze zeigen mehr als Schlagwortwissen. Sie zeigen eine echte Speicherargumentation.
+
+\section*{Zusammenfassung}
+UE18 verdichtet Block D zu einer Entscheidungslogik. DFS und Object Store werden ueber gemeinsame Kriterien verglichen, Data Lake und Lakehouse als moderne Architekturideen eingeordnet und Speicherentscheidungen an Workload, Plattformlogik und Betriebsziel gekoppelt. Damit endet der Block nicht mit einer Liste von Technologien, sondern mit einer Form des Denkens, die fuer spaetere Architekturfragen wiederverwendbar ist.
+
+\end{document}

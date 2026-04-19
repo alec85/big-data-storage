@@ -1,0 +1,112 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE24}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} Die bisher behandelten Systeme in eine belastbare Entscheidungslogik ueberfuehren und Vergleichskompetenz fuer Klausur und Praxis aufbauen.\\
+\textbf{Leitfrage:} Wie lassen sich HDFS, Object Store, MapReduce, Spark und HBase fuer unterschiedliche Aufgaben begruendet einordnen?
+
+\section*{Einordnung in den Block}
+UE24 ist die Verdichtungs- und Vergleichseinheit des Abschlussblocks. Nach UE23 kennen die Studierenden die End-to-End-Rollen. Jetzt sollen sie Systeme nicht nur in eine Architektur einhaengen, sondern begruendet auswaehlen. Diese UE ist deshalb besonders klausurnah. Sie uebt die Form des Argumentierens, die in spaeteren Vergleichs- und Einordnungsaufgaben gebraucht wird.
+
+\section*{Roter Faden}
+Starten Sie mit der Beobachtung, dass Produktlisten keine Entscheidungen tragen. Fuehren Sie dann die vier Kriterien ein: Zugriffsmuster, Latenz, Datenform und Flexibilitaet. Danach kommt die Signaturfolie als Entscheidungsdiagramm. Im Anschluss werden HDFS, Object Store, MapReduce, Spark und HBase nacheinander entlang der Kriterien eingeordnet. Die Interaktion bringt ein konkretes Szenario. Der Abschluss betont typische Fehlzuordnungen und die klausurorientierte Argumentation.
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item 0--6 Min: Problemaufriss und Leitfrage
+  \item 6--14 Min: vier Vergleichskriterien
+  \item 14--23 Min: Entscheidungsdiagramm
+  \item 23--34 Min: Systemeinordnung
+  \item 34--40 Min: Interaktion und Auswertung
+  \item 40--45 Min: Transfer und Wissenssicherung
+\end{itemize}
+
+\section*{Was unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item Systemvergleich beginnt mit der Aufgabe, nicht mit dem Produktnamen.
+  \item HDFS und Object Store sind primaer Speicherlogiken.
+  \item MapReduce und Spark sind Verarbeitungssysteme mit unterschiedlicher Flexibilitaet.
+  \item HBase ist zugriffsnah, nicht primär frei analyseorientiert.
+  \item Gute Entscheidungen werden mit Kriterien begruendet.
+\end{itemize}
+
+\section*{Leitfragen fuer die Durchfuehrung}
+\begin{itemize}[leftmargin=*]
+  \item Geht es um Zugriff oder um Analyse?
+  \item Ist die Aufgabe eher Batch oder eher flexibel?
+  \item Welche Datenform liegt vor und was bedeutet das fuer die Wahl?
+  \item Wird Speicher, Verarbeitung oder direkter Zugriff gesucht?
+\end{itemize}
+
+\section*{Didaktische Stolperstellen}
+\textbf{Stolperstelle 1:} Die UE kippt in eine Merkmalliste.\\
+\textbf{Gegenmittel:} Jede Systemeigenschaft sofort an ein Kriterium und eine Aufgabe binden.
+
+\textbf{Stolperstelle 2:} Spark wird pauschal als beste Loesung gelesen.\\
+\textbf{Gegenmittel:} Immer fragen, ob die Aufgabe wirklich flexible Analyse oder eher einen anderen Bedarf hat.
+
+\textbf{Stolperstelle 3:} HBase wird als Analyseplattform missverstanden.\\
+\textbf{Gegenmittel:} Den Unterschied zwischen gezieltem Zugriff und freier Grossanalyse konsequent betonen.
+
+\section*{Interaktion: Erwartungshorizont}
+Im Szenario sollen die Studierenden erkennen, dass taegliche Berichte und schneller Einzeldatenzugriff nicht dieselbe Aufgabenklasse sind. Die richtige Auswertung zeigt deshalb typischerweise eine Kombination aus Speicherbasis plus Analyseverarbeitung fuer die Berichte und HBase fuer den gezielten Zugriff. Wenn Studierende ein einzelnes System fuer alles nennen, fragen Sie sofort nach dem dominanten Zugriffsmuster.
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Hero-Folie:} \glqq Architekturentscheidungen werden schlecht, wenn wir mit Produkten anfangen statt mit Aufgaben.\grqq
+
+\textbf{Entscheidungsdiagramm:} \glqq Dieses Diagramm ersetzt keine Begruendung, aber es ordnet die erste Denkrichtung.\grqq
+
+\textbf{Systemkarten:} \glqq Jede dieser Folien beantwortet dieselbe Frage: Wofuer passt das System gut und wofuer eher nicht?\grqq
+
+\textbf{Wissenssicherung:} \glqq In der Klausur ist nicht wichtig, wer die laengste Liste kennt, sondern wer die sauberste Begruendung liefert.\grqq
+
+\section*{Typische Missverstaendnisse}
+\begin{itemize}[leftmargin=*]
+  \item HDFS sei automatisch fuer jede Art von Nutzung geeignet.
+  \item Object Store sei nur eine moderne Variante von HDFS ohne eigene Einordnung.
+  \item Spark sei gleich Speicherung plus Verarbeitung plus Analyse.
+  \item HBase sei eine universelle Loesung fuer grosse Datenmengen.
+\end{itemize}
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Verstaendnis zeigt sich daran, dass Studierende bei Szenarien erst die Aufgabe in Begriffe wie Analyse, Zugriff, Batch oder Flexibilitaet uebersetzen. Ein Warnsignal ist, wenn sofort nur Produktnamen fallen. Wer wirklich verstanden hat, argumentiert ueber Kriterien und leitet daraus eine Wahl ab.
+
+\section*{Uebergang zur Pruefungsperspektive}
+UE24 ist ein guter Punkt, um offen zu sagen, wie Architekturfragen in Klausuren beantwortet werden sollten. Die Reihenfolge lautet: Aufgabe klären, Kriterium benennen, System einordnen, Entscheidung begruenden. Diese Struktur koennen Sie auf der Tafel oder muendlich mehrmals wiederholen. Sie hilft spaeter auch in UE25 und UE26.
+
+\section*{Kuerzungsoptionen}
+Wenn Zeit fehlt, kuerzen Sie zuerst die zusaetzliche Profilfolie mit den fuenf Systemen. Nicht kuerzen sollten Sie die vier Kriterien, das Entscheidungsdiagramm, die Interaktion und die Wissenssicherung. Dort liegt der eigentliche didaktische Gewinn der UE.
+
+\section*{Typische Rueckfragen}
+\textbf{Ist Spark immer besser als MapReduce?}\\
+Antwortlogik: Nein. Spark ist flexibler, aber nicht automatisch fuer jede Aufgabe die bessere Wahl.
+
+\textbf{Ist HDFS veraltet, wenn Object Stores existieren?}\\
+Antwortlogik: Nein. Beide gehoeren in den Speicherraum, aber mit unterschiedlichen Kopplungs- und Nutzungsideen.
+
+\textbf{Kann HBase Berichte erzeugen?}\\
+Antwortlogik: Nur begrenzt sinnvoll. HBase ist eher fuer gezielten Zugriff als fuer freie Grossanalyse gebaut.
+
+\section*{Pruefungshinweis}
+Fuer Klausuraufgaben ist UE24 besonders relevant. Trainieren Sie deshalb nicht nur den Vergleich, sondern auch die sprachliche Form der Begruendung. Eine gute Antwort lautet nicht \glqq Spark, weil modern\grqq, sondern etwa \glqq Spark, weil die Aufgabe eine flexible Folge mehrerer Verarbeitungsschritte ueber grosse Datenmengen verlangt\grqq. Genau diese Formulierung sollten die Studierenden hoeren und uebernehmen koennen.
+
+\end{document}

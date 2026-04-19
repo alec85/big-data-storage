@@ -1,0 +1,136 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE03: Partitionierung und horizontale Skalierung}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Wie verteilt man Daten so, dass Last und Wachstum beherrschbar bleiben?\\
+\textbf{Einordnung:} Block A, nach UE02 und vor Replikation/Konsistenz
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen Ziele der Partitionierung erklaeren. (Bloom: Verstehen)
+  \item Die Studierenden koennen Hash- und Range-Sharding vergleichen und passend einordnen. (Bloom: Vergleichen)
+  \item Die Studierenden koennen Hotspots erkennen und einfache Gegenmassnahmen begruenden. (Bloom: Anwenden)
+\end{itemize}
+
+\section{Warum Partitionierung zur Grundfrage wird}
+\coretag\\
+Sobald Datenmengen und Zugriffslasten ueber einen einzelnen Rechner hinauswachsen, reicht vertikales Aufruesten nur noch begrenzt. Mehr CPU, mehr RAM und schnellere SSDs verschieben das Problem, loesen es aber nicht dauerhaft. Genau an dieser Stelle beginnt Partitionierung. Gemeint ist die Aufteilung eines logischen Datenbestands in mehrere Teilmengen, die getrennt gespeichert und bearbeitet werden koennen. Partitionierung ist damit kein Spezialthema fuer exotische Systeme, sondern das elementare Skalierungsprinzip verteilter Speicherarchitekturen.
+
+Didaktisch ist dabei wichtig, Partitionierung von Replikation zu trennen. Partitionierung beantwortet die Frage, wie Last und Datenmenge verteilt werden. Replikation beantwortet die Frage, wie Ausfaelle abgefedert und Lesezugriffe vervielfaeltigt werden. In vielen realen Systemen treten beide Mechanismen gemeinsam auf, aber fuer das Verstaendnis muss die Unterscheidung sauber bleiben. UE03 behandelt die Verteilungslogik. UE04 fuegt danach Konsistenz und CAP hinzu.
+
+Partitionierung ist aus Sicht der Vorlesung die direkte Fortsetzung von UE02. Dort wurde argumentiert, dass Zugriffsmuster Speicherentscheidungen praegen. Genau diese Zugriffsmuster entscheiden nun auch darueber, \emph{wie} Daten sinnvoll aufgeteilt werden. Ein schluesselorientierter Point-Lookup-Workload verlangt eine andere Verteilung als ein System, das Zeitbereiche oder Regionen als zusammenhaengende Scans liest. Die Partitionierungsstrategie ist daher nie neutral. Sie ist immer eine Antwort auf ein erwartetes Lastbild.
+
+\section{Ziele der Partitionierung}
+\subsection{Skalierung, Parallelitaet und Latenz}
+Das erste Ziel ist offensichtliche Skalierung. Wenn Daten ueber mehrere Knoten verteilt werden, muessen Speicherkapazitaet, I/O und Rechenlast nicht mehr allein von einem System getragen werden. Der Begriff \glqq horizontale Skalierung\grqq\ meint genau diesen Schritt: Statt einen Knoten immer weiter aufzuruesten, werden mehrere Knoten parallel genutzt.
+
+Das zweite Ziel ist Parallelitaet. Viele Anfragen lassen sich schneller bearbeiten, wenn sie nicht auf denselben physischen Datenbestand zugreifen. Werden die Daten sinnvoll aufgeteilt, koennen mehrere Knoten gleichzeitig unterschiedliche Teilmengen beantworten. Partitionierung schafft damit nicht nur Platz, sondern auch Bearbeitungsbreite.
+
+Das dritte Ziel ist die Begrenzung lokaler Kosten. Ein Point Lookup, der nur eine Partition betrifft, ist in der Regel billiger als eine Anfrage, die den gesamten Datenbestand beruehren muss. Umgekehrt koennen Bereichsabfragen effizient sein, wenn die Partitionen genau diese Bereiche widerspiegeln. Latenz ist also nicht nur eine Frage schneller Hardware, sondern auch der Frage, wie viele Partitionen eine Anfrage beruehrt.
+
+\subsection{Was Partitionierung nicht leisten kann}
+Partitionierung loest jedoch nicht automatisch alle Probleme verteilter Systeme. Sie erzeugt neue Fragen: Wie balanciert man die Last langfristig aus? Was passiert bei ungleich verteilten Zugriffen? Wie verschiebt man Partitionen bei Wachstum? Und wie bleibt die Semantik mehrteiliger Operationen beherrschbar? Deshalb ist es fachlich falsch, Partitionierung als universelle Loesung zu praesentieren. Sie ist vielmehr der Einstieg in eine neue Klasse von Trade-offs.
+
+\section{Range-Sharding und Hash-Sharding}
+\subsection{Range-Sharding: Ordnung bleibt sichtbar}
+Beim Range-Sharding werden benachbarte Werte gemeinsam abgelegt. Typische Beispiele sind Kundennummern, Postleitzahlbereiche, Regionen oder Zeitfenster. Die Grundidee ist nachvollziehbar: Wer ohnehin nach Bereichen sucht, profitiert davon, wenn diese Bereiche physisch zusammenliegen. Bereichsabfragen muessen dann nicht ueber das gesamte System verteilt zusammengesucht werden, sondern treffen auf eine bereits sinnvolle Ordnung.
+
+Der Vorteil dieses Ansatzes liegt also in fachlicher Naehe und guten Range Scans. Wenn ein System etwa Zeitreihen nach Monaten auswertet oder Rechnungen nach Jahrgaengen archiviert, ist Range-Sharding oft natuerlich. Der Nachteil entsteht dort, wo die Last nicht gleichmaessig ueber die Bereiche verteilt ist. Aktuelle Daten, trendende Regionen oder beliebte Kundensegmente koennen einzelne Partitionen unverhaeltnismaessig stark belasten. Genau daraus entstehen Hotspots.
+
+\subsection{Hash-Sharding: Gleichverteilung durch Mischen}
+Beim Hash-Sharding wird ein Schluessel durch eine Hashfunktion in einen scheinbar gleichverteilten Wertebereich ueberfuehrt. Die Partitionierung folgt damit nicht mehr der fachlichen Ordnung, sondern einer technischen Verteilungslogik. Der zentrale Vorteil liegt in der Regelmaessigkeit: Einzelzugriffe ueber Keys lassen sich oft gleichmaessiger ueber Knoten verteilen als bei Bereichspartitionen.
+
+Diese Staerke ist zugleich die Schwaeche. Wer die fachliche Ordnung aufgibt, verliert auch ihre Vorteile. Bereichsabfragen ueber zusammenhaengende Schluessel muessen dann viele Partitionen beruehren, weil benachbarte Werte nicht mehr benachbart liegen. Hash-Sharding ist daher besonders plausibel, wenn Point Lookups dominieren und bereichsorientierte Lesepfade selten oder teuer vermeidbar sind.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Kriterium} & \textbf{Range-Sharding} & \textbf{Hash-Sharding} \\
+\midrule
+Grundidee & Zusammenhaengende Werte bleiben zusammen. & Schluessel werden gleichmaessig ueber eine Hashfunktion verteilt. \\
+Staerke & Gute Bereichsabfragen, fachlich nachvollziehbare Ordnung. & Meist gleichmaessigere Last bei key-basierten Einzelzugriffen. \\
+Risiko & Heisse Bereiche erzeugen Hotspots. & Bereichsabfragen werden teuer, weil Ordnung verloren geht. \\
+Typischer Fit & Zeitfenster, Regionen, Archive, Bereichsscans. & Nutzerprofile, Key-Value-Workloads, viele Point Lookups. \\
+\bottomrule
+\end{tabularx}
+\caption{Range und Hash sind unterschiedliche Antworten auf unterschiedliche dominante Zugriffsmuster.}
+\end{table*}
+
+\section{Hotspots als zentrales Praxisproblem}
+Ein Hotspot entsteht, wenn Last nicht proportional zur gesamten Datenmenge verteilt ist. Das klingt trivial, ist aber konzeptionell wichtig. Ein System kann terabyteweise Daten ueber viele Knoten verteilt halten und dennoch an einem einzelnen Bereich scheitern, wenn genau dieser Bereich unverhaeltnismaessig viele Zugriffe anzieht. Hotspots sind damit nicht primaer ein Speicherproblem, sondern ein Verteilungsproblem im Zusammenspiel mit Zugriffen.
+
+Es gibt zwei typische Formen. Ein \emph{heisser Schluessel} zieht extrem viele Zugriffe auf genau einen Wert oder ein kleines Cluster von Werten. Ein \emph{heisser Bereich} entsteht, wenn aktuelle Zeitfenster, trendende Regionen oder beliebte Produktkategorien wesentlich haeufiger gelesen oder beschrieben werden als andere Bereiche. Range-Sharding ist fuer das zweite Problem besonders anfaellig, weil die fachliche Ordnung gerade die staerker nachgefragten Werte zusammenhaelt.
+
+Die Gegenmassnahmen folgen derselben Logik. Man kann Partitionen feiner schneiden, damit heisse Bereiche kleiner werden. Man kann das Key-Design anpassen, etwa durch Salting oder technische Praefixe. Oder man fuehrt Rebalancing durch, also die gezielte Neuverteilung bestehender Partitionen. Keine dieser Massnahmen ist gratis. Jede erzeugt Komplexitaet in Routing, Monitoring oder Datenbewegung. Gerade deshalb ist es klausurwichtig, Hotspots als Folge der gewaehlteten Strategie zu erkennen, nicht erst als spaeten Betriebsfehler.
+
+\section{Rebalancing und Consistent Hashing}
+\subsection{Warum Wachstum Rebalancing erzwingt}
+Partitionierung ist keine einmalige Modellierungsentscheidung. Ein System waechst, Lastprofile veraendern sich, Knoten kommen hinzu oder fallen weg. Dadurch entsteht Rebalancing-Bedarf. Rebalancing bedeutet, Partitionen oder Teilbereiche neu ueber Knoten zu verteilen, damit keine dauerhaften Schieflagen entstehen.
+
+Bei einfachen Hashverfahren ist genau das problematisch. Wenn die Anzahl der Zielknoten direkt in die Hashzuordnung eingeht, aendert ein neuer Knoten oft einen grossen Teil aller Zuordnungen. Das fuehrt zu viel Datenbewegung. Deshalb werden in verteilten Speichersystemen robustere Verfahren genutzt, die lokale Aenderungen bevorzugen.
+
+\subsection{Consistent Hashing als Grundidee}
+Consistent Hashing fuehrt Schluessel und Knoten konzeptionell auf einen Ring. Jeder Schluessel wird auf einen Punkt im Ring abgebildet und einem naechsten Knoten zugeordnet. Der Vorteil liegt darin, dass das Hinzufuegen oder Entfernen eines Knotens nur benachbarte Bereiche betrifft. Nicht der gesamte Datenraum muss neu verteilt werden, sondern nur lokale Segmente.
+
+Wichtig fuer die Lehrveranstaltung ist hier nicht die mathematische Formalitaet, sondern die Stoßrichtung. Consistent Hashing ist ein Verfahren, das Rebalancing billiger und lokaler macht. Virtuelle Nodes treiben dieselbe Idee weiter: Ein physischer Knoten erscheint mehrfach im Ring und uebernimmt dadurch mehrere kleine Teilbereiche statt weniger grosser. Das verbessert die Lastverteilung und macht den Ausgleich robuster.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+  \draw[line width=2pt,black!80] (0,0) circle (2.4);
+  \foreach \a/\n/\c in {80/N1/blue!70!black,210/N2/teal!70!black,330/N3/orange!85!black}{
+    \node[draw=black,line width=1.2pt,fill=\c,text=white,circle,minimum size=0.78cm] at (\a:2.4) {\n};
+  }
+  \foreach \a/\t in {25/K1,145/K2,280/K3}{
+    \node[font=\small\bfseries] at (\a:1.65) {\t};
+  }
+  \node[font=\small\bfseries] at (0,-3.2) {Nur lokale Ringabschnitte muessen bei Aenderungen neu verteilt werden.};
+\end{tikzpicture}
+\caption{Consistent Hashing ordnet Schluessel und Knoten einem Ring zu, damit Rebalancing nicht den gesamten Datenraum betrifft.}
+\end{figure*}
+
+\section{Wie argumentiere ich in der Klausur?}
+Klausurfragen zu Partitionierung zielen selten auf Implementierungsdetails, sondern auf passende Herleitungen. Wer nach einer geeigneten Partitionierungsstrategie gefragt wird, sollte daher nicht mit \glqq Hash ist besser\grqq\ oder \glqq Range ist intuitiver\grqq\ beginnen. Die tragfaehige Reihenfolge lautet: erst Zugriffsmuster bestimmen, dann Lastbild benennen, danach die Strategie begruenden und ihr typisches Risiko nennen.
+
+Beim Operator \textbf{erklaeren} genuegt es nicht, eine Strategie zu definieren. Es muss erklaert werden, \emph{warum} sie fuer ein Szenario passt. Bei Range-Sharding waere das die fachliche Naehe und die gute Unterstuetzung von Bereichsabfragen. Bei Hash-Sharding waere es die bessere Gleichverteilung bei key-basierten Einzelzugriffen.
+
+Beim Operator \textbf{vergleichen} muessen beide Strategien entlang eines gemeinsamen Kriteriums gegenuebergestellt werden, etwa Zugriff, Gleichverteilung oder Hotspot-Risiko. Beim Operator \textbf{einordnen} ist haeufig der Zusammenhang zu UE02 wichtig: Ein Zugriffsmuster fuehrt zu einer Partitionierungslogik. Genau diese Kette wird bewertet.
+
+\section{Vertiefung: Warum virtuelle Nodes mehr sind als ein Detail}
+\exttag\\
+Virtuelle Nodes wirken auf den ersten Blick wie ein technisches Implementierungsdetail. Didaktisch sind sie jedoch interessant, weil sie ein allgemeines Prinzip zeigen: Verteilung wird robuster, wenn wenige grosse Einheiten in viele kleine aufgeteilt werden. Dasselbe Prinzip kennt man aus anderen Bereichen verteilter Systeme, etwa bei Task-Scheduling oder Datenblöcken in Dateisystemen. Virtuelle Nodes sind damit ein gutes Beispiel dafuer, wie man grobe Ungleichgewichte durch feinere Granularitaet abmildern kann.
+
+\section*{Zusammenfassung}
+Partitionierung ist das Grundprinzip horizontaler Skalierung. Sie verteilt nicht nur Daten, sondern vor allem Last. Range-Sharding und Hash-Sharding sind deshalb keine austauschbaren Varianten, sondern Antworten auf unterschiedliche dominante Zugriffsmuster. Hotspots und Rebalancing gehoeren konzeptionell immer dazu. Consistent Hashing erklaert, wie Rebalancing lokaler und guenstiger werden kann. Fuer die Klausur ist entscheidend, diese Entscheidungen aus Zugriff und Lastbild zu begruenden.
+
+\end{document}

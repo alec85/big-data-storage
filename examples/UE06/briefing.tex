@@ -1,0 +1,107 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE06}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} Datenmodelle als Antwort auf typische Fragen an Daten verankern und Schema/Validierung als Qualitaets- und Betriebsfrage erklaeren.\\
+\textbf{Leitfrage:} Wie beeinflusst das Datenmodell die Art der Abfragen und Speicherung?
+
+\section*{Einordnung in den Block}
+UE06 ist die direkte Fortsetzung von UE05. Dort wurde geklaert, welche Speicherparadigmen grundsaetzlich existieren. Jetzt verschiebt sich die Perspektive nach innen: Selbst wenn ein Paradigma feststeht, bleibt offen, wie Fachdaten modelliert werden. Die UE ist deshalb didaktisch eine Vertiefung der Frage \glqq Welche Struktur passt zu welchen Anfragen?\grqq und gleichzeitig eine Vorbereitung auf spaetere NoSQL- und Oekosystem-UEs. Wenn UE06 gelingt, verstehen Studierende spaeter deutlich besser, warum Dokumentenspeicher, Graphdatenbanken oder analytische Strukturen nicht nur andere Produkte, sondern Antworten auf andere Abfragewelten sind.
+
+\section*{Roter Faden}
+Der Einstieg sollte bewusst zeigen, dass dieselbe Fachwelt mehrere Modellformen annehmen kann. Eine Bestellung ist dafuer besonders geeignet, weil sie relational, dokumentorientiert und graphartig gedacht werden kann. Von dort aus fuehren Sie die vier Modelle als unterschiedliche Blickrichtungen ein. Wichtig ist, dass Sie nicht in Detailsyntax verfallen. Die Leitfrage jeder Phase sollte lauten: \glqq Welche Frage an die Daten wird durch dieses Modell natuerlich beantwortet?\grqq
+
+Im zweiten Teil der UE verschiebt sich der Fokus von der Form zur Regel. Schema und Validierung werden nicht als Formalismus, sondern als Mittel gegen Datenchaos eingefuehrt. Die Studierenden sollen verstehen, dass Flexibilitaet ohne Qualitaetslogik spaeter teuer wird. Im letzten Drittel folgt die Bruecke zur Performancefrage ueber Denormalisierung. Diese Phase muss konzeptionell bleiben: Es geht nicht um Spezialmuster, sondern um den Tausch zwischen Lesekosten und Redundanz.
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item 0--5 Min: Einstieg ueber dieselbe Fachwelt in mehreren Modellformen
+  \item 5--18 Min: vier Modelle sauber gegeneinander entfalten
+  \item 18--27 Min: Schema, Validierung, Schema on Write vs Read
+  \item 27--35 Min: Interaktion zur Modellwahl
+  \item 35--41 Min: Denormalisierung als Trade-off
+  \item 41--45 Min: Transfer und Wissenssicherung
+\end{itemize}
+
+\section*{Was unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item Datenmodelle priorisieren unterschiedliche Arten von Abfragen.
+  \item Schema und Validierung sichern Qualitaet und spaetere Verarbeitbarkeit.
+  \item Denormalisierung ist ein bewusster Tausch zwischen Lesekosten und Redundanz.
+\end{itemize}
+
+\section*{Didaktische Stolperstellen}
+\textbf{Stolperstelle 1:} Studierende behandeln Modelle als blosse Datenformate.\\
+\textbf{Hinweis:} Fuehren Sie immer wieder zur Frage zurueck: \glqq Welche Anfrage liegt diesem Modell besonders?\grqq
+
+\textbf{Stolperstelle 2:} Dokumentenmodell wird mit kompletter Regellosigkeit verwechselt.\\
+\textbf{Hinweis:} Betonen Sie frueh, dass weniger starre Struktur nicht dasselbe ist wie keine Struktur oder keine Validierung.
+
+\textbf{Stolperstelle 3:} Denormalisierung erscheint als allgemeine Verbesserung.\\
+\textbf{Hinweis:} Setzen Sie den Preis sofort dagegen: Mehrfache Datenhaltung und aufwendigere Updates.
+
+\section*{Erwartbare Rueckfragen}
+\textbf{Ist Schema in NoSQL immer optional?}\\
+Antwortlogik: Nein. Oft verschiebt sich nur die Art oder der Ort der Durchsetzung. Regeln koennen in Validierung, Anwendungscode oder Verarbeitungspipelines liegen.
+
+\textbf{Warum ist ein Graph nicht fuer alles besser, wenn Beziehungen wichtig sind?}\\
+Antwortlogik: Weil nicht jede Datenfrage primär eine Pfad- oder Beziehungsfrage ist. Fuer Aggregationen oder streng strukturierte Transaktionen gibt es oft passendere Modelle.
+
+\textbf{Wann ist ein Cube sinnvoll?}\\
+Antwortlogik: Wenn Kennzahlen ueber Dimensionen hinweg schnell verdichtet und analysiert werden sollen, nicht fuer operative Detailprozesse.
+
+\section*{Interaktion: Erwartungshorizont}
+Bei der Modellwahl-Aufgabe sind folgende Loesungen naheliegend:
+\begin{itemize}[leftmargin=*]
+  \item Freundesempfehlungen: Graph
+  \item Produktkatalog mit variablen Attributen: Dokument
+  \item Monatsreporting nach Region und Produkt: Cube
+\end{itemize}
+Wichtig ist jedoch, dass nicht die Zielwoerter, sondern die Begruendungen bewertet werden. Eine gute Begruendung nennt die dominierende Anfrageform. Wenn etwa jemand relational fuer den Katalog waehlt, kann das diskutiert werden, sofern der Fokus auf strikter Struktur und nicht auf variablen Feldern liegt.
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Folie \glqq Dasselbe Fachobjekt in vier Modellen\grqq:} \glqq Die Fachwelt ist gleich, aber die bevorzugte Frage an diese Welt ist eine andere. Genau deshalb aendert sich die Modellform.\grqq
+
+\textbf{Folie \glqq Schema on Write vs Schema on Read\grqq:} \glqq Diese Gegenueberstellung ist kein Werturteil. Sie zeigt nur, ob Struktur frueh oder spaeter bezahlt wird.\grqq
+
+\textbf{Folie \glqq Vorher und nachher\grqq\ zur Denormalisierung:} \glqq Hier wird nicht Ordnung abgeschafft. Hier wird Ordnung fuer guenstigere Reads bewusst anders zugeschnitten.\grqq
+
+\section*{Hinweise fuer Uebergaenge}
+Der Uebergang aus UE05 gelingt ueber die Formulierung: \glqq Wir wissen jetzt, welche Speicherwelten es gibt. Als naechstes muessen wir klaeren, in welcher Form die Fachdaten innerhalb dieser Welten leben.\grqq Der Uebergang zu spaeteren NoSQL-UEs lautet: \glqq Ab jetzt lassen sich konkrete Systemfamilien als Antworten auf Modell- und Zugriffsmuster lesen.\grqq
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Die UE ist verstanden, wenn Studierende Modelle mit typischen Abfrageformen koppeln koennen und wenn Schema nicht nur als technische Vorschrift, sondern als Qualitaetslogik beschrieben wird. Ein Warnsignal ist, wenn \glqq flexibel\grqq\ automatisch als \glqq besser\grqq\ erscheint oder wenn Denormalisierung ohne ihren Preis diskutiert wird.
+
+\section*{Kuerzungsoptionen}
+Wenn Zeit knapp wird, kuerzen Sie zuerst die Vertiefung zum Cube-Modell und dann die breitere Diskussion zu Schemafreiheit in NoSQL. Die Interaktion und die Denormalisierungsvisualisierung sollten nach Moeglichkeit erhalten bleiben, weil genau dort der Transfer zwischen Modell, Anfrage und Kosten sichtbar wird.
+
+\section*{Typische Fehlvorstellungen}
+\begin{itemize}[leftmargin=*]
+  \item Das Datenmodell sei nur eine Frage des Dateiformats.
+  \item Schema verhindere grundsaetzlich Flexibilitaet.
+  \item Denormalisierung mache Daten pauschal schlechter oder chaotischer.
+\end{itemize}
+
+\section*{Diskussionsmanagement}
+Wenn die Diskussion in konkrete Syntaxbeispiele oder Toolnamen kippt, verlagern Sie den Fokus wieder auf die Anfrage. Eine gute Steuerungsfrage lautet: \glqq Welche Art von Frage an die Daten soll besonders billig werden?\grqq Diese Rueckfrage sortiert die Diskussion fast immer sofort.
+
+\end{document}

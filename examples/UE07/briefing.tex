@@ -1,0 +1,101 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE07}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} Aus Paradigmen- und Modellwissen eine belastbare Entscheidungslogik machen. Die Gruppe soll lernen, Kriterien zu gewichten statt nach dem einen richtigen System zu suchen.\\
+\textbf{Leitfrage:} Wie treffe ich eine begruendete Speicherentscheidung?
+
+\section*{Einordnung in den Block}
+UE07 ist das eigentliche Integrationskapitel von Block B. UE05 und UE06 haben Begriffe, Modelle und Strukturfragen geklaert. Jetzt wird sichtbar, wie aus diesen Begriffen eine Entscheidung entsteht. Didaktisch ist das wichtig, weil Studierende an dieser Stelle oft in Produktvergleiche kippen. UE07 muss diesen Reflex bewusst verhindern. Die UE gehoert deshalb zu den transferstarken Kapiteln des ersten Kursteils: Sie trainiert die Form, in der spaetere NoSQL-, DFS- oder Architekturentscheidungen argumentiert werden sollen.
+
+\section*{Roter Faden}
+Starten Sie mit dem Start-up-Fall und halten Sie die Fallwelt bis in die Interaktion hinein stabil. Dadurch wirkt die UE nicht wie eine abstrakte Kriterienliste. Fuehren Sie die Kriterien nicht als gleichmaessige Checkliste ein, sondern als moegliche Spannungsfelder: Latenz gegen starke Koordination, Durchsatz gegen Einzellatenz, Skalierung gegen Komplexitaet, Kosten gegen Betriebsfaehigkeit. Genau diese Spannungen tragen die UE.
+
+Im Mittelteil muss die Idee der Gewichtung sauber gesetzt werden. Studierende sollen verstehen, dass Kriterien nicht additiv nebeneinander stehen, sondern workloadabhaengig priorisiert werden. Die Entscheidungsmatrix ist dann nicht die Pointe, sondern das Werkzeug, mit dem diese Priorisierung sichtbar wird. Der Schluss ueber Risiken ist didaktisch wertvoll, weil er verhindert, dass Entscheidungen als theoretische Uebung ohne Folgen gelesen werden.
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item 0--5 Min: Einstieg ueber den Start-up-Fall
+  \item 5--17 Min: Kriterienraster aufbauen
+  \item 17--25 Min: Gewichtung und Entscheidungsdreieck
+  \item 25--33 Min: Interaktion zur Matrix
+  \item 33--40 Min: Risiken der Fehlwahl
+  \item 40--45 Min: Transfer und Wissenssicherung
+\end{itemize}
+
+\section*{Was unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item Es gibt kein universell bestes Speichersystem fuer alle Faelle.
+  \item Auswahlkriterien muessen workloadbezogen gewichtet werden.
+  \item Eine Entscheidung ist erst dann gut begruendet, wenn auch das Risiko der Fehlwahl sichtbar wird.
+\end{itemize}
+
+\section*{Didaktische Stolperstellen}
+\textbf{Stolperstelle 1:} Kriterien werden als gleich wichtige Liste verstanden.\\
+\textbf{Hinweis:} Betonen Sie frueh den Unterschied zwischen dominant, wichtig und nachrangig. Ohne diese Staffelung verliert die UE ihren Kern.
+
+\textbf{Stolperstelle 2:} Durchsatz und Latenz werden verwechselt.\\
+\textbf{Hinweis:} Arbeiten Sie mit kontrastiven Formulierungen: \glqq viel insgesamt\grqq\ versus \glqq schnell pro Zugriff\grqq.
+
+\textbf{Stolperstelle 3:} Kosten werden nur als Hardwarekosten gelesen.\\
+\textbf{Hinweis:} Erweitern Sie bewusst auf Betriebs- und Teamkosten. Sonst bleibt die Einordnung zu schmal.
+
+\section*{Erwartbare Rueckfragen}
+\textbf{Gibt es nicht doch Systeme, die fast alles gut koennen?}\\
+Antwortlogik: Manche Systeme sind breit einsetzbar, aber auch sie leben von Prioritaeten und Kompromissen. Die Frage ist nie \glqq kann vieles?\grqq, sondern \glqq passt zu diesem Workload?\grqq
+
+\textbf{Wie bestimme ich die richtige Gewichtung?}\\
+Antwortlogik: Nicht aus Geschmack, sondern aus dem dominierenden Risiko des Use Cases. Wo fachlich der groesste Schaden droht, liegt meist auch die hoechste Gewichtung.
+
+\textbf{Warum reicht eine Paradigmenwahl aus UE05 nicht schon aus?}\\
+Antwortlogik: Weil selbst innerhalb eines Paradigmas unterschiedliche Last-, Modell- und Kostenprofile moeglich sind. UE07 fuegt genau diese Entscheidungsebene hinzu.
+
+\section*{Interaktion: Erwartungshorizont}
+Die Matrix im Start-up-Fall sollte typischerweise auf hohen Durchsatz und hohe Skalierung hinauslaufen. Konsistenz wird haeufig nicht maximal priorisiert, wenn Dashboards oder Loganalysen keine sofort absolut eindeutige Sicht brauchen. Kosten sollten nicht verschwinden, aber gegen die Kernlast des Falls zuruecktreten. Wichtig bleibt: Die Begruendung zaehlt mehr als die exakte Einordnung. Wenn Studierende von Ihren Erwartungswerten abweichen, fragen Sie konsequent nach dem zugrunde gelegten Risiko.
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Folie \glqq Fuenf Kernkriterien\grqq:} \glqq Diese Begriffe sind erst dann nützlich, wenn sie nicht bloss genannt, sondern gegeneinander abgewogen werden.\grqq
+
+\textbf{Folie \glqq Entscheidungsdreieck\grqq:} \glqq Das Bild soll keine mathematische Exaktheit erzeugen. Es soll zeigen, dass Schwerpunkte gesetzt werden muessen.\grqq
+
+\textbf{Folie \glqq Fehlwahl ist selten neutral\grqq:} \glqq Architekturfehler tauchen nicht nur in Benchmarkzahlen auf. Sie zeigen sich spaeter in Nutzererlebnis, Betrieb und Fachbruechen.\grqq
+
+\section*{Hinweise fuer Uebergaenge}
+Der Uebergang aus UE06 gelingt ueber die Frage: \glqq Wenn wir nun Paradigmen und Modelle verstehen, wie begruenden wir daraus eine konkrete Wahl?\grqq Der Uebergang zu UE08 lautet: \glqq Genau mit dieser Entscheidungslogik koennen wir jetzt verstehen, warum NoSQL-Familien ueberhaupt entstanden sind.\grqq
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Die UE ist verstanden, wenn Studierende Kriterien nicht nur definieren, sondern priorisieren und mit einem Risiko verknuepfen koennen. Ein Warnsignal ist, wenn Antworten nur aus Schlagwoertern wie \glqq schnell\grqq\ oder \glqq skalierbar\grqq\ bestehen, ohne dass klar wird, wofuer diese Eigenschaften im Fall eigentlich gebraucht werden.
+
+\section*{Kuerzungsoptionen}
+Wenn Zeit knapp wird, kuerzen Sie zuerst den allgemeineren Risikenteil. Die Interaktion und die Gewichtungsphase sollten erhalten bleiben, weil dort der eigentliche Kompetenzgewinn der UE liegt. Das Entscheidungsdreieck kann im Notfall kurz erklaert statt laenger diskutiert werden.
+
+\section*{Typische Fehlvorstellungen}
+\begin{itemize}[leftmargin=*]
+  \item Kriterien seien immer gleich wichtig.
+  \item Viel Durchsatz bedeute automatisch geringe Latenz.
+  \item Kosten seien nur Infrastrukturpreise.
+\end{itemize}
+
+\section*{Diskussionsmanagement}
+Wenn die Diskussion in konkrete Produkte kippt, fuehren Sie zur Kriterienebene zurueck. Eine gute Rueckfrage lautet: \glqq Welches Kriterium soll diese Wahl im gegebenen Fall eigentlich retten?\grqq Diese Frage zwingt fast automatisch zur eigentlichen Logik der UE.
+
+\end{document}

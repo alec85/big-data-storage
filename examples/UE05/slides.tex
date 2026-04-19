@@ -1,0 +1,395 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../../templates/slides/beamer_preamble.tex}
+
+\title[UE05: Storage-Paradigmen]{UE05: Storage-Paradigmen im Ueberblick}
+\subtitle[Block B]{Block B · Storage-Paradigmen im Ueberblick}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Titel, Einordnung, Leitfrage}
+  \begin{block}{Leitfrage}
+    Welche grundlegenden Speicherparadigmen gibt es und wofuer eignen sie sich?
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{itemize}
+      \item UE05 startet Block B als Ordnungskapitel fuer spaetere Systemvergleiche.
+      \item Fokus liegt auf Paradigmen, nicht auf Produktlisten.
+      \item Die Logik aus UE02 bis UE04 bleibt erhalten: Zugriff, Struktur und Trade-off.
+    \end{itemize}
+    \column{0.38\textwidth}
+    \begin{exampleblock}{Klausurrelevanz}
+      Mittel: Einordnung, Vergleich, typische Einsatzfelder.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Lernziele}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Benennen}
+      Block, File, Object, Key-Value und DB als Paradigmen unterscheiden
+    \end{block}
+    \begin{block}{Vergleichen}
+      File-, Object- und DB-nahe Systeme entlang derselben Kriterien gegeneinander abwaegen
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Zuordnen}
+      typische Workloads einem passenden Paradigma zuweisen
+    \end{block}
+    \begin{block}{Einordnen}
+      Grenzen der Paradigmen als bewusste Trade-offs erklaeren
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Einstieg: Fuenf Speicheroptionen fuer dasselbe Unternehmen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.30\textwidth}
+    \begin{block}{VM-Disks}
+      stabile, blocknahe Volumes
+    \end{block}
+    \column{0.30\textwidth}
+    \begin{block}{Team-Ordner}
+      Dateien mit Pfaden und Verzeichnissen
+    \end{block}
+    \column{0.30\textwidth}
+    \begin{alertblock}{Produktbilder}
+      grosse Binaerdaten mit Metadaten
+    \end{alertblock}
+  \end{columns}
+  \vspace{0.3cm}
+  \begin{exampleblock}{Frage}
+    Warum ist nicht eine einzige Speicherlogik fuer alles sinnvoll?
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSInk] (current page.south west) rectangle (current page.north east);
+    \fill[BDSGold] (current page.south west) rectangle ([xshift=0.9cm]current page.north east);
+  \end{tikzpicture}
+  \vspace*{1.8cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.74\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}Storage-Paradigmen\par}
+    \vspace{0.35cm}
+    {\Large\color{white!82}Nicht jedes Speicherproblem braucht dieselbe Form.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \vspace*{2.2cm}
+  \begin{center}
+    {\fontsize{31}{35}\selectfont\bfseries\color{white}Ein Paradigma ist ein Ordnungsversprechen.\par}
+    \vspace{0.55cm}
+    {\Large\color{white!78}Es bestimmt, wie Daten adressiert, gelesen und verwaltet werden.\par}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Warum eine Klassifikation hilft}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Sprache}
+      Vergleiche werden sauberer, wenn nicht sofort Produkte vermischt werden
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Entscheidung}
+      Workloads lassen sich gegen typische Staerken und Grenzen abgleichen
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Ueberblick}
+      spaetere Systeme erscheinen als Varianten eines Grundmusters
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Die fuenf Paradigmen auf einer Linie}
+  \begin{center}
+    \begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+      \draw[line width=3pt,BDSInk] (0.8,1.8) -- (11.2,1.8);
+      \foreach \x/\c/\t/\s in {
+        1.4/BDSBlue/Block/roh,
+        3.7/BDSTeal/File/Pfad,
+        6.0/BDSGold/Object/ID + Meta,
+        8.3/BDSWarn/Key-Value/Key,
+        10.6/BDSNavy/DB/Modell
+      }{
+        \node[draw=BDSInk,line width=1.8pt,fill=\c,text=white,rounded corners=8pt,minimum width=1.7cm,minimum height=1.0cm,font=\bfseries] at (\x,1.8) {\t};
+        \node[font=\scriptsize\bfseries\color{BDSMute}] at (\x,0.8) {\s};
+      }
+      \node[font=\small\bfseries\color{BDSMute}] at (3.2,2.55) {mehr Infrastrukturbezug};
+      \node[font=\small\bfseries\color{BDSMute}] at (9.0,2.55) {mehr Anwendungsbezug};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Block Storage}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.46\textwidth}
+    \begin{block}{Logik}
+      adressierbare Bloecke ohne fachliche Struktur
+    \end{block}
+    \begin{alertblock}{Staerke}
+      nah an Betriebssystem und Datenbank-Engine
+    \end{alertblock}
+    \column{0.48\textwidth}
+    \begin{block}{Grenze}
+      keine Dateisicht, keine Objektmetadaten, keine Fachsemantik
+    \end{block}
+    \begin{exampleblock}{Typischer Fit}
+      VM-Volumes, Datenbank-Volumes, SAN- oder Cloud-Block-Devices
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{File Storage}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.46\textwidth}
+    \begin{block}{Logik}
+      Dateien in Verzeichnissen mit Pfaden und Namensraum
+    \end{block}
+    \begin{alertblock}{Staerke}
+      gut fuer Teamdaten, Dokumente und klassische Dateiarbeit
+    \end{alertblock}
+    \column{0.48\textwidth}
+    \begin{block}{Grenze}
+      globale Verzeichnisse und Metadaten koennen Skalierung bremsen
+    \end{block}
+    \begin{exampleblock}{Typischer Fit}
+      Home-Verzeichnisse, Shared Drives, Netzlaufwerke
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Object Storage}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.46\textwidth}
+    \begin{block}{Logik}
+      Objekte mit ID, Payload und Metadaten in flachem Namensraum
+    \end{block}
+    \begin{alertblock}{Staerke}
+      gut fuer grosse Datenmengen, BLOBs und webnahe Nutzung
+    \end{alertblock}
+    \column{0.48\textwidth}
+    \begin{block}{Grenze}
+      kein klassisches Dateisystem und keine feingranularen Updates wie bei DBs
+    \end{block}
+    \begin{exampleblock}{Typischer Fit}
+      Medienarchive, Data Lakes, Backups, statische Inhalte
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Key-Value und Datenbank-nahe Systeme}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Key-Value}
+      schnelle Zuordnung von Schluessel zu Wert, oft sehr zugriffsoptimiert
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{DB-nahe Systeme}
+      strukturiertere Modelle, mehr Abfragesemantik, oft staerkere Konsistenz- oder Modelllogik
+    \end{block}
+  \end{columns}
+  \vspace{0.3cm}
+  \begin{exampleblock}{Merksatz}
+    Je naeher ein Paradigma an der Anwendung arbeitet, desto staerker wird die Modellfrage.
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Visualisierung: Paradigmen-Landkarte}
+  \begin{center}
+    \begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+      \draw[->,line width=2.8pt,BDSInk] (0.8,0.9) -- (11.1,0.9);
+      \draw[->,line width=2.8pt,BDSInk] (0.8,0.9) -- (0.8,4.9);
+      \node[font=\small\bfseries\color{BDSMute}] at (6.0,0.35) {mehr Anwendungssemantik};
+      \node[rotate=90,font=\small\bfseries\color{BDSMute}] at (0.2,3.0) {mehr Skalierungs-/Objektbezug};
+      \node[draw=BDSInk,line width=1.8pt,fill=BDSBlue,text=white,rounded corners=8pt,minimum width=1.8cm,minimum height=0.95cm,font=\bfseries] at (2.2,1.6) {Block};
+      \node[draw=BDSInk,line width=1.8pt,fill=BDSTeal,text=white,rounded corners=8pt,minimum width=1.8cm,minimum height=0.95cm,font=\bfseries] at (4.0,2.2) {File};
+      \node[draw=BDSInk,line width=1.8pt,fill=BDSGold,text=white,rounded corners=8pt,minimum width=1.8cm,minimum height=0.95cm,font=\bfseries] at (6.4,3.8) {Object};
+      \node[draw=BDSInk,line width=1.8pt,fill=BDSWarn,text=white,rounded corners=8pt,minimum width=1.8cm,minimum height=0.95cm,font=\bfseries] at (8.4,2.0) {Key-Value};
+      \node[draw=BDSInk,line width=1.8pt,fill=BDSNavy,text=white,rounded corners=8pt,minimum width=1.8cm,minimum height=0.95cm,font=\bfseries] at (9.7,3.2) {DB};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+    \fill[BDSBlue] (current page.west) rectangle ([xshift=1.0cm]current page.east);
+  \end{tikzpicture}
+  \vspace*{1.8cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.72\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}File vs. Object vs. DB\par}
+    \vspace{0.35cm}
+    {\Large\color{white!84}Drei Paradigmen, drei Ordnungslogiken.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{Drei Leitfragen fuer den Vergleich}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Adressierung}
+      Pfad, Objekt-ID oder modellbasierte Anfrage?
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Metadaten}
+      beigeordnet, frei oder streng modelliert?
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Zugriff}
+      Dateioperation, Objektzugriff oder Query?
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Datenzugang in drei Formen}
+  \begin{center}
+    \begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+      \node[draw=BDSInk,line width=1.8pt,fill=BDSTeal,text=white,rounded corners=8pt,minimum width=2.3cm,minimum height=2.2cm,font=\bfseries,align=center] at (1.8,2.1) {File\\[0.2cm]\footnotesize /team/projekt/report.pdf};
+      \node[draw=BDSInk,line width=1.8pt,fill=BDSGold,text=white,rounded corners=8pt,minimum width=2.3cm,minimum height=2.2cm,font=\bfseries,align=center] at (5.3,2.1) {Object\\[0.2cm]\footnotesize obj-847 + Meta};
+      \node[draw=BDSInk,line width=1.8pt,fill=BDSNavy,text=white,rounded corners=8pt,minimum width=2.6cm,minimum height=2.2cm,font=\bfseries,align=center] at (9.1,2.1) {DB\\[0.2cm]\footnotesize SELECT ... WHERE ...};
+      \draw[->,line width=2.8pt,BDSInk] (2.95,2.1) -- (4.0,2.1);
+      \draw[->,line width=2.8pt,BDSInk] (6.6,2.1) -- (7.6,2.1);
+      \node[font=\small\bfseries\color{BDSMute}] at (1.8,0.6) {Pfadlogik};
+      \node[font=\small\bfseries\color{BDSMute}] at (5.3,0.6) {ID + Metadaten};
+      \node[font=\small\bfseries\color{BDSMute}] at (9.1,0.6) {Modell + Query};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Vergleichsmatrix}
+  \begin{tabularx}{\textwidth}{>{\bfseries}l X X X}
+    & File & Object & DB \\
+    Adressierung & Pfad & Objekt-ID & Query / Modell \\
+    Metadaten & eher dateibezogen & flexibel am Objekt & stark modelliert \\
+    Staerke & vertraute Dateisicht & Skalierung fuer BLOBs & reichere Abfragesemantik \\
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{Kein Paradigma kann alles zugleich}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{Block}
+      stark als Infrastruktur, schwach in Fachsicht
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{File}
+      stark in Ordnungslogik, begrenzt in horizontaler Web-Skalierung
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Object / DB}
+      stark in Skalierung oder Modell, aber nicht als universeller Ersatz fuer alles
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Interaktion: Welches Paradigma passt?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{exampleblock}{Arbeitsauftrag}
+      Ordnen Sie sechs Faelle einem Paradigma zu und begruenden Sie jede Wahl in einem Satz.
+    \end{exampleblock}
+    \begin{enumerate}
+      \item VM-Root-Disk
+      \item Team-Ordner
+      \item Videoplattform mit Metadaten
+      \item Session-Cache
+      \item Produktdatenbank
+      \item Backup-Archiv
+    \end{enumerate}
+    \column{0.36\textwidth}
+    \begin{alertblock}{Wichtig}
+      Begruendung ueber Zugriff und Struktur, nicht ueber Marken.
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Auswertung der Interaktion}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Naheliegende Zuordnungen}
+      VM-Root-Disk $\rightarrow$ Block\\
+      Team-Ordner $\rightarrow$ File\\
+      Videoplattform $\rightarrow$ Object
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Naheliegende Zuordnungen}
+      Session-Cache $\rightarrow$ Key-Value\\
+      Produktdaten $\rightarrow$ DB\\
+      Backup-Archiv $\rightarrow$ Object
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSSand] (current page.south west) rectangle (current page.north east);
+    \fill[BDSWarn] (current page.west) rectangle ([xshift=1.6cm]current page.east);
+  \end{tikzpicture}
+  \vspace*{1.9cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.72\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{BDSNavy}Grenzen\par}
+    \vspace{0.35cm}
+    {\Large\color{BDSNavy!80}Ein Paradigma ist eine Passform, keine Wunderwaffe.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{Typische Fehlentscheidungen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{File fuer Web-BLOBs}
+      Dateisicht hilft, aber globale Skalierung bleibt unhandlich
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{DB fuer alles}
+      Modellkraft ist stark, aber fuer grosse Medien oder Archive oft unpassend
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Object als Dateisystemersatz}
+      skaliert gut, ersetzt aber nicht jede Dateioperation
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \vspace*{2.25cm}
+  \begin{center}
+    {\fontsize{30}{34}\selectfont\bfseries\color{white}Die richtige Speicherform folgt der Zugriffs- und Strukturfrage.\par}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Transferfolie}
+  \begin{block}{Szenario}
+    Ein Online-Haendler betreibt virtuelle Kassenserver, Teamdokumente, Produktbilder, Sessions und Katalogdaten.
+  \end{block}
+  \vspace{0.2cm}
+  \textbf{Frage:} Welche zwei dieser Datenarten wuerden Sie bewusst \emph{nicht} im selben Paradigma halten und warum?
+\end{frame}
+
+\begin{frame}{Wissenssicherung}
+  \begin{alertblock}{Das sollte jetzt sitzen}
+    \begin{itemize}
+      \item Storage-Paradigmen unterscheiden sich in Adressierung, Struktur und Zugriff.
+      \item File, Object und DB loesen unterschiedliche Ordnungsprobleme.
+      \item Eine gute Zuordnung beginnt beim Workload und endet nicht bei Produktnamen.
+    \end{itemize}
+  \end{alertblock}
+\end{frame}
+
+\end{document}

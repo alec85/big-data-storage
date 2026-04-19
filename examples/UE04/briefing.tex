@@ -1,0 +1,105 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE04}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} Replikation, Konsistenz und CAP so einführen, dass Studierende die Trade-offs anwenden koennen, ohne in Protokolldetails zu versinken.\\
+\textbf{Leitfrage:} Wie balancieren verteilte Systeme Konsistenz und Verfügbarkeit?
+
+\section*{Einordnung in den Block}
+UE04 schliesst Block A inhaltlich ab. Nach Storage-Perspektive (UE01), Zugriffsmustern (UE02) und Partitionierung (UE03) folgt nun die Ausfall- und Konsistenzsicht. Didaktisch ist diese UE besonders wichtig, weil hier viele spaetere Missverstaendnisse vorbereitet oder verhindert werden. Wenn die Begriffe strong consistency, eventual consistency, CAP und ACID sauber sitzen, koennen spaetere Systemvergleiche deutlich praeziser gefuehrt werden.
+
+\section*{Roter Faden}
+Beginnen Sie mit einem Stoerungsszenario, nicht mit dem CAP-Dreieck. Die Gruppe soll zuerst spueren, warum mehrere Kopien kein kostenloses Upgrade sind. Bauen Sie dann die UE in vier klaren Schritten: erst Replikationsziele, dann Konsistenzmodelle, danach CAP als Stoerungslogik und zum Schluss die Abgrenzung zu ACID. Wichtig ist die Reihenfolge. Wenn CAP zu frueh auftaucht, wird es leicht als abstraktes Dreieck ohne Anwendung wahrgenommen. Wenn Sie dagegen erst Replikation und Sichtbarkeit erklaeren, erscheint CAP spaeter als logische Zuspitzung.
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item 0--5 Min: Einstieg mit Multi-Region-Stoerung
+  \item 5--14 Min: Ziele und Varianten der Replikation
+  \item 14--24 Min: Konsistenzmodelle mit Beispielen
+  \item 24--32 Min: Interaktion zu CAP-Szenarien
+  \item 32--40 Min: CAP als Theorem unter Partition
+  \item 40--45 Min: ACID-Abgrenzung und Wissenssicherung
+\end{itemize}
+
+\section*{Was unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item Replikation verbessert nicht kostenlos alles, sondern verschiebt Trade-offs.
+  \item Strong und eventual consistency unterscheiden sich im Sichtbarkeitsversprechen nach Writes.
+  \item CAP greift im Partition-Fall; dann muss zwischen C und A priorisiert werden.
+\end{itemize}
+
+\section*{Didaktische Stolperstellen}
+\textbf{Stolperstelle 1:} CAP wird als \glqq drei Wunschoptionen\grqq\ missverstanden.\\
+\textbf{Hinweis:} Sagen Sie explizit: \glqq CAP ist keine Featureliste, sondern eine Entscheidung unter Netzstörung.\grqq
+
+\textbf{Stolperstelle 2:} Eventual Consistency wird mit \glqq falsch\grqq\ oder \glqq schlecht\grqq\ gleichgesetzt.\\
+\textbf{Hinweis:} Kontern Sie mit Beispielen, in denen Verfügbarkeit fachlich wichtiger ist als Sofortsicht.
+
+\textbf{Stolperstelle 3:} ACID und CAP werden vermischt.\\
+\textbf{Hinweis:} Verankern Sie die Formel: ACID = lokale Transaktionssicht, CAP = verteilte Stoerungssicht.
+
+\section*{Erwartbare Rueckfragen}
+\textbf{Gibt es Systeme mit allen drei CAP-Eigenschaften?}\\
+Antwortlogik: Nicht im Partition-Fall in voller Auspraegung. Genau diese Unvereinbarkeit beschreibt CAP.
+
+\textbf{Ist eventual consistency immer unpraezise oder unsicher?}\\
+Antwortlogik: Nein. Sie ist ein bewusstes Sichtbarkeitsmodell mit anderen Prioritaeten.
+
+\textbf{Warum ist Partition Tolerance nicht optional?}\\
+Antwortlogik: In verteilten Architekturen sind Kommunikationsstoerungen realistisch. Sobald mehrere Knoten oder Regionen beteiligt sind, muss das System damit umgehen.
+
+\section*{Interaktion: Erwartungshorizont}
+Die drei Interaktionsfaelle sollen nicht auf eine einzige \glqq richtige\grqq\ Antwort reduziert werden. Erwartbare Tendenzen:
+\begin{itemize}[leftmargin=*]
+  \item Zahlungsbuchung: eher Konsistenz priorisieren.
+  \item Produktkatalog: eher Verfügbarkeit priorisieren.
+  \item Social Feed: eher Verfügbarkeit priorisieren, eventual consistency oft akzeptabel.
+\end{itemize}
+Falls Studierende abweichende Antworten geben, muss die Begruendung an fachlicher Kritikalitaet und akzeptabler Verzögerung ansetzen.
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Folie \glqq Warum replizieren?\grqq:} \glqq Mehr Kopien sind nicht nur Sicherheitskopien. Sie sind ein Mittel gegen Ausfaelle, gegen hohe Leselast und gegen grosse Distanz. Aber jede Kopie will abgestimmt werden.\grqq
+
+\textbf{Folie \glqq Strong vs Eventual\grqq:} \glqq Der eigentliche Unterschied liegt nicht im Datenformat, sondern in der Frage, wann verschiedene Clients denselben Stand sehen sollen.\grqq
+
+\textbf{Folie \glqq CAP\grqq:} \glqq Im Partition-Fall ist P keine Wahl. Die eigentliche Entscheidung lautet: Halten wir C strenger oder bleiben wir verfuegbarer?\grqq
+
+\section*{Hinweise fuer Uebergaenge}
+Der Uebergang aus UE03 lautet: \glqq Jetzt sind Daten verteilt. Als naechstes brauchen wir mehrere Kopien und muessen entscheiden, wie gleich diese Kopien sich verhalten sollen.\grqq Der Uebergang zu spaeteren UEs kann ueber Quorum-Ideen oder NoSQL-Einordnungen laufen: \glqq Spaetere Systeme positionieren sich genau entlang dieser heute eingefuehrten Trade-offs.\grqq
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Verstaendnis zeigt sich, wenn Studierende bei Szenarien nicht nur \glqq C\grqq\ oder \glqq A\grqq\ nennen, sondern Begriffe wie \glqq stale reads\grqq, \glqq Sichtbarkeit\grqq, \glqq fachlich kritisch\grqq\ oder \glqq Partition-Fall\grqq\ aktiv verwenden. Ein Warnsignal ist, wenn CAP wie ein Merkdreieck ohne Bezug auf Stoerungssituationen reproduziert wird.
+
+\section*{Typische Fehlvorstellungen}
+\begin{itemize}[leftmargin=*]
+  \item CAP bedeute, dass konsistente Systeme grundsaetzlich schlecht verfuegbar seien.
+  \item Eventual Consistency bedeute Datenverlust.
+  \item ACID sei die verteilte Version von CAP oder umgekehrt.
+\end{itemize}
+
+\section*{Kuerzungsoptionen}
+Wenn Zeit fehlt, kuerzen Sie zuerst die ACID-Abgrenzung auf eine kompakte Gegenueberstellung und streichen die Quorum-Vorschau. Die Interaktion bleibt erhalten, weil dort das CAP-Verstaendnis aktiv geuebt wird. Auch die Strong/Eventual-Zeitachsenfolie sollte nicht entfallen, weil sie fuer viele Studierende die erste echte Sichtbarkeitsintuition erzeugt.
+
+\section*{Diskussionsmanagement}
+Wenn die Diskussion technisch abhebt, holen Sie sie mit einer Leitfrage zurueck: \glqq Was sieht der Nutzer nach einem Write?\grqq Diese Frage bindet Replikation, Konsistenz und CAP an eine sichtbare Wirkung und verhindert, dass die UE in Protokolldetails abrutscht.
+
+\end{document}

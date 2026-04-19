@@ -1,0 +1,396 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../../templates/slides/beamer_preamble.tex}
+
+\title[UE08: Motivation NoSQL]{UE08: Motivation und Konzept von NoSQL}
+\subtitle[Block C]{Block C · NoSQL im Detail}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Titel, Einordnung, Leitfrage}
+  \begin{block}{Leitfrage}
+    Warum entstanden NoSQL-Systeme und was versprechen sie?
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{itemize}
+      \item UE08 eroefnet Block C mit Motivation statt Produktschau.
+      \item Ausgangspunkt ist nicht \glqq weg von SQL\grqq, sondern Skalierungsdruck.
+      \item ACID, BASE und NoSQL-Familien werden sauber getrennt.
+    \end{itemize}
+    \column{0.38\textwidth}
+    \begin{exampleblock}{Klausurrelevanz}
+      Mittel: Treiber, BASE vs ACID, Familienueberblick.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Lernziele}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Erklaeren}
+      Skalierungsdruck als Treiber fuer NoSQL einordnen
+    \end{block}
+    \begin{block}{Unterscheiden}
+      ACID und BASE konzeptionell gegeneinander abgrenzen
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Begruenden}
+      Denormalisierung als Reaktion auf Zugriffskosten erklaeren
+    \end{block}
+    \begin{block}{Benennen}
+      Key-Value, Document, Wide Column und Graph als Familien ueberblicken
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Einstieg: Globale Web-App unter Last}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Millionen Nutzer}
+      viele Reads und Writes parallel
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Flexible Daten}
+      neue Attribute und Formate tauchen schnell auf
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Problem}
+      zentrale relationale Muster geraten unter Druck
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSInk] (current page.south west) rectangle (current page.north east);
+    \fill[BDSGold] (current page.south west) rectangle ([xshift=0.9cm]current page.north east);
+  \end{tikzpicture}
+  \vspace*{1.8cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.76\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}NoSQL\par}
+    \vspace{0.35cm}
+    {\Large\color{white!82}Nicht ein Ersatz fuer alles, sondern eine Antwort auf bestimmte Probleme.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \vspace*{2.15cm}
+  \begin{center}
+    {\fontsize{31}{35}\selectfont\bfseries\color{white}NoSQL entstand aus Skalierungs- und Modellproblemen, nicht aus einem Modetrend.\par}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Drei Treiber fuer NoSQL}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Skalierung}
+      mehr Daten und mehr verteilte Last als klassische Einzelknoten sauber tragen
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Latenz}
+      globale Dienste brauchen schnelle Antworten trotz Verteilung
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Flexibilitaet}
+      Datenformen aendern sich schneller als starre Schemas
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Was klassische relationale Muster teuer macht}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Joins ueber grosse Verteilung}
+      fachlich sauber, aber unter Last oder ueber Knoten hinweg teuer
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{alertblock}{Skalierung kritischer Writes}
+      starke Koordination kann Latenz und Verfuegbarkeit beeinflussen
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Von Treibern zu Reaktionen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.40\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,ht=3.9cm,dp=0.08cm,rounded=true,shadow=false,sep=0.1cm]{block body}
+      {\large\bfseries\color{BDSBlue}Treiber\par}
+      \vspace{0.08cm}
+      \begin{beamercolorbox}[wd=\linewidth,ht=0.6cm,dp=0.05cm,rounded=true,shadow=false,center]{background canvas}
+        {\small\bfseries\color{BDSNavy}Skalierung}
+      \end{beamercolorbox}
+      \vspace{0.06cm}
+      \begin{beamercolorbox}[wd=\linewidth,ht=0.6cm,dp=0.05cm,rounded=true,shadow=false,center]{background canvas}
+        {\small\bfseries\color{BDSNavy}Latenz}
+      \end{beamercolorbox}
+      \vspace{0.06cm}
+      \begin{beamercolorbox}[wd=\linewidth,ht=0.6cm,dp=0.05cm,rounded=true,shadow=false,center]{background canvas}
+        {\small\bfseries\color{BDSNavy}Flexibilitaet}
+      \end{beamercolorbox}
+    \end{beamercolorbox}
+    \column{0.12\textwidth}
+    \begin{center}
+      \vspace{1.2cm}
+      {\fontsize{34}{34}\selectfont\bfseries\color{BDSInk}$\Rightarrow$}
+    \end{center}
+    \column{0.40\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,ht=3.9cm,dp=0.08cm,rounded=true,shadow=false,sep=0.1cm]{block body}
+      {\large\bfseries\color{BDSTeal}Reaktionen\par}
+      \vspace{0.08cm}
+      \begin{beamercolorbox}[wd=\linewidth,ht=0.6cm,dp=0.05cm,rounded=true,shadow=false,center]{background canvas}
+        {\small\bfseries\color{BDSNavy}Verteilung}
+      \end{beamercolorbox}
+      \vspace{0.06cm}
+      \begin{beamercolorbox}[wd=\linewidth,ht=0.6cm,dp=0.05cm,rounded=true,shadow=false,center]{background canvas}
+        {\small\bfseries\color{BDSNavy}Denormalisierung}
+      \end{beamercolorbox}
+      \vspace{0.06cm}
+      \begin{beamercolorbox}[wd=\linewidth,ht=0.6cm,dp=0.05cm,rounded=true,shadow=false,center]{background canvas}
+        {\small\bfseries\color{BDSNavy}andere Modelle}
+      \end{beamercolorbox}
+    \end{beamercolorbox}
+  \end{columns}
+  \vspace{0.1cm}
+  \begin{center}
+    \begin{beamercolorbox}[wd=0.68\textwidth,ht=0.5cm,dp=0.08cm,rounded=true,shadow=false,center]{block body}
+      {\small\bfseries\color{BDSNavy}NoSQL ist ein Familienname fuer verschiedene Antworten}
+    \end{beamercolorbox}
+  \end{center}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+    \fill[BDSBlue] (current page.west) rectangle ([xshift=1.0cm]current page.east);
+  \end{tikzpicture}
+  \vspace*{1.8cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.76\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}ACID und BASE\par}
+    \vspace{0.35cm}
+    {\Large\color{white!84}Zwei unterschiedliche Denkrahmen fuer Datenverhalten.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{ACID kurz aufgefrischt}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.24\textwidth}
+    \begin{block}{A}
+      atomar
+    \end{block}
+    \column{0.24\textwidth}
+    \begin{block}{C}
+      konsistent
+    \end{block}
+    \column{0.24\textwidth}
+    \begin{block}{I}
+      isoliert
+    \end{block}
+    \column{0.24\textwidth}
+    \begin{block}{D}
+      dauerhaft
+    \end{block}
+  \end{columns}
+  \vspace{0.2cm}
+  \begin{exampleblock}{Merksatz}
+    ACID beschreibt lokale Transaktionsqualitaet, nicht automatisch globale Web-Skalierung.
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{BASE als Denkmodell}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Basically Available}
+      das System bleibt moeglichst erreichbar
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Soft State}
+      Zustaende koennen sich zwischenzeitlich aendern
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Eventually Consistent}
+      ohne neue Writes gleichen sich Kopien spaeter an
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{ACID vs BASE}
+  \begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+    & ACID & BASE \\
+    Fokus & Transaktionskorrektheit & Verfuegbarkeit und verteiltes Verhalten \\
+    Sichtbarkeit & eher sofort eindeutig & darf zeitversetzt sein \\
+    Typischer Fit & kritische Buchungen & webnahe, stark verteilte Last \\
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{Denormalisierung als Bruecke}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Motivation}
+      weniger verteilte Joins, mehr lokale Lesepfade
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{alertblock}{Preis}
+      mehr Redundanz und aufwendigere Updates
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Interaktion: ACID oder BASE?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{exampleblock}{Arbeitsauftrag}
+      Ordnen Sie acht Aussagen \textbf{ACID} oder \textbf{BASE} zu und markieren Sie zwei Grenzfaelle fuer die Diskussion.
+    \end{exampleblock}
+    \begin{enumerate}
+      \item globale Verfuegbarkeit wichtig
+      \item sofort eindeutiger Zustand
+      \item stale reads moeglich
+      \item Transaktionskorrektheit zentral
+    \end{enumerate}
+    \column{0.36\textwidth}
+    \begin{alertblock}{Wichtig}
+      Begriffe nicht moralisch lesen, sondern als Prioritaeten.
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Auswertung der Interaktion}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Eher ACID}
+      lokale Korrektheit, Isolation und eindeutige Sicht dominieren
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Eher BASE}
+      Verfuegbarkeit und spaetere Angleichung werden eher akzeptiert
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSSand] (current page.south west) rectangle (current page.north east);
+    \fill[BDSWarn] (current page.west) rectangle ([xshift=1.6cm]current page.east);
+  \end{tikzpicture}
+  \vspace*{1.9cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.74\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{BDSNavy}NoSQL-Familien\par}
+    \vspace{0.35cm}
+    {\Large\color{BDSNavy!80}Ein Oberbegriff fuer verschiedene Modell- und Speicherantworten.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{Vier Familien im Ueberblick}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.24\textwidth}
+    \begin{block}{Key-Value}
+      Schluessel zu Wert
+    \end{block}
+    \column{0.24\textwidth}
+    \begin{block}{Document}
+      flexible Einheiten
+    \end{block}
+    \column{0.24\textwidth}
+    \begin{block}{Wide Column}
+      grosse verteilte Spaltenwelten
+    \end{block}
+    \column{0.24\textwidth}
+    \begin{block}{Graph}
+      Beziehungen im Zentrum
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: NoSQL-Familien-Landkarte}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,ht=1.6cm,dp=0.08cm,rounded=true,shadow=false,sep=0.08cm]{block body}
+      {\large\bfseries\color{BDSBlue}Key-Value\par}
+      \vspace{0.08cm}
+      {\small\bfseries\color{BDSNavy}schnelle Direktzugriffe\par}
+    \end{beamercolorbox}
+    \vspace{0.12cm}
+    \begin{beamercolorbox}[wd=\linewidth,ht=1.6cm,dp=0.08cm,rounded=true,shadow=false,sep=0.08cm]{block body}
+      {\large\bfseries\color{BDSGold!80!black}Wide Column\par}
+      \vspace{0.08cm}
+      {\small\bfseries\color{BDSNavy}verteilte Last und grosse Tabellenwelten\par}
+    \end{beamercolorbox}
+    \column{0.48\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,ht=1.6cm,dp=0.08cm,rounded=true,shadow=false,sep=0.08cm]{block body}
+      {\large\bfseries\color{BDSTeal}Document\par}
+      \vspace{0.08cm}
+      {\small\bfseries\color{BDSNavy}Einheiten mit variabler Struktur\par}
+    \end{beamercolorbox}
+    \vspace{0.12cm}
+    \begin{beamercolorbox}[wd=\linewidth,ht=1.6cm,dp=0.08cm,rounded=true,shadow=false,sep=0.08cm]{block body}
+      {\large\bfseries\color{BDSNavy}Graph\par}
+      \vspace{0.08cm}
+      {\small\bfseries\color{BDSNavy}Pfade und Beziehungen\par}
+    \end{beamercolorbox}
+  \end{columns}
+  \vspace{0.1cm}
+  \begin{center}
+    \begin{beamercolorbox}[wd=0.58\textwidth,ht=0.5cm,dp=0.08cm,rounded=true,shadow=false,center]{block body}
+      {\small\bfseries\color{BDSNavy}NoSQL ist keine Technik, sondern ein Familienname}
+    \end{beamercolorbox}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Was NoSQL nicht bedeutet}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{Nicht}
+      keine Struktur
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Nicht}
+      keine Konsistenz
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Sondern}
+      andere Prioritaeten bei Modell, Verteilung und Verhalten
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \vspace*{2.2cm}
+  \begin{center}
+    {\fontsize{30}{34}\selectfont\bfseries\color{white}NoSQL ist die Antwort auf bestimmte Skalierungsprobleme, nicht die Abschaffung von Datenlogik.\par}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Transferfolie}
+  \begin{block}{Szenario}
+    Eine globale Plattform verarbeitet Sessions, Produktkataloge, Medienobjekte und soziale Beziehungen.
+  \end{block}
+  \vspace{0.2cm}
+  \textbf{Frage:} Wo liegt der staerkste Treiber fuer NoSQL, und welche Familie wirkt zuerst naheliegend?
+\end{frame}
+
+\begin{frame}{Wissenssicherung}
+  \begin{alertblock}{Das sollte jetzt sitzen}
+    \begin{itemize}
+      \item NoSQL entstand aus Skalierungs-, Latenz- und Modellproblemen.
+      \item ACID und BASE beschreiben unterschiedliche Prioritaetsrahmen.
+      \item NoSQL umfasst mehrere Familien mit unterschiedlichen Staerken.
+    \end{itemize}
+  \end{alertblock}
+\end{frame}
+
+\end{document}

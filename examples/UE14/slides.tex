@@ -1,0 +1,371 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../../templates/slides/beamer_preamble.tex}
+
+\title[UE14: Distributed File Systems]{UE14: Motivation und Anforderungen an Distributed File Systems}
+\subtitle[Block D]{Block D · Distributed File Systems und Object Stores}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Titel, Einordnung, Leitfrage}
+  \begin{block}{Leitfrage}
+    Warum brauchen wir verteilte Dateisysteme?
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{itemize}
+      \item UE14 oeffnet Block D und verschiebt den Fokus von NoSQL-Modellen zu Dateisystem-Architektur.
+      \item Im Zentrum stehen Bedarf, Anforderungen und das HDFS-Grundmodell.
+      \item Die UE fragt nicht \glqq Was ist HDFS im Detail?\grqq, sondern \glqq Welches Problem loest ein Distributed File System ueberhaupt?\grqq
+    \end{itemize}
+    \column{0.38\textwidth}
+    \begin{exampleblock}{Klausurrelevanz}
+      Hoch: Motivation, Blocks, NameNode, DataNode, Datenlokalitaet.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Lernziele}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Nennen}
+      Anforderungen an ein DFS wie Skalierung, Durchsatz und Fehlertoleranz
+    \end{block}
+    \begin{block}{Erklaeren}
+      das HDFS-Grundmodell mit Blocks, NameNode und DataNode
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Verstehen}
+      warum grosse Blockgroessen und Datenlokalitaet sinnvoll sind
+    \end{block}
+    \begin{block}{Vergleichen}
+      ein DFS gegenueber einem lokalen File System knapp abgrenzen
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Einstieg: Wenn das lokale File System nicht mehr reicht}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{Volumen}
+      viele Terabyte oder Petabyte passen nicht mehr sinnvoll auf einen Server
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Durchsatz}
+      Analyse soll ueber viele Daten parallel laufen
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Ausfall}
+      einzelne Knoten duerfen kein Gesamtstillstand sein
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSInk] (current page.south west) rectangle (current page.north east);
+    \fill[BDSGold] (current page.south west) rectangle ([xshift=0.9cm]current page.north east);
+  \end{tikzpicture}
+  \vfill
+  \begin{center}
+    \begin{minipage}{0.8\textwidth}
+      \centering
+      {\fontsize{27}{31}\selectfont\bfseries\color{white}Ein Distributed File System ist keine groessere Festplatte, sondern eine Antwort auf Durchsatz, Ausfall und Verteilung.\par}
+    \end{minipage}
+  \end{center}
+  \vfill
+\end{frame}
+
+\begin{frame}{Welche Anforderungen ein DFS erfuellen muss}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.24\textwidth}
+    \begin{block}{Skalierung}
+      viele Knoten statt ein grosser Server
+    \end{block}
+    \column{0.24\textwidth}
+    \begin{block}{Durchsatz}
+      grosse Datenstroeme parallel lesen und schreiben
+    \end{block}
+    \column{0.24\textwidth}
+    \begin{block}{Fehlertoleranz}
+      Ausfall einzelner Maschinen auffangen
+    \end{block}
+    \column{0.24\textwidth}
+    \begin{block}{Einfache Metadaten}
+      Datei- und Blockverwaltung sauber organisieren
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Lokales FS vs Distributed FS}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Lokales File System}
+      ein Rechner, begrenzter Speicher, begrenzter Durchsatz, einfacher Namensraum
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Distributed File System}
+      viele Knoten, verteilte Bloecke, Replikation und zentral organisierte Metadaten
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Vom Bedarf zum DFS}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.22\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.1cm]{block body}
+      {\large\bfseries\color{BDSBlue}Zu viele Daten\par}
+    \end{beamercolorbox}
+    \column{0.08\textwidth}
+    \begin{center}
+      \vspace{0.35cm}
+      {\Huge\color{BDSInk}$\Rightarrow$}
+    \end{center}
+    \column{0.22\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.1cm]{block body}
+      {\large\bfseries\color{BDSTeal}Zu viel Last\par}
+    \end{beamercolorbox}
+    \column{0.08\textwidth}
+    \begin{center}
+      \vspace{0.35cm}
+      {\Huge\color{BDSInk}$\Rightarrow$}
+    \end{center}
+    \column{0.22\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.1cm]{block body}
+      {\large\bfseries\color{BDSGold!80!black}Verteiltes FS\par}
+    \end{beamercolorbox}
+  \end{columns}
+  \vspace{0.16cm}
+  \begin{center}
+    \begin{beamercolorbox}[wd=0.7\textwidth,rounded=true,shadow=false,sep=0.1cm]{background canvas}
+      {\large\bfseries\color{BDSNavy}Durchsatz und Fehlertoleranz werden ueber viele Knoten organisiert.}
+    \end{beamercolorbox}
+  \end{center}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \vfill
+  \begin{center}
+    \begin{minipage}{0.8\textwidth}
+      \centering
+      {\fontsize{29}{33}\selectfont\bfseries\color{white}HDFS trennt Metadaten und Datenbloecke.\par}
+    \end{minipage}
+  \end{center}
+  \vfill
+\end{frame}
+
+\begin{frame}{Das HDFS-Grundmodell}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Blocks}
+      grosse Dateien werden in Bloecke zerlegt
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{NameNode}
+      verwaltet Namensraum und Blockzuordnung
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{DataNode}
+      speichert die Bloecke physisch
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: HDFS-Grundarchitektur}
+  \begin{center}
+    \begin{beamercolorbox}[wd=0.92\textwidth,rounded=true,shadow=false,sep=0.12cm]{block body}
+      \begin{beamercolorbox}[wd=0.36\linewidth,rounded=true,shadow=false,sep=0.1cm]{background canvas}
+        \centering
+        {\Large\bfseries\color{BDSBlue}NameNode\par}
+        \vspace{0.06cm}
+        {\large Metadaten und Blockplan}
+      \end{beamercolorbox}
+      \vspace{0.12cm}
+      \begin{columns}[T,onlytextwidth]
+        \column{0.3\textwidth}
+        \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.1cm]{background canvas}
+          {\large\bfseries\color{BDSTeal}DataNode A\par}
+          \vspace{0.05cm}
+          {\large Block 1\par}
+          {\large Block 3\par}
+        \end{beamercolorbox}
+        \column{0.3\textwidth}
+        \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.1cm]{background canvas}
+          {\large\bfseries\color{BDSTeal}DataNode B\par}
+          \vspace{0.05cm}
+          {\large Block 2\par}
+          {\large Block 1\par}
+        \end{beamercolorbox}
+        \column{0.3\textwidth}
+        \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.1cm]{background canvas}
+          {\large\bfseries\color{BDSTeal}DataNode C\par}
+          \vspace{0.05cm}
+          {\large Block 3\par}
+          {\large Block 2\par}
+        \end{beamercolorbox}
+      \end{columns}
+    \end{beamercolorbox}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Warum grosse Blockgroessen sinnvoll sind}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Weniger Verwaltung}
+      weniger Metadaten pro Datei
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Mehr Durchsatz}
+      lange sequentielle Transfers werden beguenstigt
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Passung}
+      grosse Analysejobs arbeiten typischerweise auf grossen Datenmengen
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Interaktion: Anforderungen priorisieren}
+  \begin{block}{Aufgabe}
+    Sortieren Sie diese Anforderungen fuer ein Distributed File System nach Wichtigkeit und begruenden Sie die ersten zwei Plaetze.
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.19\textwidth}
+    \begin{alertblock}{1}
+      Skalierung
+    \end{alertblock}
+    \column{0.19\textwidth}
+    \begin{alertblock}{2}
+      Durchsatz
+    \end{alertblock}
+    \column{0.19\textwidth}
+    \begin{alertblock}{3}
+      Fehlertoleranz
+    \end{alertblock}
+    \column{0.19\textwidth}
+    \begin{alertblock}{4}
+      Einfache Metadaten
+    \end{alertblock}
+    \column{0.19\textwidth}
+    \begin{alertblock}{5}
+      Geringe Latenz pro Datei
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Auswertung der Priorisierung}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Oft weit oben}
+      Durchsatz und Fehlertoleranz
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Wichtig}
+      Skalierung als Architekturvoraussetzung
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Eher nachrangig}
+      sehr niedrige Einzellatenz ist nicht das Primärziel
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Datenlokalitaet als Leistungslogik}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Unguenstig}
+      grosse Daten erst durchs Netz ziehen und dann lokal rechnen
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Sinnvoll}
+      Rechenlogik moeglichst nah an die Daten bringen
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Datenlokalitaet}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.42\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{block body}
+      {\Large\bfseries\color{BDSBlue}Schlecht\par}
+      \vspace{0.08cm}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+        {\large Daten \hspace{0.3cm}$\rightarrow$\hspace{0.3cm} Netzwerk \hspace{0.3cm}$\rightarrow$\hspace{0.3cm} Compute}
+      \end{beamercolorbox}
+    \end{beamercolorbox}
+    \column{0.42\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{block body}
+      {\Large\bfseries\color{BDSTeal}Besser\par}
+      \vspace{0.08cm}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+        {\large Compute \hspace{0.3cm}$\rightarrow$\hspace{0.3cm} DataNode mit Block}
+      \end{beamercolorbox}
+    \end{beamercolorbox}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{DFS ist nicht einfach ein grosses NAS}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{NAS-Denken}
+      zentraler Speicher fuer Dateien
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{DFS-Denken}
+      verteilte Bloecke, Replikation und Auswertung ueber viele Knoten
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Merksatz: Wann ein DFS wirklich passt}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Passt gut}
+      grosse Dateien und hoher Scan-Durchsatz
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Passt gut}
+      verteilte Verarbeitung ueber viele Knoten
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Warnsignal}
+      kleine Einzeldateien mit sehr niedriger Latenz
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Transfer}
+  \begin{block}{Was waere ein Warnsignal?}
+    Ein Team will ein Distributed File System einfuehren, weil \glqq alles damit skalierbar wird\grqq. Welche Rueckfrage sollte zuerst gestellt werden?
+  \end{block}
+  \begin{alertblock}{Leitgedanke}
+    Ein DFS passt dann, wenn grosse Datenmengen, Durchsatz und Verteilung wirklich das Problem sind.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Wissenssicherung}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{exampleblock}{3}
+      Nenne drei Kernanforderungen an ein DFS.
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{2}
+      Welche zwei Rollen spielen NameNode und DataNode?
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{1}
+      Warum hilft Datenlokalitaet?
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\end{document}

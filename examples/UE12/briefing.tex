@@ -1,0 +1,99 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE12}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} Konsistenz als fachlich begruendbare Systemvariable vermitteln und Quorum-Regeln auf ein praxistaugliches Niveau bringen.\\
+\textbf{Leitfrage:} Wie lassen sich Konsistenz und Verfuegbarkeit konkret austarieren?
+
+\section*{Einordnung in den Block}
+UE12 ist die Stelle, an der die frueheren Architektur-Trade-offs aus UE04 in konkrete Systementscheidungen uebersetzt werden. Nach UE09 bis UE11 kennen die Studierenden verschiedene NoSQL-Familien. Nun wird sichtbar, dass ihre praktische Wirkung stark davon abhaengt, welche Konsistenzgarantien und Replikationsregeln eingestellt werden. Die UE sollte deshalb als Bruecke verstanden werden: weg von Familiennamen, hin zu Parametern und Folgen fuer Nutzererlebnis und Fachprozess.
+
+\section*{Roter Faden}
+Beginnen Sie mit dem Doppelbuchungsfall. Er zwingt sofort zu einer fachlichen Diskussion ueber Schaden und Aktualitaet. Danach fuehren Sie Strong, Eventual und die beiden clientnahen Garantien ein. Im Mittelteil der UE liegt der Schwerpunkt klar auf Quorum. \(N\), \(R\) und \(W\) muessen so erklaert werden, dass die Formel \(R + W > N\) nicht auswendig gelernt, sondern in ihrer Ueberlappungslogik verstanden wird. Die Recheninteraktion sollte kurz und klar bleiben. Im letzten Drittel erklaeren Sie Konfliktbehandlung und bringen die UE mit Nutzerbeispielen wieder zur Fachsicht zurueck.
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item 0--5 Min: Einstieg ueber Doppelbuchung
+  \item 5--15 Min: Konsistenzmodelle klaeren
+  \item 15--25 Min: Quorum mit N, R, W und Beispielen
+  \item 25--33 Min: Interaktion zur Quorum-Rechnung
+  \item 33--40 Min: Konfliktloesung und Reparatur
+  \item 40--45 Min: Transfer und Wissenssicherung
+\end{itemize}
+
+\section*{Was unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item Eventual Consistency bedeutet verzoegerte Angleichung, nicht Beliebigkeit.
+  \item \(N\), \(R\) und \(W\) machen Konsistenz konkret einstellbar.
+  \item \(R + W > N\) erzeugt eine Ueberlappung zwischen Write- und Read-Sicht.
+\end{itemize}
+
+\section*{Didaktische Stolperstellen}
+\textbf{Stolperstelle 1:} Eventual Consistency wird als \glqq gar keine Konsistenz\grqq\ missverstanden.\\
+\textbf{Hinweis:} Betonen Sie den zeitlichen Charakter des Ausgleichs.
+
+\textbf{Stolperstelle 2:} Die Formel \(R + W > N\) wird bloss auswendig gelernt.\\
+\textbf{Hinweis:} Lassen Sie die Studierenden aussprechen, warum Read und Write sich dann schneiden muessen.
+
+\textbf{Stolperstelle 3:} Last-Write-Wins wird als neutrale Standardloesung gelesen.\\
+\textbf{Hinweis:} Machen Sie klar, dass damit im Zweifel fachliche Information ueberschrieben wird.
+
+\section*{Erwartbare Rueckfragen}
+\textbf{Ist Quorum immer sicher?}\\
+Antwortlogik: Es verbessert die Ueberlappung stark, ersetzt aber nicht jede Stoerungs- und Konfliktbetrachtung.
+
+\textbf{Warum nicht immer starke Konsistenz?}\\
+Antwortlogik: Weil Antwortzeit, Verfuegbarkeit und Kosten je nach Szenario anders gewichtet werden.
+
+\textbf{Ist Eventual fuer Nutzer nicht immer schlecht?}\\
+Antwortlogik: Nicht zwingend. In vielen Szenarien ist kurzfristige Asynchronitaet fachlich akzeptabel.
+
+\section*{Interaktion: Erwartungshorizont}
+Die Quorum-Rechnung sollte nicht kompliziert werden. Wichtig ist, dass die Studierenden die drei Beispiele nicht nur numerisch beurteilen, sondern kurz sagen koennen, was das fuer die Wahrscheinlichkeit aktueller Reads bedeutet. Wenn Gruppen lediglich \glqq ja\grqq\ oder \glqq nein\grqq\ ankreuzen, fragen Sie nach der inhaltlichen Konsequenz.
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Folie \glqq Strong vs Eventual\grqq:} \glqq Die Frage ist nicht, ob ein System konsistent ist, sondern wann und fuer wen die Konsistenz sichtbar wird.\grqq
+
+\textbf{Folie \glqq Quorum-Schema\grqq:} \glqq Mit \(N\), \(R\) und \(W\) wird der Trade-off aus UE04 zu einer operativen Einstellungsfrage.\grqq
+
+\textbf{Folie \glqq Von Konflikt zu Reparatur\grqq:} \glqq Replikation spart keine Konflikte weg. Sie verlagert die Frage auf Erkennung und Aufloesung.\grqq
+
+\section*{Hinweise fuer Uebergaenge}
+Der Rueckbezug zu UE04 kann lauten: \glqq CAP hat die Richtung gezeigt, Quorum zeigt jetzt die Stellschrauben.\grqq Der Uebergang aus UE09 ist ebenfalls sinnvoll: \glqq Replikation in Key-Value- und NoSQL-Systemen ist erst dann verstanden, wenn wir die Sichtbarkeit ihrer Datenstaende erklaeren koennen.\grqq
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Verstaendnis zeigt sich, wenn Studierende nicht nur die Formel nennen, sondern den fachlichen Preis eines Settings beschreiben koennen. Ein Warnsignal ist, wenn starke Konsistenz pauschal immer als besser oder Eventual immer als schlecht eingeordnet wird.
+
+\section*{Kuerzungsoptionen}
+Wenn Zeit fehlt, kuerzen Sie zuerst die feinere Diskussion zu clientseitigen Garantien und danach den Transferteil. Nicht kuerzen sollten Sie die Zeitlinien zu Strong versus Eventual, die Quorum-Visualisierung und die Interaktion zur Rechnung.
+
+\section*{Typische Fehlvorstellungen}
+\begin{itemize}[leftmargin=*]
+  \item Eventual Consistency bedeute Regellosigkeit.
+  \item \(R + W > N\) garantiere automatisch perfekte Sicherheit.
+  \item Konfliktregeln wie Last-Write-Wins seien fachlich neutral.
+\end{itemize}
+
+\section*{Diskussionsmanagement}
+Wenn die Diskussion in Produktdetails oder exotische Sonderfaelle abgleitet, holen Sie sie mit einer einfachen Rueckfrage zurueck: \glqq Wie teuer waere hier ein veralteter Read?\grqq Diese Frage fuehrt die UE wieder auf ihr eigentliches didaktisches Zentrum zurueck.
+
+\end{document}

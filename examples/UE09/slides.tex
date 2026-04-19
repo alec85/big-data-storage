@@ -1,0 +1,383 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../../templates/slides/beamer_preamble.tex}
+
+\title[UE09: Key-Value Stores]{UE09: Key-Value Stores}
+\subtitle[Block C]{Block C · NoSQL im Detail}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Titel, Einordnung, Leitfrage}
+  \begin{block}{Leitfrage}
+    Warum sind Key-Value Stores so skalierbar, und wo liegen ihre Grenzen?
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{itemize}
+      \item UE09 zoomt in die schlichteste NoSQL-Familie hinein.
+      \item Fokus liegt auf API, Verteilung und typischen Grenzen.
+      \item Ziel ist kein Produktwissen, sondern ein belastbares Architekturverstaendnis.
+    \end{itemize}
+    \column{0.38\textwidth}
+    \begin{exampleblock}{Klausurrelevanz}
+      Mittel: API, Hashing, Use Cases, Grenzen.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Lernziele}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Erklaeren}
+      \texttt{get}, \texttt{put} und \texttt{delete} als Kernlogik einordnen
+    \end{block}
+    \begin{block}{Beschreiben}
+      Partitionierung ueber Hashing und Ringmodelle erklaeren
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Skizzieren}
+      Konflikte und Versionen konzeptionell einordnen
+    \end{block}
+    \begin{block}{Ableiten}
+      passende und unpassende Einsatzszenarien begruenden
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Einstieg: Session Store fuer eine Web-App}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Zugriff}
+      sehr viele kleine Reads und Writes
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Muster}
+      Zugriff fast immer ueber einen eindeutigen Schluessel
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Frage}
+      Braucht man hier wirklich komplexe Abfragen?
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSInk] (current page.south west) rectangle (current page.north east);
+    \fill[BDSGold] (current page.south west) rectangle ([xshift=0.9cm]current page.north east);
+  \end{tikzpicture}
+  \vspace*{1.8cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.76\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}Key-Value\par}
+    \vspace{0.35cm}
+    {\Large\color{white!82}Maximal einfach im Modell, maximal stark beim Direktzugriff.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \vspace*{2.15cm}
+  \begin{center}
+    {\fontsize{31}{35}\selectfont\bfseries\color{white}Wenn der Schluessel bekannt ist, wird das System sehr schnell. Wenn nicht, wird es schnell teuer.\par}
+  \end{center}
+\end{frame}
+
+\begin{frame}{API als Denkmodell}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{\texttt{put(k,v)}}
+      Wert unter einem Schluessel ablegen
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{\texttt{get(k)}}
+      Wert ueber Schluessel direkt holen
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{\texttt{delete(k)}}
+      Eintrag gezielt entfernen
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Was das Modell stark macht}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Technisch}
+      kurze Pfade, wenige Operationstypen, gute Verteilbarkeit
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Fachlich}
+      ideal, wenn der Zugriff ohnehin ueber einen eindeutigen Key laeuft
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Was das Modell nicht gut kann}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{Range Query}
+      Wertebereiche sind ohne Zusatzstrukturen schwierig
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Join}
+      Beziehungen ueber mehrere Objekte sind nicht die Staerke
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Ad-hoc Suche}
+      unbekannte Suchkriterien passen schlecht
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Direktzugriff statt Datenlogik}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.49\textwidth}
+    \begin{block}{Gute Frage}
+      \glqq Gib mir Session \texttt{S4711}\grqq
+    \end{block}
+    \column{0.49\textwidth}
+    \begin{alertblock}{Schlechte Frage}
+      \glqq Finde alle Sessions aus Region X mit Warenkorbwert ueber Y\grqq
+    \end{alertblock}
+  \end{columns}
+  \vspace{0.2cm}
+  \begin{exampleblock}{Merksatz}
+    Key-Value Stores sind Zugriffssysteme, keine universellen Analysemaschinen.
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+    \fill[BDSBlue] (current page.west) rectangle ([xshift=1.0cm]current page.east);
+  \end{tikzpicture}
+  \vspace*{1.8cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.76\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}Partitionierung\par}
+    \vspace{0.35cm}
+    {\Large\color{white!84}Hashing verteilt Keys, ohne globale Sortierung zu brauchen.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{Warum Hashing gut passt}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Einfach}
+      aus dem Schluessel wird direkt ein Platz im Cluster
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Skalierbar}
+      neue Knoten koennen Last mit uebernehmen
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Symmetrisch}
+      jeder Knoten kann denselben Mechanismus benutzen
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Consistent Hashing Ring}
+  \begin{center}
+    \begin{tikzpicture}[x=1cm,y=1cm]
+      \draw[line width=3pt,BDSInk] (0,0) circle (2.6);
+      \node[draw=BDSInk,line width=1.7pt,fill=BDSBlue,text=white,circle,minimum size=0.95cm,font=\Large\bfseries] at (90:2.6) {A};
+      \node[draw=BDSInk,line width=1.7pt,fill=BDSTeal,text=white,circle,minimum size=0.95cm,font=\Large\bfseries] at (210:2.6) {B};
+      \node[draw=BDSInk,line width=1.7pt,fill=BDSWarn,text=white,circle,minimum size=0.95cm,font=\Large\bfseries] at (330:2.6) {C};
+      \node[draw=BDSInk,line width=1.5pt,fill=white,rounded corners=6pt,minimum width=1.2cm,minimum height=0.62cm,font=\small\bfseries] at (150:1.7) {K1};
+      \node[draw=BDSInk,line width=1.5pt,fill=white,rounded corners=6pt,minimum width=1.2cm,minimum height=0.62cm,font=\small\bfseries] at (25:1.9) {K2};
+      \node[draw=BDSInk,line width=1.5pt,fill=white,rounded corners=6pt,minimum width=1.2cm,minimum height=0.62cm,font=\small\bfseries] at (265:1.7) {K3};
+      \draw[-{Latex[length=4mm]},line width=1.5pt,BDSInk] (150:1.2) arc[start angle=150,end angle=90,radius=1.2];
+      \draw[-{Latex[length=4mm]},line width=1.5pt,BDSInk] (25:1.4) arc[start angle=25,end angle=-30,radius=1.4];
+      \draw[-{Latex[length=4mm]},line width=1.5pt,BDSInk] (265:1.2) arc[start angle=265,end angle=210,radius=1.2];
+    \end{tikzpicture}
+  \end{center}
+  \begin{center}
+    \begin{beamercolorbox}[wd=0.66\textwidth,ht=0.5cm,dp=0.08cm,rounded=true,shadow=false,center]{block body}
+      {\small\bfseries\color{BDSNavy}Ein Key wandert im Uhrzeigersinn bis zum naechsten verantwortlichen Knoten}
+    \end{beamercolorbox}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Virtuelle Knoten als Feinschliff}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Problem}
+      echte Knoten liegen selten perfekt gleichmaessig
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Loesung}
+      ein physischer Knoten erscheint mehrfach auf dem Ring
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Effekt}
+      Last wird gleichmaessiger verteilt
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Rebalancing bei neuem Knoten}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Vorher}
+      A, B und C tragen alle Keys im Ring allein
+    \end{block}
+    \begin{block}{Nachher}
+      D uebernimmt nur einen Teilbereich, nicht den ganzen Cluster
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{center}
+      \begin{tikzpicture}[x=1cm,y=1cm]
+        \draw[line width=2.8pt,BDSInk] (0,0) circle (2.0);
+        \node[draw=BDSInk,line width=1.5pt,fill=BDSBlue,text=white,circle,minimum size=0.82cm,font=\bfseries] at (90:2.0) {A};
+        \node[draw=BDSInk,line width=1.5pt,fill=BDSTeal,text=white,circle,minimum size=0.82cm,font=\bfseries] at (210:2.0) {B};
+        \node[draw=BDSInk,line width=1.5pt,fill=BDSWarn,text=white,circle,minimum size=0.82cm,font=\bfseries] at (320:2.0) {C};
+        \node[draw=BDSInk,line width=1.5pt,fill=BDSGold!85!black,text=white,circle,minimum size=0.82cm,font=\bfseries] at (20:2.0) {D};
+        \draw[line width=4pt,BDSGold!85!black] (8:2.0) arc[start angle=8,end angle=55,radius=2.0];
+      \end{tikzpicture}
+    \end{center}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Interaktion: Keys auf Knoten verteilen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.56\textwidth}
+    \begin{exampleblock}{Arbeitsauftrag}
+      Ordnen Sie sechs Keys den Knoten A, B und C zu. Markieren Sie danach, welche Keys bei einem neuen Knoten D umziehen wuerden.
+    \end{exampleblock}
+    \begin{tabularx}{\linewidth}{>{\bfseries}l X}
+      K1 & \\
+      K2 & \\
+      K3 & \\
+      K4 & \\
+      K5 & \\
+      K6 & \\
+    \end{tabularx}
+    \column{0.4\textwidth}
+    \begin{alertblock}{Leitidee}
+      Nicht exakte Winkel zaehlen, sondern das Prinzip \glqq naechster Knoten im Uhrzeigersinn\grqq.
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Konsistenz heisst hier nicht automatisch eventual}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Wichtig}
+      Key-Value beschreibt zuerst das Modell, nicht das Konsistenzniveau
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{alertblock}{Fehlvorstellung}
+      \glqq Key-Value\grqq\ bedeutet nicht automatisch \glqq BASE ohne Regeln\grqq
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Versionen und Konflikte}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Problem}
+      zwei Writes koennen parallel auf denselben Key treffen
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Option 1}
+      Last-Write-Wins vereinfacht, kann aber Information verlieren
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Option 2}
+      Versionierung macht Konflikte sichtbar
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Versionen statt eindeutiger Linie}
+  \begin{center}
+    \begin{tikzpicture}[x=1cm,y=1cm]
+      \node[draw=BDSInk,line width=1.5pt,fill=white,rounded corners=6pt,minimum width=1.1cm,minimum height=0.65cm,font=\bfseries] (v1) at (0,0) {v1};
+      \node[draw=BDSInk,line width=1.5pt,fill=BDSBlue!18,rounded corners=6pt,minimum width=1.1cm,minimum height=0.65cm,font=\bfseries] (v2a) at (2.3,0.8) {v2a};
+      \node[draw=BDSInk,line width=1.5pt,fill=BDSTeal!18,rounded corners=6pt,minimum width=1.1cm,minimum height=0.65cm,font=\bfseries] (v2b) at (2.3,-0.8) {v2b};
+      \node[draw=BDSInk,line width=1.5pt,fill=BDSGold!22,rounded corners=6pt,minimum width=1.2cm,minimum height=0.65cm,font=\bfseries] (merge) at (4.8,0) {merge};
+      \draw[-{Latex[length=3mm]},line width=1.5pt,BDSInk] (v1) -- (v2a);
+      \draw[-{Latex[length=3mm]},line width=1.5pt,BDSInk] (v1) -- (v2b);
+      \draw[-{Latex[length=3mm]},line width=1.5pt,BDSInk] (v2a) -- (merge);
+      \draw[-{Latex[length=3mm]},line width=1.5pt,BDSInk] (v2b) -- (merge);
+    \end{tikzpicture}
+  \end{center}
+  \begin{exampleblock}{Merksatz}
+    Versionierung fragt zuerst: \glqq Welche Varianten existieren?\grqq\ und erst danach: \glqq Wie fuehren wir sie zusammen?\grqq
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Typische Use Cases}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Session Store}
+      kurze Lebensdauer, direkter Zugriff
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Cache}
+      schneller Wiederzugriff auf bekannte Objekte
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Profilzustand}
+      wenn ein eindeutiger Key im Zentrum steht
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Wann Key-Value nicht passt}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{alertblock}{Schlecht passend}
+      viele analytische Filter, Bereiche, Beziehungen, spontane Suchfragen
+    \end{alertblock}
+    \column{0.48\textwidth}
+    \begin{block}{Dann eher}
+      andere Modelle mit staerkeren Query- oder Beziehungsmitteln
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Transfer: Architekturentscheidung}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.56\textwidth}
+    \begin{exampleblock}{Frage}
+      Wuerden Sie fuer einen Warenkorb-Cache, fuer Log-Analyse und fuer Freundschaftsbeziehungen jeweils zu Key-Value greifen?
+    \end{exampleblock}
+    \column{0.4\textwidth}
+    \begin{block}{Erwartung}
+      Nur dort, wo der Zugriff klar ueber einen Key laeuft und komplexe Suche nicht im Zentrum steht.
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Wissenssicherung}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{API}
+      drei Grundoperationen genuegen fuer das Kernmodell
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Skalierung}
+      Hashing verteilt Keys effizient ueber Knoten
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Grenze}
+      unbekannte Suchfragen passen schlecht
+    \end{block}
+  \end{columns}
+  \vspace{0.2cm}
+  \begin{exampleblock}{Selbstcheck}
+    Warum sind Range Queries in einem Key-Value Store typischerweise schwierig?
+  \end{exampleblock}
+\end{frame}
+
+\end{document}

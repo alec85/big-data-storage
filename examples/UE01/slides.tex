@@ -1,0 +1,378 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../../templates/slides/beamer_preamble.tex}
+
+\title[UE01: Storage-Perspektive]{UE01: Kursüberblick und Big-Data-Storage-Perspektive}
+\subtitle[Block A]{Block A · Orientierung und Fundament}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Titel, Einordnung, Leitfrage}
+  \begin{block}{Leitfrage}
+    Warum ist Storage der Engpass und Strukturgeber für Big Data?
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.56\textwidth}
+    \begin{itemize}
+      \item Auftakt von Block A
+      \item gemeinsame Begriffsbasis für die Veranstaltung
+      \item Kurslandkarte statt Toolliste
+    \end{itemize}
+    \column{0.40\textwidth}
+    \begin{exampleblock}{Klausureinordnung}
+      Begriffe und Zusammenhänge, noch keine Detailsysteme.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Lernziele}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Verstehen}
+      Big Data aus Storage-Sicht definieren und zentrale Treiber benennen
+    \end{block}
+    \begin{block}{Einordnen}
+      Ebenen des Big-Data-Stacks verorten
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Unterscheiden}
+      OLTP/OLAP sowie Batch/Streaming trennen
+    \end{block}
+    \begin{block}{Orientieren}
+      Blocklogik der Veranstaltung grob erklären
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSInk] (current page.south west) rectangle (current page.north east);
+    \fill[BDSGold] (current page.south west) rectangle ([xshift=0.9cm]current page.north east);
+  \end{tikzpicture}
+  \vspace*{1.7cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.72\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}Storage-Perspektive\par}
+    \vspace{0.35cm}
+    {\Large\color{white!82}Nicht zuerst Produkte. Zuerst Spielregeln.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \vspace*{1.6cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.72\textwidth}
+    {\fontsize{30}{34}\selectfont\bfseries\color{white}Storage setzt die Spielregeln.\par}
+    \vspace{0.45cm}
+    {\large\color{white!76}Ablage, Zugriff und Verteilung definieren den Rahmen für alles darüber.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{Warum nicht mit Tools beginnen?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.47\textwidth}
+    \begin{alertblock}{Symptom}
+      Projekte diskutieren oft früh über Datenbanken, obwohl Datenform und Zugriff noch unklar sind.
+    \end{alertblock}
+    \column{0.47\textwidth}
+    \begin{exampleblock}{Folge}
+      Die eigentlichen Trade-offs werden erst sichtbar, wenn Speicher, Verteilung und Zugriffe benannt sind.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Was meint Storage-Perspektive?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.47\textwidth}
+    \begin{block}{Nicht gemeint}
+      nur eine Liste moderner Produkte oder Dateiformate
+    \end{block}
+    \column{0.47\textwidth}
+    \begin{block}{Gemeint}
+      die Sicht auf Ablage, Verteilung, Latenz, Durchsatz und Ausfallverhalten
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Warum Storage früh relevant wird}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Wo liegen Daten?}
+      lokal, verteilt, repliziert
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Was kostet Zugriff?}
+      Latenz und I/O werden sichtbar
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Was passiert bei Last?}
+      Engpässe und Trade-offs werden planbar
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Big Data aus Storage-Sicht}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.33\textwidth}
+    \begin{block}{Volume}
+      zu viele Daten für einen einzelnen Server
+    \end{block}
+    \column{0.33\textwidth}
+    \begin{block}{Variety}
+      Tabellen, Events, Dateien, Objekte
+    \end{block}
+    \column{0.33\textwidth}
+    \begin{block}{Velocity}
+      Daten entstehen schneller, als klassische Systeme nachziehen
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Von den drei V zur Speicherfrage}
+  \begin{center}
+    \begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+      \node[fill=BDSBlue,text=white,circle,minimum size=1.5cm,font=\bfseries] (v1) at (1.6,3.9) {Volume};
+      \node[fill=BDSTeal,text=white,circle,minimum size=1.5cm,font=\bfseries] (v2) at (4.6,3.9) {Variety};
+      \node[fill=BDSGold,text=BDSInk,circle,minimum size=1.5cm,font=\bfseries] (v3) at (7.6,3.9) {Velocity};
+      \draw[fill=white,draw=BDSLine,line width=1.2pt] (0.9,2.45) -- (8.3,2.45) -- (6.0,1.35) -- (3.2,1.35) -- cycle;
+      \node[font=\Large\bfseries\color{BDSNavy}] at (4.6,1.9) {Transformation};
+      \node[fill=BDSNavy,text=white,rounded corners=10pt,minimum width=6.2cm,minimum height=1.25cm,font=\bfseries] (s) at (4.6,0.15) {Storage-Frage};
+      \draw[->,very thick,BDSBlue] (v1.south) -- +(0,-0.65);
+      \draw[->,very thick,BDSTeal] (v2.south) -- +(0,-0.65);
+      \draw[->,very thick,BDSGold] (v3.south) -- +(0,-0.65);
+      \draw[->,very thick,BDSNavy] (4.6,1.35) -- (s.north);
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Mini-Aktivierung: Denkimpuls}
+  \begin{exampleblock}{Kurzfrage}
+    Wenn ein System plötzlich zehnmal mehr Events pro Sekunde verarbeiten muss: Ist das zuerst ein
+    Rechenproblem oder ein Storage-Problem?
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+    \fill[BDSBlue] (current page.west) rectangle ([xshift=1.1cm]current page.east);
+  \end{tikzpicture}
+  \vspace*{1.7cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.70\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}Big-Data-Stack\par}
+    \vspace{0.35cm}
+    {\Large\color{white!84}Eine Landkarte, keine Toolliste.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSSand] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \vspace*{1.95cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.68\textwidth}
+    {\fontsize{31}{35}\selectfont\bfseries\color{BDSNavy}Der Stack ordnet Entscheidungen in Ebenen.\par}
+    \vspace{0.8cm}
+    {\Large\color{BDSMute}Basis. Struktur. Nutzung.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{Der Big-Data-Stack: schrittweiser Aufbau}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.46\textwidth}
+    \begin{center}
+      \begin{tikzpicture}[node distance=0.15cm]
+        \node[draw=none,fill=BDSNavy,text=white,minimum width=4.6cm,minimum height=0.9cm,anchor=north] (s) at (0,-0.95) {Storage};
+        \node[draw=none,fill=BDSBlue,text=white,minimum width=4.6cm,minimum height=0.9cm,anchor=north] (e) at (0,-1.90) {Encoding und Syntax};
+        \node[draw=none,fill=BDSTeal,text=white,minimum width=4.6cm,minimum height=0.9cm,anchor=north] (m) at (0,-2.85) {Datenmodelle};
+      \end{tikzpicture}
+    \end{center}
+    \column{0.48\textwidth}
+    \begin{block}{Zuerst Basis und Struktur}
+      Ablage, Kodierung und Modellierung schaffen den Rahmen für alles Weitere.
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Der Big-Data-Stack: vollständige Landkarte}
+  \begin{center}
+    \begin{tikzpicture}[node distance=0.15cm]
+      \node[draw=none,fill=BDSNavy,text=white,minimum width=8.8cm,minimum height=0.82cm,anchor=north] (s) at (0,-0.95) {Storage};
+      \node[draw=none,fill=BDSBlue,text=white,minimum width=8.8cm,minimum height=0.82cm,anchor=north] (e) at (0,-1.90) {Encoding und Syntax};
+      \node[draw=none,fill=BDSTeal,text=white,minimum width=8.8cm,minimum height=0.82cm,anchor=north] (m) at (0,-2.85) {Datenmodelle und Validierung};
+      \node[draw=none,fill=BDSGold,text=white,minimum width=8.8cm,minimum height=0.82cm,anchor=north] (p) at (0,-3.80) {Verarbeitung};
+      \node[draw=none,fill=BDSNavy,text=white,minimum width=8.8cm,minimum height=0.82cm,anchor=north] (v) at (0,-4.75) {Serving};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Visualisierung: Stack als Wirkungskette}
+  \begin{center}
+    \begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+      \node[fill=BDSNavy,text=white,rounded corners=10pt,minimum width=2.1cm,minimum height=1.3cm,font=\bfseries] (a) at (1.5,2.1) {Storage};
+      \node[fill=BDSBlue,text=white,rounded corners=10pt,minimum width=2.1cm,minimum height=1.3cm,font=\bfseries] (b) at (4.1,2.1) {Syntax};
+      \node[fill=BDSTeal,text=white,rounded corners=10pt,minimum width=2.4cm,minimum height=1.3cm,font=\bfseries] (c) at (7.0,2.1) {Datenmodell};
+      \node[fill=BDSGold,text=BDSInk,rounded corners=10pt,minimum width=2.4cm,minimum height=1.3cm,font=\bfseries] (d) at (9.9,2.1) {Verarbeitung};
+      \draw[->,line width=2.5pt,BDSLine] (2.6,2.1) -- (3.0,2.1);
+      \draw[->,line width=2.5pt,BDSLine] (5.2,2.1) -- (5.75,2.1);
+      \draw[->,line width=2.5pt,BDSLine] (8.2,2.1) -- (8.65,2.1);
+      \node[font=\scriptsize\bfseries\color{BDSMute},align=center] at (1.5,0.9) {Ort};
+      \node[font=\scriptsize\bfseries\color{BDSMute},align=center] at (4.1,0.9) {Format};
+      \node[font=\scriptsize\bfseries\color{BDSMute},align=center] at (7.0,0.9) {Struktur};
+      \node[font=\scriptsize\bfseries\color{BDSMute},align=center] at (9.9,0.9) {Nutzung};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+% Reservefolie bei Zeitknappheit: Beispiele je Ebene
+\begin{frame}{Beispiele je Ebene}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Storage / Syntax}
+      HDFS, Object Store, CSV, JSON, Parquet
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Datenmodell}
+      Tabelle, Dokument, Graph
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Verarbeitung / Serving}
+      Spark, MapReduce, API, Dashboard
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSWarn] (current page.south west) rectangle (current page.north east);
+    \fill[BDSNavy] (current page.south west) rectangle ([xshift=1.0cm]current page.north east);
+  \end{tikzpicture}
+  \vspace*{1.7cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.72\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}Workloads\par}
+    \vspace{0.35cm}
+    {\Large\color{white!84}Der Stack allein reicht nicht.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \vspace*{1.9cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.66\textwidth}
+    {\fontsize{33}{37}\selectfont\bfseries\color{white}Workloads sind die zweite Achse.\par}
+    \vspace{0.8cm}
+    {\Large\color{white!76}Ebene allein reicht nicht.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{Workloads als zweite Achse}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{OLTP}
+      kleine, schnelle, konsistente Transaktionen
+    \end{block}
+    \begin{block}{Batch}
+      große Mengen in geplanten Läufen
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{OLAP}
+      Analysen, Aggregationen, Scans
+    \end{block}
+    \begin{block}{Streaming}
+      kontinuierliche Ingestion mit niedriger Latenz
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Workloads klarer differenzieren}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.24\textwidth}
+    \begin{block}{OLTP}
+      schnelle Einzelzugriffe
+    \end{block}
+    \column{0.24\textwidth}
+    \begin{block}{OLAP}
+      Scans und Aggregationen
+    \end{block}
+    \column{0.24\textwidth}
+    \begin{block}{Batch}
+      Durchsatz in Blöcken
+    \end{block}
+    \column{0.24\textwidth}
+    \begin{block}{Streaming}
+      fortlaufende Aufnahme
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Interaktion: Stack-Karten sortieren}
+  \begin{exampleblock}{Aufgabe}
+    Ordnen Sie HDFS, JSON, Dokumentmodell, Spark und API-Serving jeweils einer Stack-Ebene zu.
+    Begründen Sie jede Zuordnung in einem Satz.
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Zweite Aktivierung: Mini-Frage zu Workloads}
+  \begin{exampleblock}{Denkimpuls}
+    Ein Tagesreport über Shop-Logs läuft jede Nacht. Ist das eher OLTP oder OLAP? Eher Batch oder Streaming?
+  \end{exampleblock}
+\end{frame}
+
+% Reservefolie bei Zeitknappheit: Kurspfad von UE01 bis UE27
+\begin{frame}{Kurspfad von UE01 bis UE27}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{A / B}
+      Fundament und Paradigmen
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{C / D}
+      NoSQL, DFS und Object Stores
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{E / F}
+      Ökosystem, Transfer, Prüfung
+    \end{block}
+  \end{columns}
+\end{frame}
+
+% Reservefolie bei Zeitknappheit: Transferfolie
+\begin{frame}{Transferfolie}
+  \begin{block}{Szenario}
+    Ein Unternehmen sammelt Web-Logs, Rechnungen und Produktbilder auf derselben Plattform.
+  \end{block}
+  \vspace{0.25cm}
+  \textbf{Transferfrage:} Warum wäre es zu früh, schon jetzt einfach \glqq eine Datenbank\grqq\ auszuwählen?
+\end{frame}
+
+\begin{frame}{Wissenssicherung}
+  \begin{alertblock}{Das sollte jetzt sitzen}
+    \begin{itemize}
+      \item Storage ist keine neutrale Ablage, sondern erzwingt Trade-offs.
+      \item Der Stack hilft, Technologien einer Ebene zuzuordnen.
+      \item Workloads unterscheiden sich entlang von Zugriff und Zeitverhalten.
+    \end{itemize}
+  \end{alertblock}
+  \textbf{Mini-Check:} In welche Stack-Ebene gehört JSON Schema?
+\end{frame}
+
+\begin{frame}{Ausblick}
+  In UE02 wird die Leitfrage präziser: Welche Datenform liegt vor, welches Zugriffsmuster dominiert
+  und welche Speicherlogik folgt daraus?
+\end{frame}
+
+\end{document}

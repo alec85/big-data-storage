@@ -1,0 +1,99 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE11}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} Wide Column Stores als Modell fuer geordnete Zugriffspfade erklaeren und Fehlvorstellungen aus der Tabellenintuition aufloesen.\\
+\textbf{Leitfrage:} Wie funktionieren Column Families und wofuer sind sie optimiert?
+
+\section*{Einordnung in den Block}
+UE11 liegt an einer didaktisch wichtigen Stelle. Nach Key-Value und Document Stores folgt nun ein Modell, das stark um Schluesselordnung und Family-Struktur herum gebaut ist. Genau dadurch koennen Studierende sehen, dass NoSQL-Familien nicht nur unterschiedliche Datenformate liefern, sondern unterschiedliche Antworten auf Zugriffsmuster darstellen. UE11 sollte deshalb immer wieder auf UE06 und UE08 zurueckverweisen: Die gleiche Fachwelt kann verschieden modelliert werden, wenn der Zugriff sich aendert.
+
+\section*{Roter Faden}
+Starten Sie mit Sensorzeitreihen. Das Szenario macht sofort plausibel, warum viele Werte zu einem Objekt ueber Zeit geordnet zusammenhaengen. Fuehren Sie danach Row Key, Column Family und Cell ein. Der eigentliche Schwerpunkt liegt nicht auf Produktsyntax, sondern auf der Einsicht, dass der Row Key die Ordnung vorgibt. Im Mittelteil zeigen Sie, warum Wide Rows und Sparse Columns gerade keine Unordnung sind. Die Interaktion sollte dieses Modellverstaendnis an einem eigenen Row-Key-Entwurf pruefen. Erst danach kommt der knappe Systemvergleich HBase versus Cassandra. Beenden Sie die UE mit einem klaren Merksatz zur Bedeutung des Row Keys.
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item 0--5 Min: Einstieg ueber Sensorzeitreihen
+  \item 5--15 Min: Datenmodell mit Row Key, Family, Cell
+  \item 15--24 Min: Zugriffsmuster, Wide Rows, Sparse Columns
+  \item 24--32 Min: Interaktion zum Column-Family-Design
+  \item 32--39 Min: Write Path und HBase/Cassandra
+  \item 39--45 Min: Transfer und Wissenssicherung
+\end{itemize}
+
+\section*{Was unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item Wide Column Stores sind nicht einfach breite Tabellen.
+  \item Der Row Key ist die eigentliche Modell- und Zugriffsentscheidung.
+  \item Wide Rows und Sparse Columns sind sinnvoll, wenn der Zugriff davon profitiert.
+\end{itemize}
+
+\section*{Didaktische Stolperstellen}
+\textbf{Stolperstelle 1:} Studierende setzen Wide Column Stores mit analytischen Column Stores gleich.\\
+\textbf{Hinweis:} Halten Sie den Unterschied klar: Hier geht es um Row Key und Zugriffspfad, nicht um spaltenweise Aggregation.
+
+\textbf{Stolperstelle 2:} \glqq Viele Spalten\grqq\ wird als hinreichende Definition gelesen.\\
+\textbf{Hinweis:} Fragen Sie immer zurueck: Welche Lesereihenfolge und welche Zugriffspfade werden dadurch gestuetzt?
+
+\textbf{Stolperstelle 3:} Der Row Key wird als rein technischer Parameter behandelt.\\
+\textbf{Hinweis:} Betonen Sie, dass im Row Key bereits die fachliche Modellierungslogik steckt.
+
+\section*{Erwartbare Rueckfragen}
+\textbf{Ist das nicht einfach eine Tabelle mit mehr Flexibilitaet?}\\
+Antwortlogik: Nein. Die entscheidende Differenz ist die starke Schluessel- und Zugriffsausrichtung.
+
+\textbf{Warum sind leere oder fehlende Spalten nicht problematisch?}\\
+Antwortlogik: Weil Wide Column Stores nicht auf uniforme Zeilen optimiert sind, sondern auf passgenaue Zugriffspfade.
+
+\textbf{Muss ich HBase und Cassandra im Detail kennen?}\\
+Antwortlogik: Nein. Wichtig ist nur die grobe Architekturidee und die Einordnung des Modellprinzips.
+
+\section*{Interaktion: Erwartungshorizont}
+Bei der Aufgabe zum Sensor-Design sollten mehrere plausible Row-Keys zugelassen werden, solange die Zugriffsidee sauber begruendet wird. Gute Antworten kombinieren eine Sensor-ID mit einem Zeitfenster oder einer anderen leserelevanten Ordnung. Ebenso sollte anerkannt werden, wenn Metadaten und Messwerte in getrennten Families landen. Kritisch wird es dort, wo die vorgeschlagene Ordnung den Hauptzugriff nicht mehr stuetzt.
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Folie \glqq Wide Row fuer einen Sensor\grqq:} \glqq Die Zeile ist hier nicht nur Speicherort, sondern Zugriffseinheit entlang eines passenden Schluessels.\grqq
+
+\textbf{Folie \glqq Zugriffspfad ueber den Row Key\grqq:} \glqq Der Row Key ist keine Formalie. Er entscheidet, ob die Daten nah beieinander oder weit verstreut liegen.\grqq
+
+\textbf{Hero-Folie zum Row Key:} \glqq Der Schluessel ist hier bereits ein Modellurteil ueber die wichtigste Leserichtung.\grqq
+
+\section*{Hinweise fuer Uebergaenge}
+Der Uebergang aus UE10 kann lauten: \glqq Wenn nicht mehr das Dokument, sondern eine geordnete Schluesselreihe im Zentrum steht, veraendert sich auch die Modelllogik.\grqq Der Uebergang zu spaeteren Konsistenz-UEs darf andeuten, dass Wide Column Stores oft in verteilten, replizierten Umgebungen laufen, ohne diese Themen schon vorwegzunehmen.
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Verstaendnis zeigt sich daran, dass Studierende den Row Key nicht nur nennen, sondern begruenden koennen. Ein Warnsignal ist, wenn Antworten fast nur aus Oberflaechenbegriffen wie \glqq viele Spalten\grqq\ oder \glqq schnell bei Big Data\grqq\ bestehen.
+
+\section*{Kuerzungsoptionen}
+Wenn Zeit knapp wird, kuerzen Sie zuerst den Produktvergleich HBase versus Cassandra. Danach kann auch die LSM-Idee stark reduziert werden. Nicht kuerzen sollten Sie die Visualisierung zur Wide Row, die Interaktion und die Wissenssicherung zum Row Key.
+
+\section*{Typische Fehlvorstellungen}
+\begin{itemize}[leftmargin=*]
+  \item Wide Column bedeute einfach nur \glqq sehr viele Spalten\grqq.
+  \item Column Family sei dasselbe wie ein Tabellenblock ohne Zugriffslogik.
+  \item Row Key sei eine technische Nebensache und nicht die zentrale Modellfrage.
+\end{itemize}
+
+\section*{Diskussionsmanagement}
+Wenn Diskussionen zu Produktsyntax oder APIs abgleiten, holen Sie sie mit einer einfachen Rueckfrage zurueck: \glqq Welcher Zugriffspfad soll hier eigentlich schnell sein?\grqq Diese Rueckfrage haelt die UE auf dem konzeptionellen Niveau, das fuer Bachelor-Studierende und fuer die Klausur relevant ist.
+
+\end{document}

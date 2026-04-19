@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE16}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} HDFS nicht nur als Architektur, sondern als passend oder unpassend fuer bestimmte Workloads lesbar machen.\\
+\textbf{Leitfrage:} Wo ist HDFS stark und wo liegen die Grenzen?
+
+\section*{Einordnung in den Block}
+UE16 schliesst die erste HDFS-Linie ab. Nach Bedarf und Grundmodell in UE14 sowie Ablaufverstaendnis in UE15 folgt nun die Einordnungsebene. Diese UE ist didaktisch wichtig, weil hier erst die eigentliche Entscheidungskompetenz entsteht. Studierende sollen am Ende nicht nur HDFS beschreiben, sondern HDFS begruendet waehlen oder verwerfen koennen.
+
+\section*{Roter Faden}
+Starten Sie mit einem irritierenden Gegenszenario wie einer Million kleiner Dateien. Das stellt sofort die Frage nach Eignung statt bloss nach Funktionsweise. Danach gehen Sie in die Fehlertoleranzmechanismen und machen klar, dass Heartbeats, Block Reports und Replikation ein zusammenhaengendes Betriebsmodell bilden. Im Mittelteil folgt Datenlokalitaet als Leistungslogik. Das Schlussdrittel konzentriert sich auf Grenzen, Anti-Patterns und die Interaktion zu passenden und unpassenden Workloads.
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item 0--5 Min: Einstieg ueber Small-Files-Szenario
+  \item 5--15 Min: Fehlertoleranzmechanismen
+  \item 15--25 Min: Datenlokalitaet und Durchsatzlogik
+  \item 25--33 Min: Interaktion zu Workloads
+  \item 33--40 Min: Grenzen und Anti-Patterns
+  \item 40--45 Min: Transfer und Wissenssicherung
+\end{itemize}
+
+\section*{Was unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item Fehlertoleranz in HDFS entsteht aus Heartbeats, Block Reports und Replikation.
+  \item HDFS ist fuer robusten Durchsatz und grosse Datenstroeme gebaut.
+  \item Small Files, niedrige Latenz und Random Writes sind keine natuerliche Passung.
+  \item Datenlokalitaet verbindet Speicher- und Verarbeitungsperspektive.
+\end{itemize}
+
+\section*{Didaktische Stolperstellen}
+\textbf{Stolperstelle 1:} Grenzen werden als blosse Produktmaengel gelesen.\\
+\textbf{Hinweis:} Betonen Sie immer die Passung zwischen Architektur und Workload.
+
+\textbf{Stolperstelle 2:} Datenlokalitaet klingt wie eine Netzwerkoptimierung am Rand.\\
+\textbf{Hinweis:} Formulieren Sie sie als echtes Leistungsprinzip des Gesamtsystems.
+
+\textbf{Stolperstelle 3:} Studierende glauben, dass \glqq viel Datenmenge\grqq\ automatisch fuer HDFS spricht.\\
+\textbf{Hinweis:} Kontrastieren Sie grosse Logdateien mit vielen kleinen Einzeldateien.
+
+\section*{Erwartbare Rueckfragen}
+\textbf{Warum sind Small Files so problematisch?}\\
+Antwortlogik: Weil viel Metadatenaufwand entsteht und die Blocklogik grosser Dateien kaum greift.
+
+\textbf{Ist HDFS damit fuer interaktive Anwendungen ungeeignet?}\\
+Antwortlogik: Fuer niedrige Einzellatenz und haeufige Punktzugriffe passt HDFS meist nicht natuerlich.
+
+\textbf{Wieso ist Datenlokalitaet so wichtig, wenn das Netzwerk doch schnell ist?}\\
+Antwortlogik: Weil bei grossen Datenmengen auch schnelle Netze teuer werden und Scheduling nahe an den Daten skaliert.
+
+\section*{Interaktion: Erwartungshorizont}
+Bei der Workload-Interaktion sollte jede Entscheidung mit genau einem Architekturargument begruendet werden. Wenn Gruppen nur nach Bauchgefuehl \glqq passt\grqq\ oder \glqq passt nicht\grqq\ sagen, fragen Sie nach Dateiform, Zugriffsmuster und Leistungsziel. Erst damit wird die Uebung didaktisch wertvoll.
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Hero-Folie:} \glqq HDFS ist nicht langsam oder schnell an sich. Es ist fuer eine bestimmte Leistungswelt gebaut.\grqq
+
+\textbf{Fehlertoleranz-Kreislauf:} \glqq Das System merkt nicht nur Ausfaelle, es kann darauf auch geordnet reagieren.\grqq
+
+\textbf{Datenlokalitaet:} \glqq In grossen Datenwelten spart man nicht Sekunden, sondern ganze Architekturkosten, wenn Compute nicht dauernd zu den Daten reisen muss.\grqq
+
+\textbf{Geeignet vs ungeeignet:} \glqq Nicht die Datenmenge entscheidet allein, sondern ihre Form und ihre Nutzung.\grqq
+
+\section*{Hinweise fuer Uebergaenge}
+Der Uebergang aus UE15 kann lauten: \glqq Jetzt, wo wir wissen, wie HDFS arbeitet, muessen wir beantworten, wann diese Arbeitsweise ein Vorteil ist und wann nicht.\grqq Der Uebergang zu UE17 sollte andeuten, dass nach HDFS die Bruecke zu Object Stores und moderneren Speicherformen folgt.
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Verstaendnis zeigt sich daran, dass Studierende die Formulierung \glqq HDFS ist fuer grosse Daten\grqq\ weiter praezisieren koennen: grosse, geordnete Datenstroeme, hohe Scan-Last, robuste Ablage, verarbeitungsnahe Platzierung. Ein Warnsignal ist, wenn HDFS pauschal fuer jede Big-Data-Anwendung empfohlen wird.
+
+\section*{Kuerzungsoptionen}
+Wenn Zeit fehlt, kuerzen Sie zuerst die vertiefte Diskussion zu Block Checks und danach den Transfer. Nicht kuerzen sollten Sie die Folien zu Datenlokalitaet, Small Files, die Workload-Interaktion und die Wissenssicherung.
+
+\section*{Typische Fehlvorstellungen}
+\begin{itemize}[leftmargin=*]
+  \item HDFS sei fuer jede Form grosser Daten automatisch passend.
+  \item Datenlokalitaet sei nur ein kleines Netzwerkthema.
+  \item Small Files seien nur ein Kapazitaetsproblem.
+  \item Fehlertoleranz entstehe allein durch \glqq mehrere Kopien\grqq.
+\end{itemize}
+
+\section*{Diskussionsmanagement}
+Wenn Diskussionen in eine reine Produktbewertung kippen, holen Sie sie mit der Rueckfrage zurueck: \glqq Welche Art von Workload unterstellen wir gerade?\grqq Diese Rueckfrage fuehrt fast immer zur sauberen didaktischen Ebene zurueck, auf der UE16 arbeiten soll.
+
+\end{document}

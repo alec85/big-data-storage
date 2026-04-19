@@ -1,0 +1,138 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE10: Document Stores}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Wann sind Dokumente das passende Datenmodell?\\
+\textbf{Einordnung:} Zweite Vertiefungs-UE in Block C; Bruecke von NoSQL-Motivation zu konkreter Modellierungslogik
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen das Dokumentprinzip erklaeren. (Bloom: Verstehen)
+  \item Die Studierenden koennen Einbettung und Referenzen gegeneinander abwaegen. (Bloom: Anwenden)
+  \item Die Studierenden koennen Indizes und Aggregationen als Leistungslogik einordnen. (Bloom: Verstehen)
+\end{itemize}
+
+\section{Warum Document Stores mehr sind als JSON im Speicher}
+\coretag\\
+Document Stores werden im Alltag oft mit dem Satz eingefuehrt, sie speicherten eben JSON. Das ist als erste Annäherung nicht falsch, aber didaktisch zu flach. Die eigentliche Frage lautet nicht, welches Datenformat sichtbar ist, sondern welche fachliche Einheit gespeichert werden soll. Genau hier beginnt das Dokumentprinzip. Ein Dokument fasst Informationen so zusammen, dass sie haeufig gemeinsam gelesen, geschrieben oder transportiert werden. Damit wird das Datenmodell naeher an typische Anwendungspfad gelegt.
+
+Diese Perspektive ist fuer die Vorlesung zentral, weil sie eine direkte Verbindung zu UE06 und UE08 herstellt. UE06 hat gezeigt, dass dasselbe Fachobjekt in unterschiedlichen Modellformen dargestellt werden kann. UE08 hat erklaert, dass NoSQL-Familien auf bestimmte Probleme reagieren. UE10 fuehrt beides zusammen: Ein Document Store ist attraktiv, wenn flexible Struktur und fachliche Zugriffseinheit gut zusammenpassen. Er ist nicht deshalb sinnvoll, weil Dokumente modern wirken, sondern weil bestimmte Datenwelten sich so plausibler organisieren lassen.
+
+\section{Das Dokument als Zugriffseinheit}
+Ein Produktkatalog ist ein gutes Beispiel. Ein Schuh hat andere Attribute als ein Fernseher oder ein Kaffeevollautomat. In einem relationalen Modell laesst sich das durchaus sauber abbilden, aber oft entstehen dann viele optionale Felder, Zusatztabellen oder aufwendige Modellkompromisse. Im Dokumentmodell kann dagegen jedes Produkt eine fachlich sinnvolle Einheit mit eigenen Attributen bilden. Die zentrale Idee ist also nicht Beliebigkeit, sondern Naehe zum Objekt und zu den typischen Zugriffen.
+
+Wichtig ist dabei, dass ein Dokument keine lose Ansammlung von Feldern sein sollte. Gute Dokumentmodelle sind bewusst strukturiert. Sie enthalten meist einen stabilen Kern und darum herum variable oder eingebettete Teile. Wer das Dokumentmodell nur als \glqq schemafrei\grqq\ versteht, verpasst den eigentlichen Punkt. Auch Document Stores leben von Konventionen, Validierungen und bewussten Modellierungsentscheidungen.
+
+\section{Einbettung und Referenzen als Kernentscheidung}
+Die didaktisch wichtigste Modellfrage in UE10 lautet: Was wird eingebettet, und was wird nur referenziert? Einbettung ist stark, wenn Teile haeufig gemeinsam gelesen oder geschrieben werden. Eine Bestellung mit Lieferadresse und Positionsliste ist ein typisches Beispiel. Wenn diese Teile fachlich eng zusammengehoeren und im Zugriff fast immer gemeinsam auftreten, ist Einbettung oft plausibel. Sie spart Folgezugriffe und haelt die Einheit geschlossen.
+
+Referenzen sind sinnvoll, wenn Bestandteile gross sind, stark wachsen, separat gepflegt werden oder von mehreren Dokumenten gemeinsam genutzt werden. Ein Kundenobjekt, das in vielen Bestellungen auftaucht und zugleich in anderen Prozessen unabhaengig aktualisiert wird, kann ein gutes Beispiel dafuer sein. Die Modellentscheidung folgt also nicht dem Geschmack, sondern dem Zugriffsmuster und der Pflege-Logik.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Frage} & \textbf{Einbettung} & \textbf{Referenz} \\
+\midrule
+Gemeinsamer Zugriff & sehr haeufig gemeinsam gelesen & eher getrennte Zugriffe \\
+Update-Verhalten & zusammen aenderbar & separat gepflegt oder geteilt \\
+Wachstum & begrenzt und kontrollierbar & gross oder dynamisch wachsend \\
+Redundanz & akzeptabel, wenn Zugriffsvorteil hoch ist & eher vermeiden, wenn Konsistenz kritisch ist \\
+\bottomrule
+\end{tabularx}
+\caption{Einbettung und Referenzen sind keine Stilfragen, sondern Antworten auf Zugriff und Pflege.}
+\end{table*}
+
+\section{Abfragen brauchen trotzdem Indizes}
+Ein zweites Missverstaendnis lautet, ein flexibles Dokumentmodell mache Struktur bei Abfragen ueberfluessig. Das Gegenteil ist der Fall. Gerade weil Dokumente viele Felder und Varianten enthalten koennen, muessen die zentralen Query-Pfade bewusst gestaltet werden. Indizes spielen deshalb auch in Document Stores eine entscheidende Rolle. Sie verkuerzen den Weg von einer Frage zu den passenden Dokumenten und verhindern, dass fuer jede Anfrage ein Vollscan noetig wird.
+
+Auch hier hilft eine didaktisch einfache Reihenfolge: Zuerst steht die Frage, welche Anfragen wirklich wiederkehren. Danach wird geklaert, welche Felder dafuer relevant sind. Erst dann entsteht eine Indexentscheidung. Document Stores loesen also nicht das Problem der Leistungsplanung, sondern verschieben es in eine andere Modell- und Abfragestruktur.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=black!85,line width=1.5pt,fill=blue!75!black,text=white,rounded corners=7pt,minimum width=2.2cm,minimum height=0.9cm,font=\bfseries] at (1.5,0) {Anfrage};
+  \node[draw=black!85,line width=1.5pt,fill=teal!70!black,text=white,rounded corners=7pt,minimum width=2.2cm,minimum height=0.9cm,font=\bfseries] at (5.0,0) {Index};
+  \node[draw=black!85,line width=1.5pt,fill=orange!85!black,text=white,rounded corners=7pt,minimum width=2.4cm,minimum height=0.9cm,font=\bfseries] at (8.8,0) {Dokumente};
+  \draw[->,line width=1.6pt,black!85] (2.7,0) -- (3.8,0);
+  \draw[->,line width=1.6pt,black!85] (6.2,0) -- (7.4,0);
+\end{tikzpicture}
+\caption{Auch im Document Store fuehrt ein leistungsfaehiger Query-Pfad ueber bewusst gesetzte Indizes.}
+\end{figure*}
+
+\section{Aggregation und Analyse}
+Viele Document Stores bieten Aggregationsmechanismen, mit denen Dokumente gefiltert, gruppiert und verdichtet werden koennen. Das ist fachlich attraktiv, weil sich damit Auswertungen nah an der Dokumentstruktur formulieren lassen. Fuer UE10 reicht hier ein konzeptionelles Verstaendnis. Wichtig ist nicht die Syntax einer konkreten Pipeline, sondern die Einsicht, dass Dokumentmodelle nicht nur speichern, sondern auch gezielte Auswertungspfade unterstuetzen koennen.
+
+Gleichzeitig bleibt die Grenze sichtbar. Wenn analytische Anforderungen sehr breit, ad hoc oder stark relationsgetrieben werden, ist ein Document Store nicht automatisch die beste Wahl. Wieder gilt: Das Modell ist stark, wenn seine natuerliche Einheit mit den dominanten Anfragen zusammenpasst.
+
+\section{Grenzen des Dokumentmodells}
+Document Stores sind keine Allzweckloesung. Schwierigkeiten entstehen vor allem dort, wo viele Beziehungen zwischen separaten Einheiten konsistent gepflegt werden muessen. Auch Multi-Dokument-Transaktionen oder haeufige Aenderungen an redundant eingebetteten Informationen koennen aufwendig werden. Diese Grenzen sind nicht als Fehler des Modells zu lesen, sondern als Hinweis auf seine Schwerpunktsetzung.
+
+Gerade fuer Klausuraufgaben ist dieser Punkt wichtig. Gute Antworten heben nicht nur die Flexibilitaet hervor, sondern benennen auch die Preise: Redundanz, komplexere Pflege oder unguenstige Join-Logik. Erst durch diese Balance wird die Argumentation tragfaehig.
+
+\section{Fallbild: Bestellungen im Shop}
+Ein Shop-Fall hilft, die Modellfrage sauber zu ueben. Eine Bestellung enthaelt Bestellkopf, Positionen, Lieferadresse und oft eine Momentaufnahme bestimmter Produktinformationen. Hier ist Einbettung haeufig plausibel, weil genau diese Teile beim Anzeigen einer Bestellung gemeinsam gebraucht werden. Ein Kundenstammsatz oder Produktstammdaten koennen dagegen separat verwaltet werden. Genau dieses Nebeneinander aus Einbettung und Referenz ist typisch fuer Document Stores. Sie belohnen nicht ein extremes Entweder-oder, sondern eine bewusste Mischung.
+
+Studierende sollen an solchen Faellen lernen, dass es selten nur ein richtiges Modell gibt. Entscheidend ist, ob die Begruendung entlang des Zugriffsmusters und der Aenderungslogik sauber bleibt. Diese Art von Begruendung ist in der Vorlesung wichtiger als die Nachbildung einer bestimmten Produktdokumentation.
+
+\section{Welche Denkbewegung UE10 trainiert}
+UE10 soll eine bestimmte Denkbewegung einueben: nicht von der Datenform zur Technik, sondern vom fachlichen Objekt zum Zugriff und von dort zur Modellentscheidung. Diese Reihenfolge verhindert die typische Oberflaechenantwort \glqq JSON ist flexibel, also passt ein Document Store\grqq. Stattdessen wird gefragt, welche Teile gemeinsam gelesen werden, welche Informationen separat gepflegt werden muessen und an welchen Stellen spaeter Such- oder Aggregationspfade wichtig werden.
+
+Gerade diese Reihenfolge ist fuer die Klausur und fuer Architekturentscheidungen gleichermassen wertvoll. Sie macht deutlich, dass Einbettung und Referenzen keine Geschmacksfrage sind, sondern Konsequenzen aus Zugriff, Aenderung und Leistungsanforderung. Wer auf dieser Ebene argumentiert, kann verschiedene Modellvarianten begruenden, ohne sich an ein einzelnes Produkt oder eine einzelne Syntax zu klammern.
+
+\section{Typische Fehlurteile bei Document Stores}
+Ein erstes Fehlurteil lautet, Document Stores seien automatisch schemalos und deshalb beliebig. Treffender ist, dass die Struktur flexibler und haeufig naeher an der Anwendung organisiert wird. Ein zweites Fehlurteil lautet, Einbettung sei fast immer die bessere Wahl, weil dadurch weniger Folgezugriffe entstehen. Das uebersieht den Preis redundanter Pflege. Ein drittes Fehlurteil lautet, ein Dokumentmodell loese die Query-Frage bereits von selbst. Tatsaechlich bleiben Indizes, Aggregationen und wiederkehrende Query-Muster zentrale Leistungsfragen.
+
+Diese Fehlurteile sind didaktisch nuetzlich, weil sie direkt an alltagsnahe Intuitionen anschliessen. Wenn Studierende sie erkennen und korrigieren koennen, wird das Dokumentmodell deutlich tragfaehiger verstanden als bei einer rein syntaktischen Einfuehrung.
+
+\section{Mini-Case: Produktkatalog und Auftragswelt trennen}
+Ein Shop betreibt sowohl einen Produktkatalog als auch eine Auftragswelt. Im Katalog stehen variable Attribute und lesenahe Darstellung im Vordergrund. In der Auftragswelt dominieren konsistente Zustandsaenderungen ueber mehrere beteiligte Objekte hinweg. Gerade dieser Kontrast eignet sich gut, um die Staerke des Dokumentmodells zu schaerfen. Produktdaten lassen sich oft sehr gut als Dokumente organisieren, weil ein Produkt selbst eine natuerliche Einheit bildet und viele Felder je nach Kategorie variieren koennen. Eine Auftragswelt mit starkem Bezug zwischen Kunde, Zahlung, Lager und Statuswechseln muss dagegen sorgfaeltiger betrachtet werden.
+
+Fuer die Lehre ist dieser Fall deshalb wertvoll, weil er zwei typische Fehlreaktionen verhindert. Die eine waere, aus der Staerke des Katalogmodells vorschnell auf die ganze Fachwelt zu schliessen. Die andere waere, das Dokumentmodell wegen der schwierigeren Auftragswelt insgesamt abzulehnen. Gute Architekturargumentation trennt beide Zugriffswelten sauber.
+
+\section{Klausurperspektive: So wird aus Modellierung eine Begruendung}
+Bei Klausurfragen zu Document Stores sollten Studierende nicht sofort mit Einbettung oder Referenzen einsteigen. Zuerst muss die fachliche Einheit beschrieben werden. Danach folgt die Frage, welche Informationen gemeinsam gelesen, geschrieben oder geaendert werden. Erst auf dieser Basis wird eine Modellierungsentscheidung plausibel. Genau diese Reihenfolge verhindert, dass Antworten wie aus einem Rezeptbuch wirken.
+
+Besonders stark werden Antworten, wenn sie nicht nur die gewaehlte Struktur begruenden, sondern auch die Gegenposition kurz mitdenken. Wer erklaeren kann, warum ein bestimmter Teil gerade nicht eingebettet wird, zeigt ein deutlich reiferes Verstaendnis als jemand, der nur eine Struktur nennt. Damit wird die Modellierungsfrage zu einer echten Argumentationsaufgabe und nicht zu einer blossen Nacherzaehlung von Begriffen.
+
+\section{Wie argumentiere ich in der Klausur?}
+Bei Aufgaben zu Document Stores sollte die Antwort mit der fachlichen Einheit beginnen. Danach folgt die Frage nach dem dominanten Zugriff: Was wird gemeinsam gelesen, was getrennt gepflegt, was oft gefiltert? Erst im dritten Schritt kommen Einbettung, Referenzen und Indizes als konkrete Modellentscheidungen ins Spiel. Diese Reihenfolge verhindert oberflaechliche Antworten wie \glqq Dokumente sind flexibel, also passt es\grqq.
+
+Beim Operator \textbf{erklaeren} sollte sichtbar werden, warum das Dokument eine geeignete Zugriffseinheit ist. Beim Operator \textbf{vergleichen} bietet sich fast immer die Gegenueberstellung von Einbettung und Referenz oder von Dokumentmodell und relationaler Aufspaltung an. Beim Operator \textbf{einordnen} hilft der Merksatz: Ein Document Store passt dort, wo fachliche Einheit und Zugriffseinheit eng zusammenfallen.
+
+\section{Vertiefung: Moderne Transaktionen}
+\exttag\\
+Viele moderne Document Stores unterstuetzen heute mehr Transaktionslogik, als fruehe Einfuehrungen vermuten lassen. Fuer UE10 ist das aber nur Hintergrund. Didaktisch wichtiger bleibt die Modellfrage. Selbst wenn ein System technische Zusatzmoeglichkeiten besitzt, sollte es nicht gegen seine natuerliche Staerke eingesetzt werden.
+
+\section*{Zusammenfassung}
+Document Stores organisieren Daten um fachliche Dokumenteinheiten und typische Zugriffspfade. Ihre Staerke liegt in flexibler Struktur, naeherer Modellierung am Objekt und gut passenden Lese- und Schreibpfaden. Einbettung und Referenzen sind dabei die zentrale Modellfrage. Indizes bleiben auch hier unverzichtbar, weil Leistung nicht aus Flexibilitaet allein entsteht. Grenzen zeigen sich dort, wo Beziehungen, konsistente Mehrfachupdates oder komplexe Join-Logik dominieren. Deshalb beginnt auch hier jede gute Einordnung mit dem Zugriffsmuster und nicht mit dem Produktnamen.
+
+\end{document}

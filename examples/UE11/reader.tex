@@ -1,0 +1,135 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE11: Wide Column Stores}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Wie funktionieren Column Families und wofuer sind sie optimiert?\\
+\textbf{Einordnung:} Vierte Vertiefungs-UE in Block C; Fokus auf Wide-Column-Modellierung, Zugriffspfad und Systemvergleich
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen Row Key, Column Family und Cell beschreiben. (Bloom: Verstehen)
+  \item Die Studierenden koennen Wide Rows und Sparse Columns als Zugriffsidee erklaeren. (Bloom: Verstehen)
+  \item Die Studierenden koennen HBase und Cassandra grob vergleichen. (Bloom: Vergleichen)
+\end{itemize}
+
+\section{Warum Wide Column Stores nicht nur \glqq viele Spalten\grqq\ bedeuten}
+\coretag\\
+Der Name \glqq Wide Column Store\grqq\ fuehrt leicht in die Irre. Wer nur auf \glqq viele Spalten\grqq\ schaut, denkt schnell an eine besonders breite Tabelle. Didaktisch hilfreicher ist eine andere Perspektive: Ein Wide Column Store organisiert Daten so, dass der Zugriff ueber einen dominanten Schluessel und ueber logisch getrennte Spaltenfamilien effizient wird. Nicht die optische Form einer Tabelle ist entscheidend, sondern die Frage, wie Daten entlang eines Row Keys gelesen und geschrieben werden.
+
+Damit unterscheidet sich das Modell zugleich von relationalen Tabellen, von Dokumenten und von klassischen analytischen Column Stores. Relationale Tabellen versuchen in der Regel eine vergleichsweise homogene Zeilenstruktur zu halten. Dokumente bilden eher eine fachliche Einheit um ein Objekt herum. Wide Column Stores dagegen sind besonders stark, wenn viele Datenpunkte zu einem Objekt oder zu einem geordneten Schluesselbereich zusammengefasst werden und dabei nicht jede Zeile exakt dieselben Fuellungen besitzen muss. Genau deshalb passen sie gut zu Zeitreihen, Logdaten oder anderen Szenarien mit breiten und zugleich lueckenhaften Datenstrukturen.
+
+\section{Row Key, Column Family und Cell}
+Der Row Key ist die zentrale Ordnungsentscheidung. Er bestimmt, wie Daten abgelegt, gefunden und oft auch partitioniert werden. In einem Sensorbeispiel koennte ein Row Key etwa die Kombination aus Sensor-ID und Zeitfenster sein. Dadurch lassen sich alle Messwerte eines Sensors fuer einen bestimmten Zeitraum zusammenhaengend lesen. Diese Ordnung ist kein technischer Nebenaspekt, sondern die eigentliche Designfrage. Ein unguenstiger Row Key fuehrt leicht dazu, dass eigentlich einfache Lesevorgaenge breite Scans oder unguenstige Verteilungen erzeugen.
+
+Column Families gruppieren Spalten, die aus Zugriffs- oder Organisationssicht zusammengehoeren. Bei Sensordaten koennte eine Family Metadaten wie Typ oder Standort enthalten, eine zweite Family die eigentlichen Messwerte und eine dritte Family Status- oder Alarminformationen. Diese Trennung macht sichtbar, dass nicht immer alle Informationen gemeinsam gelesen werden muessen. Eine Cell ist dann der konkrete Wert an einer Stelle aus Zeile, Family und Spaltenname.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=black!85,line width=1.4pt,fill=blue!75!black,text=white,rounded corners=7pt,minimum width=9.6cm,minimum height=0.9cm,font=\bfseries] at (4.8,3.2) {Row Key: sensor-17\#2026-04-16};
+  \node[draw=black!85,line width=1.3pt,fill=blue!12,rounded corners=6pt,minimum width=3cm,minimum height=1.8cm,align=left] at (1.8,1.5) {\textbf{Family meta}\\typ\\standort};
+  \node[draw=black!85,line width=1.3pt,fill=teal!12,rounded corners=6pt,minimum width=3cm,minimum height=1.8cm,align=left] at (4.9,1.5) {\textbf{Family values}\\08:00\\08:05\\08:10};
+  \node[draw=black!85,line width=1.3pt,fill=orange!18,rounded corners=6pt,minimum width=3cm,minimum height=1.8cm,align=left] at (8.0,1.5) {\textbf{Family flags}\\alarm\\wartung};
+\end{tikzpicture}
+\caption{Eine Wide Row wird durch den Row Key geordnet und in mehrere Column Families gegliedert.}
+\end{figure*}
+
+\section{Wide Rows und Sparse Columns als Zugriffsmuster}
+Wide Rows bedeuten, dass zu einem Schluessel sehr viele zusammenhaengende Werte gespeichert werden koennen. In Zeitreihen ist das besonders nützlich, weil viele Messpunkte eines Objekts entlang einer Reihenfolge gelesen werden. Der Row Key fuehrt dann direkt in den relevanten Bereich, und innerhalb der Zeile oder der Family stehen die gesuchten Werte nahe beieinander. Damit wird nicht jede Anfrage billig, aber genau die vorbereiteten Zugriffspfade koennen sehr leistungsfaehig werden.
+
+Sparse Columns bedeuten, dass nicht jede Zeile alle moeglichen Felder enthalten muss. In einem relationalen Denken wirkt das schnell wie Unordnung. Im Wide-Column-Modell ist es oft eine Staerke. Wenn nur manche Sensoren zusaetzliche Alarmflags oder Kalibrierungswerte besitzen, muessen andere Zeilen diese Informationen nicht kuenstlich mitziehen. Entscheidend ist, dass das Modell die wirkliche Nutzung spiegelt, statt eine uniforme Tabellenform zu erzwingen.
+
+Didaktisch wichtig ist hier die Abgrenzung zum klassischen analytischen Column Store. Ein analytischer Column Store organisiert Werte derselben Spalte spaltenweise fuer Aggregationen. Ein Wide Column Store organisiert Daten primär entlang eines Schluessels und gruppiert Spaltenfamilien fuer operative oder semi-analytische Zugriffspfade. Beide tragen das Wort \glqq column\grqq, aber sie loesen unterschiedliche Probleme.
+
+\section{Warum der Row Key die Schluesselentscheidung ist}
+In UE11 ist der wichtigste Merksatz: Der Row Key ist die eigentliche Modellentscheidung. Wer ihn passend waehlt, ermoeglicht lesenahe Reihenfolgen, sinnvolle Verteilungen und guenstige Range-Abfragen. Wer ihn schlecht waehlt, baut Engpaesse oder unpassende Zugriffspfade direkt in das Modell ein. Gerade deshalb eignet sich UE11 gut fuer Transferfragen. Ein Sensorfall mit Zugriff auf \glqq alle Werte eines Sensors fuer einen Tag\grqq\ legt einen anderen Key nahe als ein Fall, in dem vorrangig \glqq alle Sensoren eines Standorts zu einem Zeitpunkt\grqq\ analysiert werden.
+
+Das bedeutet nicht, dass es nur einen einzig richtigen Row Key gibt. Vielmehr muessen Studierende lernen, die dominante Zugriffslogik sauber zu benennen und daraus eine begruendete Reihenfolge abzuleiten. Genau an dieser Stelle entscheidet sich, ob das Modell robust ist oder nur formal korrekt aussieht.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Frage} & \textbf{HBase} & \textbf{Cassandra} \\
+\midrule
+Grundbild & eher mastergestuetzte Verwaltung von Regionen & peer-to-peer orientierte Knotenstruktur \\
+Typische Einordnung & eng im Hadoop-/HDFS-Umfeld verankert & stark auf Verteilung und Replikation ausgelegt \\
+Zugriffslogik & Row-Key-orientiert, Family-Konzept klar sichtbar & ebenfalls schluessel- und verteilungsorientiert \\
+Didaktischer Fokus in UE11 & Architekturidee und Modellpfad & Replikation, Verteilung und dezentrale Sicht \\
+\bottomrule
+\end{tabularx}
+\caption{UE11 braucht keinen Produktvergleich im Detail, sondern eine grobe Einordnung der Systembilder.}
+\end{table*}
+
+\section{Der Write Path und die LSM-Idee}
+Wide Column Stores werden haeufig auch deshalb gewaehlt, weil sie mit schreibintensiven Szenarien gut umgehen koennen. Als Hintergrundidee reicht in dieser UE das LSM-Prinzip. Neue Daten werden zunaechst schnell aufgenommen und spaeter geordnet zusammengefuehrt. Damit verschiebt sich ein Teil des Aufwands aus dem unmittelbaren Schreiben in spaetere Organisationsschritte. Fuer Studierende ist weniger die Implementation relevant als die Einsicht, dass dieses Modell besonders gut zu vielen laufenden Writes passen kann.
+
+Diese Idee erklaert zugleich, warum Wide Column Stores oft in Log-, Ereignis- oder Zeitreihenwelten auftauchen. Sie sind nicht einfach deswegen schnell, weil sie NoSQL sind, sondern weil das Datenmodell und der Write Path zu bestimmten Lastprofilen passen.
+
+\section{Typische Row-Key-Fehlmuster}
+Didaktisch lohnt sich in UE11 nicht nur der Blick auf gute Row Keys, sondern auch auf schlechte. Ein haeufiges Fehlmuster ist ein Schluessel, der fachlich zwar eindeutig ist, aber den dominanten Leseweg nicht stuetzt. Wenn etwa eine Sensor-ID ohne Zeitbezug genutzt wird, der Hauptzugriff aber \glqq alle Werte eines Sensors in einem Zeitraum\grqq\ lautet, entsteht oft ein unguenstiger oder schlecht segmentierbarer Zugriffspfad. Ein zweites Fehlmuster ist ein Schluessel, der zwar lesenahe ist, aber die Verteilung ueber Knoten schlecht unterstuetzt. Dann sammelt sich zu viel Last in einzelnen Bereichen.
+
+Fuer die Lehre ist dieser Punkt wichtig, weil Studierende dadurch sehen, dass Modellierungsfehler nicht erst bei exotischen Spezialfaellen beginnen. Schon eine vermeintlich plausible Schluesselwahl kann zu Hotspots, breiten Scans oder unguenstigen Writes fuehren. Gerade deshalb sollte der Row Key in Antworten immer begruendet und nicht nur genannt werden.
+
+\section{HBase und Cassandra grob einordnen}
+UE11 braucht keinen tiefen Produktkurs. Didaktisch reicht eine grobe Trennung der Architekturideen. HBase wird oft als eher mastergepraegtes System eingeordnet, das historisch eng mit HDFS und dem Hadoop-Umfeld verbunden ist. Cassandra wird eher als dezentrale, peer-to-peer orientierte Plattform verstanden, die Verteilung und Replikation stark in den Mittelpunkt stellt. Beide helfen, das Wide-Column-Prinzip praktisch zu verorten, aber die Vorlesung sollte hier nicht in Produktdetails abgleiten.
+
+Fuer Studierende ist der Vergleich vor allem dann hilfreich, wenn er die Modelllogik schaerft. Beide Systeme zeigen, dass das Konzept von Row Key, Column Families und vorbereiteten Zugriffspfaden tragend ist. Unterschiede in Architektur und Betrieb werden erst auf dieser Basis sinnvoll.
+
+\section{Abgrenzung zu Dokumenten und Tabellen}
+Eine weitere wichtige Denkbewegung in UE11 besteht in der Abgrenzung zu bereits bekannten Modellen. Gegenueber dem Dokumentmodell steht beim Wide Column Store weniger die fachliche Objektgrenze im Zentrum als die geordnete Schluessellogik. Ein Dokument fragt eher: Was gehoert als Einheit zusammen? Ein Wide Column Store fragt staerker: Welche Werte sollen entlang welcher Reihenfolge schnell gelesen werden? Gegenueber relationalen Tabellen faellt zudem auf, dass Uniformitaet an Bedeutung verliert. Nicht jede Zeile muss dieselbe Form haben, solange die Families und Keys den Zugriff sauber tragen.
+
+Diese Abgrenzung ist fuer Klausuren besonders hilfreich. Studierende muessen nicht nur Wide Column Stores positiv beschreiben, sondern auch sagen koennen, warum in einem gegebenen Szenario vielleicht eher ein Dokumentmodell oder ein relationales Schema naheliegt. Erst diese Gegenueberstellung macht die Einordnung belastbar.
+
+\section{Welche Denkbewegung UE11 trainiert}
+UE11 trainiert eine Modellierungsperspektive, die vom Zugriffspfad zur Datenstruktur fuehrt. Das ist didaktisch wichtig, weil viele Studierende zunaechst von der sichtbaren Datenform ausgehen und dann nach einer Technik suchen. Bei Wide Column Stores ist der Weg umgekehrt ergiebiger. Zuerst wird gefragt, welche Lesereihenfolge, welche Schreiblast und welche logischen Gruppen im Zugriff dominieren. Danach entstehen Row Key und Column Families als Folgerung.
+
+Wer diese Denkbewegung beherrscht, kann auch verwandte Szenarien besser einordnen. Ob Sensordaten, Logistikereignisse oder Maschinenmessungen: Entscheidend ist nicht die Oberflaeche der Daten, sondern die Reihenfolge, in der sie spaeter gebraucht werden.
+
+\section{Typische Fehlvorstellungen}
+Eine haeufige Fehlvorstellung lautet, ein Wide Column Store sei einfach eine Tabelle mit sehr vielen Spalten. Das greift zu kurz, weil damit die Ordnungs- und Zugriffsidee des Row Keys ausgeblendet wird. Ein zweites Fehlurteil setzt Wide Column Stores mit analytischen Column Stores gleich. Auch das ist didaktisch problematisch, weil beide unter \glqq column\grqq\ etwas Unterschiedliches verstehen. Ein drittes Fehlurteil besteht darin, den Row Key rein technisch zu sehen. In Wahrheit steckt in ihm bereits ein grosser Teil der fachlichen Modellentscheidung.
+
+Gerade diese Fehlvorstellungen sind fuer Klausurfragen produktiv. Wer sie sauber korrigieren kann, zeigt nicht nur Begriffswissen, sondern echtes Strukturverstaendnis.
+
+\section{Mini-Case: Sensoren und Logistikereignisse}
+Ein Sensorfall ist fuer UE11 ideal, weil viele Messwerte zu einem Objekt in zeitlicher Folge gelesen werden sollen. Ein aehnlich geeignetes Beispiel ist die Sendungsverfolgung eines Pakets. Wenn die typische Frage lautet, welche Ereignisse ein Paket in zeitlicher Reihenfolge durchlaufen hat, spricht viel fuer einen Row Key, der Paket und Zeit nah zusammenfuehrt. Genau hier zeigt sich der didaktische Wert von Wide Column Stores: Das Modell wird um den Zugriffspfad herum gebaut.
+
+Weniger passend waere das Modell dagegen dort, wo sehr viele spontane, relationale Kreuzabfragen ohne vorbereitete Reihenfolge dominieren. Dann wird sichtbar, dass Wide Column Stores eine Staerke haben, aber keinen universellen Ersatz fuer jedes andere Datenmodell darstellen.
+
+\section{Wie argumentiere ich in der Klausur?}
+Eine gute Klausurantwort zu Wide Column Stores beginnt nicht mit einem Produktnamen. Sie startet mit der Frage, welches Zugriffsmuster dominiert. Danach folgt die Modellierung des Row Keys. Erst im dritten Schritt wird erklaert, welche Column Families sinnvoll sind und warum bestimmte Werte gemeinsam oder getrennt gelesen werden. Diese Reihenfolge verhindert oberflaechliche Aussagen wie \glqq viele Spalten, also Wide Column Store\grqq.
+
+Beim Operator \textbf{erklaeren} sollte sichtbar werden, warum der Row Key den Zugriff fuehrt. Beim Operator \textbf{vergleichen} bietet sich die Abgrenzung zu Dokumenten, relationalen Tabellen oder HBase versus Cassandra an. Beim Operator \textbf{einordnen} hilft der Merksatz: Wide Column Stores passen dort, wo geordnete Schluesselbereiche und vorbereitete Zugriffspfade wertvoll sind.
+
+\section*{Zusammenfassung}
+Wide Column Stores organisieren Daten nicht primär um eine homogene Tabellenform, sondern um Row Key, Column Families und vorbereitete Zugriffspfade. Ihre Staerke liegt in breiten Zeilen, lueckenhaften Strukturen und lesenahem Zugriff entlang eines sinnvollen Schluessels. Der Row Key ist dabei die kritische Designentscheidung. HBase und Cassandra lassen sich als zwei unterschiedliche Architekturvarianten dieses Grundgedankens einordnen. Fuer die Klausur und fuer die Praxis gilt deshalb derselbe Startpunkt: Zuerst den dominanten Zugriff klaeren, dann das Modell ableiten.
+
+\end{document}

@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE17}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} Object Stores als zweite dominante Speicherform moderner Datenplattformen verstaendlich machen, ohne sie als blosses Cloud-Dateisystem zu rahmen.\\
+\textbf{Leitfrage:} Was macht Object Stores so skalierbar und preiswert?
+
+\section*{Einordnung in den Block}
+UE17 folgt auf die HDFS-Linie und erweitert den Block um die heute in vielen Architekturen wichtigere Speicherform. Didaktisch ist das ein sensibler Punkt: Studierende haben nach UE14 bis UE16 oft noch ein starkes Dateisystembild im Kopf. UE17 muss genau dieses Bild aufbrechen und zeigen, dass ein Object Store bewusst einfacher modelliert ist und gerade deshalb sehr gut skaliert.
+
+\section*{Roter Faden}
+Beginnen Sie mit einem Data-Lake-Szenario fuer grosse Rohdaten. Darauf folgt das Grundmodell mit Bucket, Objekt und Metadaten. Im Mittelteil kommt die API-Logik mit PUT, GET, LIST und DELETE. Die Interaktion zur Operationszuordnung soll die API als praktische Denkhilfe stabilisieren. Im Schlussteil werden Durability, Verfuegbarkeit, Kosten und typische Use Cases eingeordnet.
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item 0--5 Min: Einstieg ueber Data-Lake-Szenario
+  \item 5--15 Min: Objektmodell und flacher Namespace
+  \item 15--25 Min: API-Logik und Zugriff
+  \item 25--33 Min: Interaktion zur Zuordnung der Operationen
+  \item 33--40 Min: Durability, Verfuegbarkeit, Kosten
+  \item 40--45 Min: Transfer und Wissenssicherung
+\end{itemize}
+
+\section*{Was unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item Ein Object Store arbeitet mit Buckets, Objekten und Metadaten.
+  \item Der Namespace ist flach; Schluessel erzeugen nur eine logische Ordnung.
+  \item PUT, GET, LIST und DELETE tragen die Grundlogik des Zugriffs.
+  \item Durability und Verfuegbarkeit sind nicht dasselbe.
+\end{itemize}
+
+\section*{Didaktische Stolperstellen}
+\textbf{Stolperstelle 1:} Bucket wird als normaler Ordner verstanden.\\
+\textbf{Hinweis:} Betonen Sie, dass der Bucket ein logischer Namensraum ist und keine tiefe Verzeichnissemantik mitbringt.
+
+\textbf{Stolperstelle 2:} Object Store wird einfach als Cloud-Dateisystem bezeichnet.\\
+\textbf{Hinweis:} Stellen Sie bewusst den Unterschied zwischen Dateiillusion und Objektlogik heraus.
+
+\textbf{Stolperstelle 3:} Durability wird mit Verfuegbarkeit verwechselt.\\
+\textbf{Hinweis:} Lassen Sie die Begriffe mit einfachen Fragen kontrastieren: Geht etwas verloren? Ist der Dienst gerade erreichbar?
+
+\section*{Erwartbare Rueckfragen}
+\textbf{Warum ist LIST oft besonders wichtig?}\\
+Antwortlogik: Weil Plattformen und Data-Lakes nicht nur einzelne Schluessel kennen, sondern auch Namensraeume durchsuchen muessen.
+
+\textbf{Warum ist ein flacher Namespace skalierungsfreundlich?}\\
+Antwortlogik: Weil weniger komplexe Dateisystemsemantik getragen werden muss.
+
+\textbf{Ist ein Object Store fuer interaktive Dateibearbeitung gedacht?}\\
+Antwortlogik: Eher nicht. Seine Staerke liegt in Plattformspeicher, grossen Objekten und klarer API-Logik.
+
+\section*{Interaktion: Erwartungshorizont}
+Bei der Zuordnungsaufgabe sollte jede Entscheidung kurz begruendet werden. Wenn Studierende zum Beispiel LIST fuer einen Einzelschluesselzugriff waehlen, nutzen Sie das als Anlass, die Schluesselorientierung des Modells noch einmal schaerfer zu erklaeren.
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Hero-Folie:} \glqq Ein Object Store ist stark, weil er weniger Dateiillusion und mehr Plattformlogik mitbringt.\grqq
+
+\textbf{Objektmodell:} \glqq Gespeichert wird nicht einfach eine Datei, sondern eine Einheit aus Inhalt, Schluessel und Metadaten.\grqq
+
+\textbf{API-Folie:} \glqq Das Modell ist klein, aber fuer sehr viele Plattformaufgaben ausreichend.\grqq
+
+\textbf{Durability und Verfuegbarkeit:} \glqq Diese Begriffe klingen aehnlich, beantworten aber unterschiedliche Fragen.\grqq
+
+\section*{Hinweise fuer Uebergaenge}
+Der Uebergang aus UE16 kann lauten: \glqq HDFS haben wir als leistungsstarken Dateisystemansatz gesehen. Jetzt betrachten wir eine Speicherform, die noch deutlicher als Plattformspeicher gedacht ist.\grqq Der Uebergang zu UE18 sollte bereits andeuten, dass nun die eigentliche Vergleichs- und Entscheidungsfrage folgt.
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Verstaendnis zeigt sich daran, dass Studierende nicht mehr in erster Linie von Ordnern und Dateien sprechen, sondern von Objekten, Schluesseln, Metadaten und API-Operationen. Ein Warnsignal ist, wenn der Object Store nur als Speicherort in der Cloud beschrieben wird, ohne dass sein anderes Modell sichtbar wird.
+
+\section*{Kuerzungsoptionen}
+Wenn Zeit fehlt, kuerzen Sie zuerst den Teil zu Kosten und danach die ausfuehrlichere LIST-Diskussion. Nicht kuerzen sollten Sie das Objektmodell, die API-Logik, die Interaktion und die Wissenssicherung.
+
+\section*{Typische Fehlvorstellungen}
+\begin{itemize}[leftmargin=*]
+  \item Ein Bucket sei einfach ein Ordner.
+  \item Ein Object Store sei nur ein Dateisystem im Rechenzentrum eines Cloud-Anbieters.
+  \item Hohe Durability bedeute automatisch maximale Verfuegbarkeit.
+  \item LIST sei nur eine harmlose Nebensache.
+\end{itemize}
+
+\section*{Diskussionsmanagement}
+Wenn Diskussionen zu schnell in Produktnamen oder konkrete Anbieter-Features kippen, holen Sie sie mit der Rueckfrage zurueck: \glqq Welche Modellidee steckt dahinter?\grqq Diese Rueckfrage haelt die UE auf der konzeptionellen Ebene, die fuer den Kurs entscheidend ist.
+
+\end{document}

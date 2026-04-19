@@ -1,0 +1,495 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../../templates/slides/beamer_preamble.tex}
+
+\title[UE02: Daten und Zugriffsmuster]{UE02: Daten, Workloads und Zugriffsmuster}
+\subtitle[Block A]{Block A · Orientierung und Fundament}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Titel, Einordnung, Leitfrage}
+  \begin{block}{Leitfrage}
+    Wie bestimmen Datenform und Zugriffsmuster die Speicherwahl?
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{itemize}
+      \item UE02 vertieft die Kurslogik aus UE01.
+      \item Die Entscheidung beginnt bei Nutzung, nicht bei Produktnamen.
+      \item Drei Ebenen greifen ineinander: Datenform, Zugriff, Speicherlogik.
+    \end{itemize}
+    \column{0.38\textwidth}
+    \begin{exampleblock}{Klausurrelevanz}
+      Mittel: Grundlage für spätere Architekturentscheidungen.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Lernziele}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Beschreiben}
+      Datenformen gegeneinander abgrenzen
+    \end{block}
+    \begin{block}{Zuordnen}
+      Zugriffsmuster zu Workloads verbinden
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Analysieren}
+      Folgen von OLTP und OLAP für Storage bewerten
+    \end{block}
+    \begin{block}{Benennen}
+      typische Skalierungstreiber identifizieren
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Einstieg: Zwei Datenwelten in einem System}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Orders}
+      \begin{itemize}
+        \item 800 Bestellungen pro Minute
+        \item kleine Writes, Updates, hohe Korrektheit
+        \item feste Tabellenstruktur
+      \end{itemize}
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Clickstream}
+      \begin{itemize}
+        \item 2 Mio. Events pro Minute
+        \item append-only, Analyse später
+        \item wechselnde JSON-Felder
+      \end{itemize}
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \vspace*{2.3cm}
+  \begin{center}
+    {\fontsize{30}{34}\selectfont\bfseries\color{white}Die Entscheidung beginnt nicht beim Produktnamen.\par}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Warum falsche Speicherwahl teuer wird}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{Symptom}
+      Latenzspitzen bei Live-Abfragen
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Symptom}
+      teure Vollscans
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Symptom}
+      Kosten wachsen schneller als Datenvolumen
+    \end{alertblock}
+  \end{columns}
+  \vspace{0.35cm}
+  \begin{exampleblock}{Ursache}
+    Häufig nicht das falsche Tool, sondern eine Speicherwahl ohne klares Zugriffsprofil.
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+    \fill[BDSGold] (current page.west) rectangle ([xshift=1.0cm]current page.east);
+    \fill[white] ([xshift=1.2cm,yshift=-1.4cm]current page.north west) rectangle ([xshift=6.2cm,yshift=-1.08cm]current page.north west);
+  \end{tikzpicture}
+  \vspace*{1.7cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.72\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}Datenformen\par}
+    \vspace{0.35cm}
+    {\Large\color{white!85}Struktur ist nicht neutral.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{Drei Datenformen, drei Anforderungen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.32\textwidth}
+    \begin{block}{Tabellarisch}
+      feste Spalten, klare Beziehungen, hohe Schema-Stabilität
+    \end{block}
+    \column{0.32\textwidth}
+    \begin{block}{Semi-strukturiert}
+      variable Felder, JSON-Dokumente, optionale Attribute
+    \end{block}
+    \column{0.32\textwidth}
+    \begin{block}{Unstrukturiert}
+      Bilder, Audio, Video, Fokus auf Metadaten
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Datenformen und Speicherfolgen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Tabellarisch}
+      \textbf{Beispiel}\\Bestellungen, Buchungen
+
+      \vspace{0.2cm}
+      \textbf{Folge}\\Schema, Indizes, Transaktionslogik
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Semi-strukturiert}
+      \textbf{Beispiel}\\Events, Logs, Kataloge
+
+      \vspace{0.2cm}
+      \textbf{Folge}\\flexible Struktur, selektive Indizes
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Unstrukturiert}
+      \textbf{Beispiel}\\Bilder, Audio, Archive
+
+      \vspace{0.2cm}
+      \textbf{Folge}\\Objektablage plus Metadaten
+    \end{block}
+  \end{columns}
+\end{frame}
+
+% Reservefolie bei Zeitknappheit: Mini-Case ShopNow
+\begin{frame}{Mini-Case: ShopNow als Dateninventar}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Orders}
+      50 GB/Tag\\kleine, kritische Updates
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Events}
+      1.4 TB/Tag\\kontinuierliche Eventflut
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Media}
+      6 TB/Tag\\große Objekte, selten verändert
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSInk] (current page.south west) rectangle (current page.north east);
+    \fill[BDSTeal] (current page.south west) rectangle ([xshift=2.2cm]current page.north west);
+    \fill[BDSGold] ([xshift=-1.4cm,yshift=-1.0cm]current page.north east) rectangle ([xshift=-0.7cm,yshift=-5.2cm]current page.north east);
+  \end{tikzpicture}
+  \vspace*{1.7cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.74\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}Zugriffsmuster\par}
+    \vspace{0.35cm}
+    {\Large\color{white!86}Nutzung schlägt bloßes Format.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \vspace*{1.15cm}
+  \hspace*{1.0cm}
+  \begin{minipage}{0.78\textwidth}
+    {\fontsize{25}{29}\selectfont\bfseries\color{white}Zugriffsmuster\par}
+    \vspace{0.35cm}
+    {\large\color{white!82}Vier Muster prägen spätere Speicherentscheidungen.\par}
+    \vspace{0.65cm}
+    \begin{columns}[T,onlytextwidth]
+      \column{0.48\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,sep=0.30cm,rounded=true,center,shadow=true]{block body}
+        {\Large\color{BDSBlue}\bfseries Point Lookup\par}
+        \vspace{0.12cm}
+        {\small\color{BDSInk}präzise Antwort\\ein Schlüssel, wenig Daten}
+      \end{beamercolorbox}
+      \vspace{0.18cm}
+      \begin{beamercolorbox}[wd=\linewidth,sep=0.30cm,rounded=true,center,shadow=true]{block body}
+        {\Large\color{BDSGold}\bfseries Range Scan\par}
+        \vspace{0.12cm}
+        {\small\color{BDSInk}Bereiche lesen\\Ordnung wird teuer}
+      \end{beamercolorbox}
+      \column{0.48\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,sep=0.30cm,rounded=true,center,shadow=true]{block body}
+        {\Large\color{BDSTeal}\bfseries Append\par}
+        \vspace{0.12cm}
+        {\small\color{BDSInk}schnelles Schreiben\\kontinuierliche Ereignisse}
+      \end{beamercolorbox}
+      \vspace{0.18cm}
+      \begin{beamercolorbox}[wd=\linewidth,sep=0.30cm,rounded=true,center,shadow=true]{block body}
+        {\Large\color{BDSNavy}\bfseries Batch Read\par}
+        \vspace{0.12cm}
+        {\small\color{BDSInk}große Lesejobs\\Durchsatz vor Sofortreaktion}
+      \end{beamercolorbox}
+    \end{columns}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{Visualisierung: Zugriffsmuster als Kostenprofil}
+  \begin{center}
+    \begin{tikzpicture}[x=0.92cm,y=0.82cm,>=Latex]
+      \draw[->,line width=2.2pt,BDSInk] (0.9,1.0) -- (10.0,1.0) node[below right,font=\small\bfseries,text=BDSInk] {Zugriffstyp};
+      \draw[->,line width=2.2pt,BDSInk] (0.9,1.0) -- (0.9,5.0) node[above left,font=\small\bfseries,text=BDSInk] {Aufwand};
+      \draw[BDSInk!65,line width=1.2pt] (1.4,1.9) -- (9.5,1.9);
+      \draw[BDSInk!65,line width=1.2pt] (1.4,2.8) -- (9.5,2.8);
+      \draw[BDSInk!65,line width=1.2pt] (1.4,3.7) -- (9.5,3.7);
+      \node[font=\scriptsize\bfseries\color{BDSInk}] at (0.35,1.9) {niedrig};
+      \node[font=\scriptsize\bfseries\color{BDSInk}] at (0.35,2.8) {mittel};
+      \node[font=\scriptsize\bfseries\color{BDSInk}] at (0.35,3.7) {hoch};
+
+      \filldraw[fill=BDSBlue,draw=BDSInk,line width=1.5pt] (1.6,1.0) rectangle (2.8,2.0);
+      \filldraw[fill=BDSGold,draw=BDSInk,line width=1.5pt] (3.8,1.0) rectangle (5.0,3.9);
+      \filldraw[fill=BDSTeal,draw=BDSInk,line width=1.5pt] (6.0,1.0) rectangle (7.2,1.7);
+      \filldraw[fill=BDSNavy,draw=BDSInk,line width=1.5pt] (8.2,1.0) rectangle (9.4,4.3);
+
+      \node[font=\scriptsize\bfseries\color{BDSInk},align=center] at (2.2,0.45) {Point\\Lookup};
+      \node[font=\scriptsize\bfseries\color{BDSInk},align=center] at (4.4,0.45) {Range\\Scan};
+      \node[font=\scriptsize\bfseries\color{BDSInk},align=center] at (6.6,0.45) {Append};
+      \node[font=\scriptsize\bfseries\color{BDSInk},align=center] at (8.8,0.45) {Batch\\Read};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{ShopNow: Dominante Zugriffe sichtbar machen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.33\textwidth}
+    \begin{block}{Orders}
+      Point Lookups + Updates
+    \end{block}
+    \column{0.33\textwidth}
+    \begin{block}{Events}
+      Append + spätere Range Scans
+    \end{block}
+    \column{0.33\textwidth}
+    \begin{block}{Media}
+      große Objekt-Reads
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Datenform $\rightarrow$ Zugriff $\rightarrow$ Speicher}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.28\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,sep=0.42cm,rounded=true,center,shadow=true]{block title}
+      {\Large\color{white}\bfseries Datenform\par}
+      \vspace{0.25cm}
+      {\normalsize\color{white}Tabelle\\[0.12cm]Dokument\\[0.12cm]Objekt}
+    \end{beamercolorbox}
+
+    \column{0.08\textwidth}
+    \begin{center}
+      {\fontsize{24}{24}\selectfont\color{BDSInk}\bfseries\(\rightarrow\)}
+    \end{center}
+
+    \column{0.28\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,sep=0.42cm,rounded=true,center,shadow=true]{block body}
+      {\Large\color{BDSBlue}\bfseries Zugriff\par}
+      \vspace{0.25cm}
+      {\normalsize\color{BDSInk}Lookup\\[0.12cm]Scan\\[0.12cm]Append}
+    \end{beamercolorbox}
+
+    \column{0.08\textwidth}
+    \begin{center}
+      {\fontsize{24}{24}\selectfont\color{BDSInk}\bfseries\(\rightarrow\)}
+    \end{center}
+
+    \column{0.28\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,sep=0.42cm,rounded=true,center,shadow=true]{block body}
+      {\Large\color{BDSTeal}\bfseries Speicher\par}
+      \vspace{0.25cm}
+      {\normalsize\color{BDSInk}DBMS\\[0.12cm]Scan-Store\\[0.12cm]Object / DFS}
+    \end{beamercolorbox}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSSand] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \vspace*{2.3cm}
+  \begin{center}
+    {\fontsize{28}{32}\selectfont\bfseries\color{BDSNavy}Zugriff dominiert die Auswahl.\par}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Interaktion: Zugriffsmuster zuordnen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{exampleblock}{Arbeitsauftrag}
+      Ordnen Sie jedem Szenario das dominante Zugriffsmuster zu und begründen Sie die Wahl knapp.
+    \end{exampleblock}
+    \begin{enumerate}
+      \item Live-Preisabfrage im Webshop
+      \item Tagesreport mit Aggregationen
+      \item Sensorwerte, ein Event pro Sekunde
+      \item Bildarchiv mit gelegentlichen Downloads
+    \end{enumerate}
+    \column{0.36\textwidth}
+    \begin{alertblock}{Zeitformat}
+      3 Minuten Einzelarbeit\\
+      3 Minuten Auswertung
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Auswertung der Interaktion}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{1 / 2}
+      Live-Preisabfrage $\rightarrow$ Point Lookup\\
+      Tagesreport $\rightarrow$ Batch Read / Range Scan
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{3 / 4}
+      Sensorwerte $\rightarrow$ Append plus spätere Range Scans\\
+      Bildarchiv $\rightarrow$ Object Read
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSSand] (current page.south west) rectangle (current page.north east);
+    \fill[BDSWarn] (current page.west) rectangle ([xshift=2.0cm]current page.east);
+    \fill[BDSNavy] ([xshift=-1.2cm,yshift=-1.1cm]current page.north east) rectangle ([xshift=-0.5cm,yshift=-5.0cm]current page.north east);
+  \end{tikzpicture}
+  \vspace*{1.7cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.72\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}Workloads\par}
+    \vspace{0.35cm}
+    {\Large\color{white!88}Zielkonflikte sichtbar machen.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{Workload-Achsen im Überblick}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{OLTP vs. OLAP}
+      \textbf{OLTP}\\kurze Antwortzeiten, konsistente Updates
+
+      \vspace{0.2cm}
+      \textbf{OLAP}\\Scans, Aggregationen, Durchsatz
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Batch vs. Streaming}
+      \textbf{Batch}\\geplante Läufe, große Volumina
+
+      \vspace{0.2cm}
+      \textbf{Streaming}\\kontinuierliche Verarbeitung, geringe Latenz
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Vergleich: Welche Speicherlogik passt wozu?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{OLTP / OLAP}
+      OLTP + Point Lookup $\rightarrow$ transaktionales DBMS\\
+      OLAP + Range Scan $\rightarrow$ scanfreundliche Ablage
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Append / Objekte}
+      Append + spätere Auswertung $\rightarrow$ DFS oder Object Store\\
+      große Objekte $\rightarrow$ Object Store
+    \end{block}
+  \end{columns}
+\end{frame}
+
+% Reservefolie bei Zeitknappheit: Typische Fehlvorstellungen
+\begin{frame}{Typische Fehlvorstellungen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{Fehler 1}
+      Datenform und Zugriffsmuster seien identisch.
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Fehler 2}
+      OLAP bedeute nur Reporting-Software.
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Fehler 3}
+      Ein schneller Speicher löse eine ungeeignete Datenorganisation.
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+    \fill[BDSGold] (current page.south west) rectangle ([xshift=0.25cm]current page.north east);
+  \end{tikzpicture}
+  \vspace*{0.9cm}
+  \hspace*{1.0cm}
+  \begin{minipage}{0.84\textwidth}
+    {\fontsize{27}{31}\selectfont\bfseries\color{white}Entscheidungslogik\par}
+    \vspace{0.35cm}
+    {\Large\color{white!82}Erst fragen. Dann auswählen.\par}
+    \vspace{0.7cm}
+    \begin{columns}[c,onlytextwidth]
+      \column{0.29\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,sep=0.30cm,rounded=true,center,shadow=true]{block body}
+        {\Large\bfseries 1\par}
+        \vspace{0.18cm}
+        {\normalsize\bfseries Welche Datenform\\liegt vor?}
+      \end{beamercolorbox}
+      \column{0.06\textwidth}
+      \begin{center}
+        {\fontsize{22}{22}\selectfont\color{white}\bfseries\(\rightarrow\)}
+      \end{center}
+      \column{0.29\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,sep=0.30cm,rounded=true,center,shadow=true]{block body}
+        {\Large\bfseries 2\par}
+        \vspace{0.18cm}
+        {\normalsize\bfseries Welches Zugriffsmuster\\dominiert?}
+      \end{beamercolorbox}
+      \column{0.06\textwidth}
+      \begin{center}
+        {\fontsize{22}{22}\selectfont\color{white}\bfseries\(\rightarrow\)}
+      \end{center}
+      \column{0.29\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,sep=0.30cm,rounded=true,center,shadow=true]{block body}
+        {\Large\bfseries 3\par}
+        \vspace{0.18cm}
+        {\normalsize\bfseries Welche Speicherlogik\\passt wirtschaftlich?}
+      \end{beamercolorbox}
+    \end{columns}
+  \end{minipage}
+\end{frame}
+
+% Reservefolie bei Zeitknappheit: Transferfolie Neues Szenario
+\begin{frame}{Transferfolie: Neues Szenario}
+  \begin{block}{Smart City}
+    \begin{itemize}
+      \item 30\,000 Sensoren, alle fünf Sekunden ein Event
+      \item Dashboards in Minuten, nicht in Millisekunden
+      \item Langzeitarchiv für Forschung und Audits
+    \end{itemize}
+  \end{block}
+  \vspace{0.3cm}
+  \textbf{Frage:} Welche Speicherlogik passt hier zuerst und warum?
+\end{frame}
+
+\begin{frame}{Wissenssicherung}
+  \begin{alertblock}{3--2--1-Rückblick}
+    \begin{itemize}
+      \item 3 Begriffe: Datenform, Zugriffsmuster, Speicherlogik
+      \item 2 Unterschiede: OLTP vs. OLAP
+      \item 1 Entscheidung: Welche Speicherlogik passt für Event-Logs?
+    \end{itemize}
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Ausblick}
+  UE03 baut auf genau dieser Logik auf: Wenn Zugriffsmuster feststehen, stellt sich die Frage,
+  wie Partitionierung und Verteilung Last und Datenmenge tragfähig machen.
+\end{frame}
+
+\end{document}

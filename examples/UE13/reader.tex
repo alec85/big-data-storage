@@ -1,0 +1,139 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE13: NoSQL-Vergleich und Use Cases}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Welcher NoSQL-Typ passt zu welchem Problem?\\
+\textbf{Einordnung:} Abschluss-UE von Block C; Verdichtung von UE09 bis UE12 auf eine Auswahl- und Vergleichslogik
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen NoSQL-Typen vergleichend darstellen. (Bloom: Vergleichen)
+  \item Die Studierenden koennen eine Use-Case-Entscheidung begruenden. (Bloom: Anwenden)
+  \item Die Studierenden koennen Trade-offs knapp zusammenfassen. (Bloom: Einordnen)
+\end{itemize}
+
+\section{Warum UE13 mehr ist als Wiederholung}
+\coretag\\
+Nach mehreren Vertiefungs-UEs zu einzelnen NoSQL-Typen liegt es nahe, den Stoff einfach nebeneinander zu stellen: Key-Value, Document, Wide Column und Graph. Didaktisch waere das aber zu wenig. UE13 soll gerade nicht nur Begriffe wiederholen, sondern eine Entscheidungslogik aufbauen. Die zentrale Frage lautet deshalb: Welcher Typ passt zu welcher Zugriffswelt, und warum? Erst aus dieser Perspektive entsteht ein Vergleich, der fuer Klausur und Praxis wirklich nutzbar ist.
+
+Die wichtigste Einsicht dieser UE lautet, dass es kein allgemein bestes NoSQL-Modell gibt. Jedes Modell setzt andere Schwerpunkte. Key-Value vereinfacht den Zugriff ueber Schluessel. Document Stores staerken die fachliche Einheit. Wide Column Stores gewinnen ueber Row Key und geordnete Bereiche. Graphmodelle werden dort stark, wo Beziehungen selbst das Fachobjekt bilden. UE13 trainiert damit die Faehigkeit, nicht vom Etikett eines Systems auszugehen, sondern vom dominanten Workload.
+
+\section{Ein Vergleichsrahmen statt einer losen Sammlung}
+Vergleich wird erst dann tragfaehig, wenn die Kriterien klar sind. In UE13 genuegen dafuer vier Fragen: Wie sieht das Datenmodell aus? Welche Abfragen sind natuerlich? Welche Konsistenz- und Replikationslogik ist typisch? Wodurch skaliert der Typ besonders gut? Diese vier Fragen verhindern, dass die Modelle nur ueber Produktnamen oder vage Vorteile beschrieben werden.
+
+Gerade im Vergleich von NoSQL-Typen ist dieser Rahmen wichtig. Viele Fehlentscheidungen entstehen nicht durch fehlendes Detailwissen, sondern durch eine zu oberflaechliche Fragestellung. Wer etwa nur nach \glqq flexibel\grqq\ oder \glqq schnell\grqq\ fragt, landet rasch bei unbrauchbaren Pauschalaussagen. Erst wenn das Zugriffsmuster, der Umfang der Beziehungen und die Art der Fachobjekte sichtbar werden, laesst sich eine belastbare Zuordnung begruenden.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Typ} & \textbf{Natuerliche Staerke} & \textbf{Leitfrage} & \textbf{Typische Grenze} \\
+\midrule
+Key-Value & sehr schneller Zugriff pro Schluessel & Ist der Key bereits die Antwort? & komplexe Struktur bleibt ausserhalb des Modells \\
+Document & fachliche Einheit lesen und schreiben & Was gehoert als Objekt zusammen? & Querbeziehungen werden aufwendig \\
+Wide Column & geordnete Bereiche und grosse Tabellen & Welcher Row Key traegt den Zugriff? & spontane Kreuzabfragen sind schwierig \\
+Graph & Beziehungen, Pfade, Nachbarschaften & Welche Kanten sind das Fachobjekt? & einfache Objektwelten brauchen oft kein Graphmodell \\
+\bottomrule
+\end{tabularx}
+\caption{NoSQL-Typen sollten ueber Staerken, Leitfragen und Grenzen verglichen werden.}
+\end{table*}
+
+\section{Die Typen in einer sauberen Gegenueberstellung}
+Key-Value Stores sind stark, wenn ein eindeutiger Schluessel schnell zum gesuchten Wert fuehren soll. Das Modell ist bewusst schmal. Seine Staerke liegt gerade darin, dass die Schluesselwahl den Zugriff fast vollstaendig traegt. Schwach wird es dort, wo der Datenwert selbst reich strukturiert ausgewertet werden muss oder wo Beziehungen zwischen mehreren Einheiten den eigentlichen Fachkern bilden.
+
+Document Stores sind stark, wenn Daten als zusammengehoerende Einheit gelesen und geschrieben werden. Produktkataloge, Profile oder Auftragsobjekte sind klassische Beispiele. Ihre Staerke liegt in der Verbindung von fachlicher Einheit und Zugriffseinheit. Grenzen treten auf, wenn viele Beziehungen quer zu diesen Einheiten gepflegt werden muessen oder wenn globale Konsistenzpfade komplex werden.
+
+Wide Column Stores gewinnen dort, wo Row Key und Zugriffspfad die Hauptrolle spielen. Zeitreihen, Logdaten oder andere geordnete Bereiche profitieren davon, dass viele zusammenhaengende Werte effizient gelesen werden koennen. Das Modell ist aber sensibel gegen eine schlechte Schluesselwahl. Genau deshalb ist der Row Key hier nicht nur Technik, sondern bereits ein Modellurteil.
+
+Graphmodelle sind schliesslich stark, wenn Beziehungen, Kanten und Pfade das eigentliche Erkenntnisinteresse tragen. Empfehlungssysteme, soziale Netze oder Betrugsmuster sind typische Felder. Ein Graphmodell ist nicht schon deshalb sinnvoll, weil irgendwo Beziehungen existieren. Sinnvoll wird es dann, wenn Nachbarschaften und Traversierungen haeufiger gebraucht werden als reine Objektzugriffe.
+
+\section{Use Cases begruenden statt nur zuordnen}
+Ein typischer Fehler in Klausuren und in Diskussionen besteht darin, einen Use Case nur einem Typen zuzuschreiben, ohne die Begruendung mitzuliefern. UE13 soll genau hier ansetzen. Eine gute Entscheidung beginnt nicht mit dem Datenbanknamen, sondern mit dem Zugriff. Welche Frage wird regelmaessig gestellt? Welche Einheit wird gemeinsam gelesen? Welche Beziehungen muessen verfolgt werden? Welche Ordnung entscheidet ueber Leistung?
+
+Ein Sensorzeitreihenfall passt haeufig gut zu Wide Column Stores, weil Row Key und Bereichszugriff das Leseverhalten klar praegen. Ein Produktkatalog passt haeufig gut zu Dokumenten, weil Attribute variieren und das Produkt als Einheit gelesen wird. Ein Session Store passt oft gut zu Key-Value, weil der Schluessel den Zugriff vollstaendig fuehrt. Ein soziales Netz mit Empfehlungspfaden deutet eher in Richtung Graph. Genau diese Formulierung ist wichtig: \glqq haeufig gut\grqq\ statt \glqq immer richtig\grqq. Die Begruendung bleibt entscheidend.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=black!85,line width=1.5pt,fill=blue!75!black,text=white,rounded corners=7pt,minimum width=2.5cm,minimum height=0.95cm,font=\bfseries] at (1.5,0) {Workload};
+  \node[draw=black!85,line width=1.5pt,fill=teal!70!black,text=white,rounded corners=7pt,minimum width=2.5cm,minimum height=0.95cm,font=\bfseries] at (5.0,0) {Typ};
+  \node[draw=black!85,line width=1.5pt,fill=orange!85!black,text=white,rounded corners=7pt,minimum width=2.8cm,minimum height=0.95cm,font=\bfseries] at (8.8,0) {Modellskizze};
+  \draw[->,line width=1.6pt,black!85] (2.8,0) -- (3.7,0);
+  \draw[->,line width=1.6pt,black!85] (6.3,0) -- (7.2,0);
+\end{tikzpicture}
+\caption{Die Denkbewegung von UE13: zuerst Workload, dann Typ, dann Modellskizze.}
+\end{figure*}
+
+\section{Warum derselbe Fachbereich mehr als einen Typ brauchen kann}
+Besonders wichtig ist in UE13 die Einsicht, dass eine reale Architektur nicht auf genau einen Typ festgelegt sein muss. Ein Streaming-Dienst kann Profile als Dokumente organisieren, Nutzungsereignisse in geordneten Strukturen ablegen und Beziehungen zwischen Inhalten oder Nutzern in einem Graphen analysieren. Wer NoSQL-Typen nur exklusiv denkt, verfehlt oft die eigentliche Architekturfrage.
+
+Das bedeutet nicht, dass Multi-Model-Architekturen automatisch besser waeren. Sie erzeugen auch Integrations- und Betriebsaufwand. Didaktisch nuetzlich ist hier aber die Grundidee, dass Typen Antworten auf Zugriffswelten sind. Wenn eine Fachwelt mehrere deutlich unterschiedliche Zugriffswelten besitzt, kann auch mehr als ein Modell plausibel sein.
+
+\section{Mini-Case: Eine Lernplattform als Vergleichsraum}
+Eine digitale Lernplattform eignet sich gut, um die Vergleichslogik von UE13 zu verdichten. Auf den ersten Blick scheint es sich um eine einheitliche Fachwelt zu handeln: Kurse, Studierende, Aufgaben, Abgaben und Aktivitaetsdaten gehoeren alle zum selben System. Fuer die Speicherentscheidung reicht diese Beobachtung jedoch nicht. Entscheidend ist, welche Fragen regelmaessig an die Daten gestellt werden und welche Einheiten dabei gemeinsam gelesen oder geschrieben werden.
+
+Die Kursbeschreibung mit Modulen, Terminen und Materialien passt oft gut in eine dokumentenartige Sicht. Ein Kurs wird als zusammenhaengende Einheit gelesen, bearbeitet und versioniert. Aktivitaetsereignisse wie Seitenaufrufe oder Bearbeitungszeiten verhalten sich dagegen anders. Sie entstehen in grosser Zahl, werden haeufig sequentiell ausgewertet und sollen nach Nutzer, Kurs oder Zeitfenster geordnet untersucht werden. Hier zeigt sich eine naeher an Bereichen und Schluesseln orientierte Logik. Beziehungen zwischen Studierenden, Gruppen, empfangenen Empfehlungen oder gemeinsam bearbeiteten Inhalten koennen schliesslich eine graphartige Perspektive sinnvoll machen, wenn gerade Nachbarschaften und Pfade ausgewertet werden sollen.
+
+Der Mini-Case zeigt, warum die Frage nach dem \glqq richtigen\grqq\ NoSQL-Typen oft zu grob ist. Fachlich wichtiger ist die Abfolge von drei Schritten: erstens die dominanten Fragen identifizieren, zweitens daraus die natuerliche Zugriffseinheit ableiten und drittens den Typ waehlen, dessen Modell diese Zugriffseinheit am besten traegt. Genau diese Denkschritte sind klausurrelevant, weil sie eine begruendete Einordnung ermoeglichen statt einer blossen Aufzaehlung.
+
+\section{Warum Fehlwahl teuer wird}
+Die Entscheidung fuer einen unpassenden NoSQL-Typ faellt haeufig nicht sofort auf. Viele Systeme lassen sich technisch zunaechst trotzdem umsetzen. Die Probleme zeigen sich spaeter im Betrieb: Abfragen werden umstaendlich, Daten muessen redundant abgelegt werden, Konsistenzpfade werden unklar oder Performanceziele lassen sich nur mit zusaetzlicher Komplexitaet halten. Didaktisch ist dieser Punkt wichtig, weil Studierende sonst annehmen koennten, die Typwahl sei vor allem eine Geschmacksfrage.
+
+Wer etwa ein stark beziehungsgetriebenes Problem in einem Modell abbildet, das primaer auf isolierte Objekte ausgerichtet ist, muss Traversierungen kuenstlich nachbauen. Umgekehrt wird ein einfaches, schluesselgetragenes Problem unnoetig schwer, wenn dafuer ein reiches Beziehungsmodell eingefuehrt wird. Fehlwahl bedeutet daher nicht nur \glqq etwas weniger elegant\grqq, sondern kann direkte Folgen fuer Antwortzeiten, Modellklarheit und Betriebsaufwand haben. Gerade fuer die Klausur lohnt sich deshalb ein argumentativer Satz wie: \glqq Dieses Modell ist hier unguenstig, weil der dominante Zugriff nicht natuerlich getragen wird.\grqq
+
+\section{Vergleich heisst auch Grenzen einordnen}
+Didaktisch stark wird UE13 erst dann, wenn nicht nur Staerken, sondern auch Grenzen sichtbar werden. Ein Vergleich verliert an Wert, wenn jeder Typ nur ueber positive Schlagworte beschrieben wird. Fachlich sauberer ist die Frage: Unter welchen Bedingungen kippt eine sinnvolle Modellwahl in Mehrarbeit? Genau hier trennt sich oberflaechliches Begriffslernen von tragfaehigem Verstaendnis.
+
+Bei Key-Value Stores ist die Grenze nicht Geschwindigkeit, sondern Struktur. Solange der Schluessel die Fachfrage schon weitgehend beantwortet, bleibt das Modell elegant. Sobald komplexe Auswertungen innerhalb der Werte oder ueber mehrere Werte hinweg dominieren, muessen Hilfsstrukturen ausserhalb des eigentlichen Modells entstehen. Bei Dokumenten ist die Grenze oft dort erreicht, wo starke Querbeziehungen oder globale Konsistenzbezuge wichtiger werden als die fachliche Einheit eines einzelnen Objekts. Wide Column Stores geraten unter Druck, wenn sich der spaetere Zugriff nicht sauber ueber Row Key und Bereichszugriff ordnen laesst. Graphmodelle schliesslich wirken dann ueberdimensioniert, wenn Beziehungen zwar existieren, aber im Alltag kaum traversiert werden.
+
+Gerade fuer Vergleichsaufgaben in der Klausur ist diese Grenzperspektive nuetzlich. Eine starke Antwort benennt nicht nur, was ein Modell gut kann, sondern auch, welche Art von Fachfrage unnatuerlich wird. Dadurch entsteht ein echter Vergleich statt einer Reihe isolierter Mini-Beschreibungen.
+
+\section{Ein kompakter Entscheidungsgang fuer Fallfragen}
+Fuer Fallfragen laesst sich ein kurzer, aber belastbarer Entscheidungsgang verwenden. Im ersten Schritt wird die dominierende Fachfrage benannt. Im zweiten Schritt wird beschrieben, welche Einheit gemeinsam gelesen, geschrieben oder traversiert wird. Im dritten Schritt wird der Typ gewaehlt, dessen Modell genau diese Einheit natuerlich traegt. Erst im vierten Schritt folgt eine knappe Abgrenzung gegen mindestens eine plausible Alternative.
+
+Dieser Entscheidungsgang verhindert zwei haeufige Fehler. Erstens vermeidet er technologiegetriebene Antworten, die mit einem Produkt oder Schlagwort beginnen. Zweitens zwingt er dazu, die Fachwelt nicht nur ueber Datenform, sondern ueber Zugriff und Arbeitsweise zu lesen. Genau deshalb ist UE13 fuer die Klausur so wichtig: Sie schliesst den inhaltlichen Block nicht mit neuem Spezialwissen ab, sondern mit einer Form des Argumentierens, die in fast allen spaeteren Vergleichsaufgaben wieder gebraucht wird.
+
+\section{Typische Fehlvorstellungen}
+Eine haeufige Fehlvorstellung lautet, Document Stores seien die universellste Wahl und deshalb fast immer passend. Diese Sicht uebersieht, dass Graphpfade, reine Key-Zugriffe oder schluesselgetragene Bereichslesewege andere Modelle natuerlicher machen. Ein zweites Fehlurteil lautet, man koenne den Typ allein aus der Datenform erkennen. Tatsaechlich ist die Workload oft der bessere Ausgangspunkt. Ein drittes Fehlurteil setzt Vergleich mit einem blossen Aufzaehlen von Vor- und Nachteilen gleich. Wirklich tragfaehig wird Vergleich erst, wenn konkrete Fachfragen und Zugriffspfade benannt werden.
+
+\section{Wie argumentiere ich in der Klausur?}
+Eine gute Klausurantwort beginnt mit dem dominanten Zugriff. Danach folgt die Begruendung, welcher Typ genau diesen Zugriff natuerlich traegt. Erst im dritten Schritt wird eine kleine Modellskizze oder ein plausibles Objektbild genannt. Diese Reihenfolge verhindert Scheinargumente wie \glqq Document ist flexibel\grqq\ oder \glqq Graph kann Beziehungen\grqq, ohne die konkrete Fachlage zu beschreiben.
+
+Beim Operator \textbf{vergleichen} sollte mindestens ein gemeinsames Kriterium sichtbar werden, etwa Zugriff, Modell oder Grenzen. Beim Operator \textbf{einordnen} hilft der Satz: Ein Modell ist nicht stark, weil es modern wirkt, sondern weil es den Workload traegt. Beim Operator \textbf{begruenden} sollte immer klar werden, was eine Fehlwahl kosten wuerde.
+
+\section{Vertiefung: Multi-Model als Randnotiz}
+\exttag\\
+Einige moderne Systeme versprechen mehrere Modellformen in einem Produkt. Fuer UE13 ist das nur eine Randbemerkung. Didaktisch wichtiger bleibt die Grundfrage nach der natuerlichen Modelllogik. Wer die einzelnen Typen nicht sauber unterscheiden kann, wird auch Multi-Model-Systeme nicht sinnvoll einordnen.
+
+\section*{Zusammenfassung}
+UE13 verdichtet die NoSQL-Vertiefung zu einer Entscheidungskompetenz. Verglichen wird nicht ueber Schlagworte, sondern ueber Modell, Zugriff, Konsistenz und Skalierung. Key-Value, Document, Wide Column und Graph sind Antworten auf unterschiedliche Zugriffswelten. Gute Architektur- und Klausurantworten beginnen deshalb beim Workload, leiten daraus den Typ ab und skizzieren erst dann ein Datenmodell.
+
+\end{document}

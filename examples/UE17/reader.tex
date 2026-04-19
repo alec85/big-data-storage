@@ -1,0 +1,140 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE17: Object Stores}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Was macht Object Stores so skalierbar und preiswert?\\
+\textbf{Einordnung:} Nach HDFS folgt in UE17 die zweite grosse Speicherlinie moderner Datenplattformen
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen Bucket, Objekt und Metadaten erklaeren. (Bloom: Verstehen)
+  \item Die Studierenden koennen die Grundlogik von PUT, GET, LIST und DELETE beschreiben. (Bloom: Verstehen)
+  \item Die Studierenden koennen Durability und Verfuegbarkeit sauber unterscheiden. (Bloom: Verstehen)
+\end{itemize}
+
+\section{Warum Object Stores heute so wichtig sind}
+\coretag\\
+Object Stores gehoeren heute zu den praegenden Speicherformen grosser Datenplattformen. Das liegt nicht daran, dass sie einfach eine modernere Variante des Dateisystems waeren. Ihr Erfolg beruht vielmehr darauf, dass sie ein deutlich einfacheres und dadurch sehr gut skalierbares Modell anbieten. Statt Datei- und Verzeichnissemantik in voller Breite zu tragen, arbeiten sie mit Objekten, Schluesseln, Metadaten und einer kleinen Menge klarer Operationen.
+
+Didaktisch ist UE17 deshalb ein wichtiger Perspektivwechsel. Nach den verteilten Dateisystemen mit Blocklogik und Datenlokalitaet erscheint nun eine Speicherform, die bewusst weniger Dateiillusion erzeugt. Gerade diese Reduktion ist jedoch ihre Staerke. Object Stores sind nicht deswegen bedeutend, weil sie \glqq alles koennen\grqq, sondern weil sie fuer sehr viele Plattform- und Datenlake-Szenarien eine einfache, robuste und wirtschaftliche Basis bilden.
+
+\section{Bucket, Objekt und Metadaten}
+Das Grundmodell eines Object Stores besteht aus Buckets, Objekten und Metadaten. Ein Bucket ist ein logischer Namensraum, in dem viele Objekte abgelegt werden. Ein Objekt besteht aus Nutzdaten und einem Schluessel, unter dem es angesprochen wird. Hinzu kommen Metadaten, also beschreibende Informationen wie Inhaltstyp, Zeitstempel, Tags oder Versionen. Diese Bausteine sind bewusst einfach gehalten und schaffen genau dadurch ein Modell, das sich gut ueber sehr grosse Mengen verteilter Daten ausdehnen laesst.
+
+Wichtig ist dabei die saubere begriffliche Trennung. Ein Bucket ist nicht einfach ein Ordner, auch wenn viele Oberflaechen ihn so aussehen lassen. Ein Objekt ist nicht zwingend eine Datei im klassischen Sinn, sondern zunaechst eine logische Einheit aus Inhalt, Schluessel und Metadaten. Diese sprachliche Praezision ist fuer die Klausur hilfreich, weil sie den Unterschied zum Dateisystemmodell sichtbar macht, statt ihn durch vertraute Begriffe zu verdecken.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Baustein} & \textbf{Funktion} & \textbf{Worauf man achten sollte} \\
+\midrule
+Bucket & logischer Namensraum & nicht mit einem echten Verzeichnis verwechseln \\
+Objekt & gespeicherte Einheit & Schluesselzugriff steht im Zentrum \\
+Metadaten & Beschreibung und Verwaltung & helfen bei Nutzung, Suche und Lifecycle \\
+\bottomrule
+\end{tabularx}
+\caption{Das Objektmodell ist einfach, aber fuer viele Plattformszenarien sehr tragfaehig.}
+\end{table*}
+
+\section{Flacher Namespace statt Verzeichnisbaum}
+Ein wesentlicher Unterschied zum klassischen Dateisystem ist der flache Namespace. Schluessel koennen zwar so aussehen, als wuerden sie Ordnerhierarchien enthalten, etwa \texttt{logs/2026/04/17/app.json}. Fachlich bleibt das jedoch eine logische Struktur im Schluessel und kein tiefes Dateisystem mit echten Verzeichnissen, Zugriffssemantik und Pfadoperationen im selben Sinn wie bei einem File System.
+
+Gerade diese Vereinfachung ist ein Teil der Skalierungslogik. Wenn das System nicht jede denkbare Dateisystemoperation in voller Tiefe tragen muss, wird es leichter, ueber sehr grosse Datenmengen, viele Objekte und verteilte Plattformen hinweg stabil zu bleiben. Der Preis dieser Einfachheit ist, dass manche Dateiillusionen eben nicht oder nur mit Zusatzsoftware entstehen. Fuer die didaktische Einordnung ist genau dieser Tausch entscheidend: weniger Dateisystemsemantik, dafuer hohe Plattformtauglichkeit.
+
+\section{Die API-Logik von Object Stores}
+Object Stores werden meist ueber eine kleine, gut merkbare Operationenmenge beschrieben. PUT steht fuer das Schreiben oder Hochladen eines Objekts. GET liefert ein Objekt anhand seines Schluessels. LIST dient dazu, Objekte in einem Bucket oder unter einem Prefix zu finden. DELETE entfernt Objekte. Die didaktische Pointe liegt nicht darin, diese vier Verben auswendig zu lernen, sondern darin, die Schluessel- und API-Logik hinter ihnen zu verstehen.
+
+Diese API-Form ist in der Praxis sehr wirksam, weil viele Plattformen gerade keine komplexe Dateisysteminteraktion benoetigen. Anwendungen laden Objekte hoch, lesen sie spaeter wieder, durchsuchen Namensraeume mit Prefixen und verwalten Versionen oder Lebenszyklen darueber. Damit erklaert sich auch, warum REST-nahe APIs fuer Object Stores so wichtig geworden sind: Sie passen gut zu Web-, Cloud- und Plattformlogiken.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=black!85,line width=1.5pt,fill=blue!75!black,text=white,rounded corners=7pt,minimum width=2.0cm,minimum height=0.9cm,font=\bfseries] at (1.3,0) {PUT};
+  \node[draw=black!85,line width=1.5pt,fill=teal!70!black,text=white,rounded corners=7pt,minimum width=2.0cm,minimum height=0.9cm,font=\bfseries] at (4.1,0) {GET};
+  \node[draw=black!85,line width=1.5pt,fill=orange!85!black,text=white,rounded corners=7pt,minimum width=2.0cm,minimum height=0.9cm,font=\bfseries] at (6.9,0) {LIST};
+  \node[draw=black!85,line width=1.5pt,fill=black!80,text=white,rounded corners=7pt,minimum width=2.2cm,minimum height=0.9cm,font=\bfseries] at (9.9,0) {DELETE};
+  \draw[->,line width=1.4pt,black!85] (2.3,0) -- (3.0,0);
+  \draw[->,line width=1.4pt,black!85] (5.1,0) -- (5.8,0);
+  \draw[->,line width=1.4pt,black!85] (7.9,0) -- (8.7,0);
+\end{tikzpicture}
+\caption{Object Stores reduzieren Speicherzugriffe auf wenige, klare Grundoperationen.}
+\end{figure*}
+
+\section{Warum LIST begrifflich wichtig ist}
+Viele Studierende konzentrieren sich zuerst auf PUT und GET, weil sie Upload und Download direkt anschaulich machen. Fuer die Plattformperspektive ist LIST jedoch ebenso bedeutsam. Anwendungen muessen Objekte finden, Prefixe durchsuchen oder Datenbereiche fuer spaetere Verarbeitung entdecken. Gerade im Data-Lake-Kontext wird LIST zur Scharnieroperation zwischen Speicherung und spaeterer Verarbeitung.
+
+Didaktisch ist hier wichtig, nicht zu versprechen, dass LIST immer \glqq billig\grqq\ oder \glqq sofort\grqq\ sei. In grossen Namensraeumen ist Auflistung eine eigene Leistung des Systems. Daraus folgt, dass Anwendungen moeglichst bewusst mit Schluesseln, Prefixen und Metadaten umgehen sollten, statt den Speicher wie ein lokales Dateisystem zu behandeln.
+
+\section{Durability, Verfuegbarkeit und Kosten}
+Object Stores werden oft mit sehr hohen Durability-Werten beworben. Fuer die Lehre ist dabei entscheidend, dass Durability und Verfuegbarkeit nicht verwechselt werden. Durability meint, wie unwahrscheinlich es ist, dass Daten verloren gehen. Verfuegbarkeit beschreibt dagegen, wie oft ein Dienst erreichbar und nutzbar ist. Ein Speicher kann also sehr hohe Durability besitzen und dennoch andere Verfuegbarkeitszusagen haben, als Studierende intuitiv erwarten.
+
+Die Kostenperspektive gehoert ebenfalls in diese Einordnung. Object Stores sind fuer grosse Datenmengen oft wirtschaftlich attraktiv, weil ihr Modell und ihre Betriebsform stark auf Skalierung und Standardisierung ausgelegt sind. Didaktisch sollte man hier aber keine Preistabellen lernen lassen. Wichtiger ist der Grundgedanke: Einfaches Modell, grosse Skalierung und starke Plattformintegration fuehren haeufig zu guenstigen Speicherangeboten pro Volumen.
+
+\section{Typische Use Cases}
+Object Stores passen gut zu Data Lakes, Archiven, Backups, Medieninhalten, Exportdaten und allgemein zu Plattformwelten, in denen grosse Objekte robust abgelegt und spaeter wieder gelesen werden. Auch fuer Rohdaten in Analyseplattformen sind sie haeufig eine gute Wahl. Weniger natuerlich passen sie dort, wo strenge Datei- und Verzeichnissemantik oder sehr dateisystemnahe Interaktion erwartet werden.
+
+Dieser Punkt ist fuer die Klausur besonders nuetzlich. Gute Antworten benennen nicht nur den Speicher, sondern begruenden die Passung: grosse Objekte, einfache API, starke Skalierung und klare Trennung von Inhalt und Metadaten. Genau diese Begruendung macht aus einem Schlagwortwissen eine belastbare Einordnung.
+
+\section{Warum Object Stores so gut in Plattformen passen}
+Ein Object Store ist besonders dann stark, wenn Speicher nicht nur fuer eine einzelne Anwendung bereitgestellt wird, sondern als gemeinsame Plattformbasis fuer viele Nutzungsszenarien. Diese Plattformperspektive ist in der Praxis zentral: unterschiedliche Teams schreiben Rohdaten, andere Teams lesen sie spaeter mit anderen Tools, und wieder andere Anwendungen greifen ueber APIs oder Dienste darauf zu. Ein Speichersystem mit klaren Objekten und einer kleinen, stabilen API passt zu dieser Offenheit meist besser als ein tiefes Dateisystemmodell.
+
+Didaktisch ist das ein wichtiger Punkt, weil er den Unterschied zwischen Anwendungsspeicher und Plattformspeicher sichtbar macht. Object Stores gewinnen nicht nur durch ihre technische Skalierung, sondern auch dadurch, dass ihr Modell organisatorisch gut anschlussfaehig ist. Speicher wird dadurch eher zu einem gemeinsam nutzbaren Dienst als zu einem eng gekoppelten Teil einer einzelnen Laufzeitumgebung.
+
+\section{Was aus der Einfachheit des Modells folgt}
+Die Reduktion auf Bucket, Objekt, Schluessel und Metadaten wirkt auf den ersten Blick fast zu einfach. Genau diese Einfachheit ist aber fachlich produktiv. Weniger Modellkomplexitaet bedeutet haeufig mehr Klarheit ueber Zugriffe, ueber die Semantik von Operationen und ueber die Rolle des Speichers in einer groesseren Plattform. Statt viele dateisystemnahe Spezialfaelle abzubilden, konzentriert sich der Object Store auf wenige, klar verstandene Operationen.
+
+Fuer die Klausur und fuer spaetere Vergleiche im Kurs ist daraus ein wichtiger Merksatz ableitbar: Object Stores sind stark, weil sie bewusst weniger versprechen als ein Dateisystem, aber genau dieses reduzierte Versprechen sehr gross skaliert und robust als Plattformdienst einloesen koennen.
+
+\section{Object Store und Dateisystem nicht vorschnell gleichsetzen}
+Ein typischer Denkfehler in diesem Themenfeld besteht darin, den Object Store nur als anderes Oberflaechenformat fuer Dateien zu lesen. Didaktisch lohnt sich hier eine bewusste Gegenbewegung. Das Dateisystem verspricht eine reichere Datei- und Pfadwelt. Der Object Store verspricht stattdessen Schluessel, Objekte, Metadaten und eine kleine API. Dieses geringere Versprechen ist kein Mangel, sondern der Kern seiner Plattformtauglichkeit.
+
+Wer diesen Unterschied sauber versteht, erkennt auch, warum viele Plattformen nicht versuchen, einen Object Store vollstaendig wie ein lokales Laufwerk aussehen zu lassen. Solche Illusionen koennen fuer bestimmte Werkzeuge hilfreich sein, verdecken aber schnell die eigentliche Modelllogik. Fuer den Reader ist deshalb wichtig: Nicht die aeussere Aehnlichkeit zu Dateien, sondern die innere Objekt- und API-Logik macht den Speichercharakter aus.
+
+\section{Was ein guter Schluessel fachlich leisten muss}
+Auch wenn UE17 kein Implementierungspraktikum ist, sollte die Rolle des Schluessels begrifflich deutlich werden. In einem Object Store ist der Schluessel weit mehr als ein technisches Detail. Er strukturiert die logische Ordnung des Namensraums, beeinflusst Listenoperationen und bestimmt mit, wie gut spaetere Nutzungsszenarien zu dem Speicher passen. Ein schlechter Schluessel kann eine Anwendung nicht unbrauchbar machen, aber er kann Such- und Organisationsaufgaben deutlich unbequemer machen.
+
+Didaktisch ist das deshalb nuetzlich, weil hier erneut sichtbar wird, dass Speicherentscheidungen immer auch Modellentscheidungen sind. So wie in Wide-Column-Welten der Row Key den Zugriff traegt, traegt im Object Store der Schluessel einen Teil der spaeteren Nutzungslogik. Genau diese Verbindung aus Modell und Nutzung sollte im Kurs immer wieder wiedererkennbar bleiben.
+
+\section{Mini-Case: Rohdaten fuer spaetere Verarbeitung}
+Angenommen, ein Unternehmen sammelt taeglich Log- und Ereignisdaten aus vielen Systemen. Die Daten sollen zunaechst guenstig gespeichert und spaeter von unterschiedlichen Teams ausgewertet werden. Ein Object Store ist fuer einen solchen Fall oft passend, weil er grosse Mengen an Rohdaten einfach aufnehmen kann, ueber eine klare API verfuegbar macht und sich gut in Plattform- und Data-Lake-Umgebungen einfuegt.
+
+Der Mini-Case hilft, die UE didaktisch zu verdichten. Es geht nicht darum, dass Object Stores \glqq moderner\grqq\ sind als Dateisysteme. Sie sind stark, wenn Speicher als Plattformdienst gedacht wird und wenn Anwendungen mit Objekten und API-Operationen arbeiten koennen, statt klassische Dateisysteminteraktion zu erwarten.
+
+\section{Wie argumentiere ich in der Klausur?}
+Eine gute Klausurantwort zu UE17 beginnt mit dem Objektmodell und nicht mit Produktnamen. Danach sollte die API-Logik folgen: Welche Grundoperationen traegt das Modell? Erst im dritten Schritt werden Skalierung, Durability oder Use Cases eingeordnet. Diese Reihenfolge verhindert, dass nur die Begriffe Bucket oder S3 genannt werden, ohne den eigentlichen Speichercharakter zu erklaeren.
+
+Beim Operator \textbf{erklaeren} sollten Objekt, Schluessel und Metadaten als Einheit sichtbar werden. Beim Operator \textbf{einordnen} hilft der Satz, dass Object Stores einfache, stark skalierbare Plattformspeicher mit klarer API-Logik sind. Beim Operator \textbf{vergleichen} sollte deutlich werden, worin der Unterschied zum Dateisystem- oder DFS-Denken liegt.
+
+\section*{Zusammenfassung}
+UE17 fuehrt Object Stores als einfache, stark skalierbare Speicherform ein. Das Modell besteht aus Buckets, Objekten und Metadaten, organisiert ueber einen flachen Namespace und eine kleine Menge klarer API-Operationen. Durability, Verfuegbarkeit und Kosten muessen sauber auseinandergehalten werden. Gerade fuer Data-Lakes, Archive und Plattformdaten sind Object Stores deshalb heute eine sehr starke Standardwahl.
+
+\end{document}

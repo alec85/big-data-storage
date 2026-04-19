@@ -1,0 +1,142 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE07: Auswahlkriterien und Einordnung von Storage-Systemen}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Wie treffe ich eine begruendete Speicherentscheidung?\\
+\textbf{Einordnung:} Block B, Bruecke von Paradigmen und Modellen zur eigentlichen Auswahl
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen zentrale Auswahlkriterien nennen und erklaeren. (Bloom: Verstehen)
+  \item Die Studierenden koennen Kriterien fuer einen Fall workloadbezogen gewichten. (Bloom: Anwenden)
+  \item Die Studierenden koennen Risiken einer Fehlwahl benennen. (Bloom: Analysieren)
+\end{itemize}
+
+\section{Warum UE07 mehr ist als eine Entscheidungsliste}
+\coretag\\
+Nach UE05 und UE06 ist klar, dass Speicherparadigmen und Datenmodelle nicht zufaellig gewaehlt werden. Genau an dieser Stelle setzt UE07 an. Die UE fragt nicht mehr nur, welche Formen es gibt, sondern wie aus diesen Formen eine begruendete Wahl wird. Das ist didaktisch wichtig, weil Studierende in technischen Faecherkombinationen haeufig zu frueh nach dem \glqq besten System\grqq\ suchen. UE07 soll diese Suche umlenken: Nicht das beste System fuer alles ist die richtige Frage, sondern welche Kriterien im gegebenen Fall wirklich dominieren.
+
+Die Schluesselidee lautet deshalb: Speicherentscheidungen sind Gewichtungsentscheidungen. Ein Use Case kann kurze Latenzen verlangen, aber dafuer bei Konsistenz etwas flexibler sein. Ein anderer Fall priorisiert eindeutig korrekte Transaktionen und akzeptiert dafur hoehere Koordinationskosten. Ein dritter Fall hat enorme Datenmengen, bei denen Skalierung und Durchsatz wichtiger werden als einzelne Millisekunden. Genau diese Form von Vergleich muss in der UE sichtbar werden.
+
+\section{Fuenf Kernkriterien}
+\subsection{Latenz}
+Latenz beschreibt, wie schnell ein einzelner Zugriff beantwortet wird. In interaktiven Anwendungen ist dieses Kriterium oft besonders sichtbar, weil Nutzer Verzoegerungen direkt wahrnehmen. Eine hohe Latenz kann einen Dienst träge wirken lassen, auch wenn der Gesamtdurchsatz ordentlich ist. Genau hier liegt eine typische Fehlvorstellung: Durchsatz und Latenz werden oft verwechselt. Ein System kann viele Anfragen insgesamt bearbeiten und trotzdem fuer einzelne Zugriffe zu langsam sein.
+
+\subsection{Durchsatz}
+Durchsatz fragt nicht nach der Zeit eines einzelnen Zugriffs, sondern nach dem Volumen, das ein System insgesamt traegt. Ereignisstroeme, grosse Scans oder viele parallele Lesezugriffe machen dieses Kriterium wichtig. Im Big-Data-Kontext darf es deshalb nicht uebersehen werden. Gleichzeitig ist auch hier die didaktische Falle klar: Viel Durchsatz loest nicht automatisch alle Echtzeitprobleme, wenn einzelne Antworten trotzdem zu spaet kommen.
+
+\subsection{Konsistenz}
+Konsistenz beschreibt in UE07 die Frage, wie eindeutig der sichtbare Zustand fuer Nutzer und Anwendungen ist. Nach UE04 ist bekannt, dass diese Eindeutigkeit in verteilten Systemen nicht kostenlos ist. Wenn Fehler in Zustandsaenderungen fachlich teuer sind, wird Konsistenz haeufig hoch gewichtet. Wenn dagegen Inhalte oder Kataloge auch mit kurzer zeitlicher Abweichung fachlich tragbar bleiben, darf sie weniger dominant werden.
+
+\subsection{Skalierung}
+Skalierung fragt danach, wie gut ein System mit mehr Daten, mehr Nutzern oder mehr Knoten umgeht. Das betrifft sowohl technische Verteilung als auch das Verhalten unter Wachstum. Ein System kann im kleinen Rahmen ausgezeichnet funktionieren und unter grosser Last oder geografischer Verteilung schnell an Grenzen stossen. Deshalb ist Skalierung nicht bloss eine Zukunftsfrage, sondern oft schon frueh ein Auswahlkriterium.
+
+\subsection{Kosten}
+Kosten umfassen mehr als Hardwarepreise. In der Praxis zaehlen auch Betriebsaufwand, Teamwissen, Fehlersuche, Monitoring und organisatorische Komplexitaet. Ein scheinbar leistungsstarkes System kann sich als unguenstig erweisen, wenn sein Betrieb unverhaeltnismaessig teuer oder fehleranfaellig wird. UE07 soll deshalb bewusst machen, dass Kosten auch in Architekturentscheidungen ein fachlich relevantes Kriterium sind.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Kriterium} & \textbf{Worauf es zielt} & \textbf{Typischer Zielkonflikt} \\
+\midrule
+Latenz & schnelle Antwort pro Zugriff & starke Koordination oder Verteilung erhoehen oft Wartezeit \\
+Durchsatz & viel Last und Volumen insgesamt & hoher Durchsatz garantiert keine kurze Einzelantwort \\
+Konsistenz & eindeutiger sichtbarer Zustand & kostet oft Latenz oder Verfuegbarkeit \\
+Skalierung & Wachstum von Daten und Last mittragen & braucht oft Verteilung und zusaetzliche Komplexitaet \\
+Kosten & Betrieb bleibt organisatorisch tragbar & billige Einfachheit und hohe Leistung fallen nicht immer zusammen \\
+\bottomrule
+\end{tabularx}
+\caption{Auswahlkriterien wirken nicht isoliert, sondern stehen fast immer in Zielkonflikten.}
+\end{table*}
+
+\section{Warum Gewichtung wichtiger ist als Vollstaendigkeit}
+Eine typische Fehlreaktion auf diese Kriteriensammlung ist der Wunsch, alles zugleich maximal zu machen. Genau das soll UE07 didaktisch aufbrechen. Kriterien werden nicht einfach addiert, sondern gewichtet. Gewichtung bedeutet, dass manche Eigenschaften fuer einen Fall dominant, andere nur wichtig und wieder andere nachrangig sind. Ohne diese Unterscheidung bleibt jede Entscheidung beliebig.
+
+Ein Beispiel macht das deutlich: Ein Start-up, das grosse Mengen von Logdaten einsammelt und zugleich Dashboards nahezu in Echtzeit zeigen will, wird Durchsatz und Skalierung sehr hoch einstufen. Die Latenz fuer einzelne Abfragen kann ebenfalls wichtig sein, aber nicht unbedingt in derselben Form wie in einem transaktionalen Kassensystem. Konsistenz kann dagegen teilweise weniger streng gewichtet werden, wenn kurze zeitliche Verzoegerungen im Dashboard fachlich akzeptabel bleiben. Diese Form der argumentativen Priorisierung ist der Kern von UE07.
+
+\section{Die Entscheidungsmatrix als Denkwerkzeug}
+Eine Entscheidungsmatrix reduziert Komplexitaet, indem sie Kriterien sichtbar nebeneinanderstellt. Ihr didaktischer Nutzen liegt nicht darin, automatisch die richtige Antwort auszuspucken. Vielmehr zwingt sie dazu, Annahmen explizit zu machen. Wenn Latenz, Durchsatz, Konsistenz und Kosten fuer einen Fall jeweils mit \glqq hoch\grqq, \glqq mittel\grqq\ oder \glqq niedrig\grqq\ eingestuft werden, wird sichtbar, wo die eigentlichen Prioritaeten liegen.
+
+Wichtig ist: Eine Matrix funktioniert nur, wenn ihre Begruendungen mit dem Workload verknuepft werden. Wer lediglich alle Felder schnell markiert, aber nicht sagen kann, warum ein bestimmter Fall hohe Konsistenz oder hohe Skalierung braucht, hat die Methode nicht verstanden. In der Klausur und im Berufsalltag ist deshalb nicht die Matrix selbst entscheidend, sondern die saubere Herleitung dahinter.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \coordinate (L) at (3.1,3.8);
+  \coordinate (S) at (0.9,0.9);
+  \coordinate (K) at (5.3,0.9);
+  \draw[line width=2.8pt,black!85] (L) -- (S) -- (K) -- cycle;
+  \node[draw=black!85,line width=1.6pt,fill=blue!75!black,text=white,circle,minimum size=0.9cm,font=\Large\bfseries] at (L) {L};
+  \node[draw=black!85,line width=1.6pt,fill=teal!70!black,text=white,circle,minimum size=0.9cm,font=\Large\bfseries] at (S) {S};
+  \node[draw=black!85,line width=1.6pt,fill=orange!85!black,text=white,circle,minimum size=0.9cm,font=\Large\bfseries] at (K) {K};
+  \node[font=\small\bfseries] at (3.1,4.45) {Latenz};
+  \node[font=\small\bfseries] at (0.9,0.18) {Skalierung};
+  \node[font=\small\bfseries] at (5.3,0.18) {Kosten};
+\end{tikzpicture}
+\caption{Gewichtung bedeutet Priorisierung: Ein Use Case zieht nicht an allen Ecken gleich stark, sondern legt Schwerpunkte fest.}
+\end{figure*}
+
+\section{Risiken der Fehlwahl}
+Speicherfehlentscheidungen sind selten neutral. Wenn Latenz zu gering gewichtet wird, wirkt ein interaktiver Dienst fuer Nutzer zu langsam. Wenn das Datenmodell nicht zum Zugriffsmuster passt, werden Queries unnoetig teuer und umgehen spaeter die eigentliche Architektur. Wenn Kosten und Betriebsaufwand unterschätzt werden, kann eine technisch elegante Wahl organisatorisch scheitern.
+
+Gerade dieser Punkt ist klausurrelevant. Eine gute Antwort beschreibt nicht nur, welches System naheliegt, sondern auch, welches Risiko bei einer Fehlwahl zu erwarten ist. Das hebt die Argumentation von blosser Aufzaehlung auf eine analysierende Ebene.
+
+\section{Fallbeispiel: Monitoring-Plattform fuer Filialen}
+Eine Monitoring-Plattform fuer mehrere hundert Filialen sammelt im Minutentakt Metriken von Kassen, Sensoren und lokalen Diensten. Gleichzeitig sollen regionale Dashboards auf Stoerungen hinweisen, waehrend ein zentrales Team historische Reihen analysiert. Dieses Fallbild ist didaktisch nuetzlich, weil es nicht nur ein einziges Kriterium in den Vordergrund stellt. Es verbindet kontinuierliche Writes, periodische Auswertungen und die Frage, wie viel Eindeutigkeit fuer Warnmeldungen wirklich sofort gebraucht wird.
+
+In einem solchen Fall ist Durchsatz meist dominant, weil laufend neue Messwerte eintreffen. Skalierung folgt direkt daraus, denn Zahl der Filialen, Sensoren und Messintervalle kann wachsen. Latenz ist differenziert zu betrachten: Fuer das Echtzeit-Dashboard soll sie niedrig sein, fuer tiefe historische Auswertungen darf sie hoeher ausfallen. Konsistenz bleibt wichtig, aber nicht jede Metrik braucht dieselbe Strenge wie eine Buchung. Kosten schliesslich spielen mit hinein, weil eine Monitoring-Plattform organisatorisch ueber Jahre getragen werden muss.
+
+Das Fallbeispiel zeigt, warum Gewichtung nicht abstrakt bleiben darf. Wer hier lediglich sagt, \glqq alles ist wichtig\grqq, trifft keine Entscheidung. Plausibler ist: Durchsatz und Skalierung werden hoch priorisiert, Latenz fuer operative Warnungen ebenfalls, Konsistenz differenziert nach Datenart, Kosten als begrenzende Realitaet. Genau aus einer solchen Herleitung ergibt sich spaeter, welche Systemklasse oder Architektur tragfaehig wirkt.
+
+\section{Von Kriterien zu Architekturfolgen}
+Kriterien sind nur dann didaktisch wertvoll, wenn sie architektonische Folgen ausloesen. Hohe Latenzanforderungen sprechen haeufig fuer kuerzere Zugriffspfade, voraggregierte Sichten oder lokalere Datenhaltung. Hoher Durchsatz fuehrt eher zu Batch-orientierten Writes, verteilter Lastaufnahme oder robusten Ingestion-Pfaden. Hohe Konsistenz verlangt bewusste Koordination und macht damit bestimmte Vereinfachungen unmoeglich. Skalierungsdruck fuehrt oft zu Partitionierung, Replikation und organisatorisch staerker verteilten Betriebsmodellen. Kosten wiederum zwingen dazu, jede technische Entscheidung unter dem Gesichtspunkt von Betrieb und Teamfaehigkeit zu lesen.
+
+Gerade diese Uebersetzung von Kriterium zu Architekturfolge hilft in der Klausur. Studierende sollen nicht nur abstrakte Begriffe reproduzieren, sondern zeigen, dass sie die Richtung einer technischen Entscheidung erkennen. Das ist auch der Grund, weshalb UE07 noch nicht bei einzelnen Produkten oder Herstellern ansetzt. Die UE trainiert vielmehr ein Raster, das spaeter auf unterschiedliche Speichersysteme angewendet werden kann.
+
+\section{Typische Begruendungsfehler}
+Ein haeufiger Fehler ist die Verwechslung von Symptomen und Ursachen. Wenn ein Dienst langsam reagiert, wird vorschnell ein anderes Produkt gefordert, obwohl die eigentliche Ursache vielleicht ein unpassendes Zugriffsmuster oder eine schlechte Modellierung ist. Ein zweiter Fehler liegt in pauschalen Superlativen: \glqq maximal skalierbar\grqq\ oder \glqq maximal konsistent\grqq\ klingen stark, loesen aber den Zielkonflikt nicht. Ein dritter Fehler ist die Produktantwort ohne Herleitung. Wer nur einen Namen nennt, aber keine Gewichtung und keinen Workload beschreibt, argumentiert fachlich zu kurz.
+
+Didaktisch lohnt sich hier eine einfache Prueffrage: Wuerde die Begruendung auch noch tragen, wenn der Produktname gestrichen wird? Falls nicht, fehlt meistens die eigentliche Argumentationsbasis. Gute Antworten koennen deshalb fast immer zuerst ohne Produktnamen formuliert werden.
+
+\section{Wie argumentiere ich in der Klausur?}
+Bei Aufgaben zu Auswahlkriterien sollte die Antwort immer in derselben Reihenfolge aufgebaut werden. Zuerst wird der dominante Workload beschrieben: viele Point Lookups, grosse Scans, flexible Dokumente, stark verteilte Writes oder kritische Transaktionen. Danach werden die wichtigsten Kriterien benannt und gewichtet. Erst im dritten Schritt wird eine Speicherwahl oder Systemrichtung begruendet. Wer diese Reihenfolge einhaelt, vermeidet unscharfe Produktantworten.
+
+Beim Operator \textbf{erklaeren} reicht es nicht, Kriterien nur zu nennen. Es muss deutlich werden, worauf sie zielen und mit welchem anderen Kriterium sie in Spannung stehen. Beim Operator \textbf{vergleichen} sollten mindestens zwei Alternativen entlang derselben Kriterien kontrastiert werden. Beim Operator \textbf{einordnen} oder \textbf{begruenden} ist die Matrixlogik besonders hilfreich: erst den Fall lesen, dann priorisieren, dann entscheiden.
+
+\section{Vertiefung: Kosten heissen nicht nur Hardwarekosten}
+\exttag\\
+Viele Einsteiger verbinden Kosten ausschliesslich mit Infrastrukturpreisen. In realen Architekturen sind Schulung, Betrieb, Monitoring, Fehlersuche und Migrationsfaehigkeit mindestens ebenso relevant. UE07 deutet diese Perspektive nur an, weil spaetere UEs und Praxisbeispiele das genauer illustrieren. Wichtig ist hier nur die begriffliche Sensibilisierung: Ein vermeintlich guenstiges System kann teuer werden, wenn sein Betrieb zu komplex ausfaellt.
+
+\section*{Zusammenfassung}
+UE07 verdichtet Paradigmen- und Modellwissen zu einer Entscheidungslogik. Fuenf Kernkriterien strukturieren die Auswahl: Latenz, Durchsatz, Konsistenz, Skalierung und Kosten. Entscheidend ist nicht ihre blosse Nennung, sondern ihre workloadbezogene Gewichtung. Eine gute Entscheidungsmatrix macht Prioritaeten sichtbar, ohne automatisch die Antwort zu liefern. Fehlwahlen zeigen sich spaeter in Latenzproblemen, Modellbruechen oder Betriebsaufwand. Genau deshalb beginnt eine begruendete Speicherwahl immer mit dem Workload und endet nicht bei Produktnamen.
+
+\end{document}

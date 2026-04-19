@@ -1,0 +1,99 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE10}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} Document Stores als Modellierungsantwort auf fachliche Einheiten und Zugriffspfade erklaeren, nicht als blosse JSON-Technik.\\
+\textbf{Leitfrage:} Wann sind Dokumente das passende Datenmodell?
+
+\section*{Einordnung in den Block}
+UE10 folgt bewusst auf UE09. Nach dem schluesselzentrierten Zugriffssystem kommt nun eine Familie, bei der das Objekt selbst staerker in den Mittelpunkt rückt. Didaktisch ist das ein wichtiger Kontrast. Studierende sollen erkennen, dass die Verschiebung vom Key zum Dokument nicht nur ein anderes Dateiformat bedeutet, sondern eine andere Modellierungslogik. Die UE knuepft besonders eng an UE06 an, weil hier wieder sichtbar wird, dass dieselbe Fachwelt unterschiedlich modelliert werden kann.
+
+\section*{Roter Faden}
+Starten Sie mit einem Produktkatalog. Das Szenario macht variable Attribute sofort anschaulich und vermeidet fruehe Technikdiskussionen. Danach fuehren Sie das Dokument als fachliche Zugriffseinheit ein. Im Zentrum der UE steht anschliessend die Modellfrage \glqq Einbetten oder Referenzieren?\grqq Diese sollte nicht als Formalismus, sondern als Zugriff- und Pflegeentscheidung erarbeitet werden. Erst danach folgen Indizes, Aggregation und Grenzen.
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item 0--5 Min: Einstieg ueber Produktkatalog
+  \item 5--15 Min: Dokumentprinzip und Dokumentbeispiel
+  \item 15--25 Min: Einbettung, Referenzen, Indizes
+  \item 25--33 Min: Interaktion zum Bestellmodell
+  \item 33--40 Min: Grenzen und Einordnung
+  \item 40--45 Min: Transfer und Wissenssicherung
+\end{itemize}
+
+\section*{Was unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item Ein Dokument ist eine fachliche und zugriffsnahe Einheit.
+  \item Einbettung und Referenzen folgen dem Zugriffsmuster, nicht dem Geschmack.
+  \item Auch Document Stores brauchen bewusste Index- und Query-Logik.
+\end{itemize}
+
+\section*{Didaktische Stolperstellen}
+\textbf{Stolperstelle 1:} Document Stores werden mit \glqq beliebig, weil schemalos\grqq\ verwechselt.\\
+\textbf{Hinweis:} Betonen Sie, dass Flexibilitaet nicht Regellosigkeit bedeutet. Gute Dokumentmodelle sind bewusst gestaltet.
+
+\textbf{Stolperstelle 2:} Einbettung wird als immer bessere Loesung gelesen.\\
+\textbf{Hinweis:} Halten Sie den Pflegeaspekt sichtbar. Redundanz kann fachlich teuer werden.
+
+\textbf{Stolperstelle 3:} Indizes geraten aus dem Blick, weil das Modell inhaltlich attraktiv wirkt.\\
+\textbf{Hinweis:} Erinnern Sie daran, dass auch im Document Store Leistung aus Query-Pfaden entsteht, nicht aus JSON allein.
+
+\section*{Erwartbare Rueckfragen}
+\textbf{Warum nicht immer alles einbetten?}\\
+Antwortlogik: Weil grosse, geteilte oder separat gepflegte Bestandteile dann redundant und schwer konsistent zu halten werden.
+
+\textbf{Heisst flexibel automatisch ohne Schema?}\\
+Antwortlogik: Nein. Es bedeutet nur, dass Struktur anders und oft spaeter oder naeher an der Anwendung organisiert wird.
+
+\textbf{Koennen Document Stores nicht auch Transaktionen?}\\
+Antwortlogik: Teilweise ja. Fuer UE10 ist aber wichtiger, dass das Dokumentmodell trotz technischer Zusatzmoeglichkeiten eigene Staerken und Grenzen hat.
+
+\section*{Interaktion: Erwartungshorizont}
+Bei der Modellierungsaufgabe zu Bestellungen sind mehrere Loesungen moeglich. Gute Gruppen begruenden, warum Positionen und Adresse eingebettet werden koennen, waehrend Produktstammdaten oder Kundendaten eher referenziert werden. Wenn die Begruendung entlang von Zugriff und Pflege sauber ist, sollte sie auch dann anerkannt werden, wenn das konkrete Modell von der Musterloesung abweicht.
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Folie \glqq Ein Produkt als Dokument\grqq:} \glqq Das Dokument bringt Struktur nahe an das Objekt, ohne jedes Objekt in dieselbe Form pressen zu muessen.\grqq
+
+\textbf{Folie \glqq Einbetten vs Referenzieren\grqq:} \glqq Die Modellfrage lautet nicht `Was geht?', sondern `Was wird gemeinsam gebraucht?'.\grqq
+
+\textbf{Folie \glqq Query-Pfad im Document Store\grqq:} \glqq Flexibles Modellieren ersetzt keinen Index. Es veraendert nur die Form der Abfrageplanung.\grqq
+
+\section*{Hinweise fuer Uebergaenge}
+Der Uebergang aus UE09 kann lauten: \glqq Wenn der Schluessel allein nicht mehr ausreicht und das Objekt selbst zur Einheit wird, kommen Document Stores ins Spiel.\grqq Der Uebergang zu spaeteren Vertiefungen sollte deutlich machen, dass dieselbe Grundfrage weitertraegt: Welches Modell passt zu welchem Zugriff?
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Die UE ist verstanden, wenn Studierende nicht nur sagen, dass Dokumente flexibel sind, sondern erklaeren koennen, warum bestimmte Felder eingebettet oder referenziert werden sollten. Ein Warnsignal ist, wenn fast alles pauschal eingebettet oder fast alles reflexhaft ausgelagert wird.
+
+\section*{Kuerzungsoptionen}
+Wenn Zeit fehlt, kuerzen Sie zuerst die breitere Diskussion zu Aggregationen und dann die letzte Transferphase. Nicht gekuerzt werden sollten das Dokumentprinzip, die Visualisierung zu Einbettung vs Referenz und die Interaktion, weil dort das eigentliche Modellverstaendnis entsteht.
+
+\section*{Typische Fehlvorstellungen}
+\begin{itemize}[leftmargin=*]
+  \item Document Stores seien einfach \glqq JSON statt Tabellen\grqq.
+  \item Einbettung sei grundsaetzlich besser als Referenzieren.
+  \item Flexibles Modell bedeute, dass Indizes unwichtig werden.
+\end{itemize}
+
+\section*{Diskussionsmanagement}
+Wenn Diskussionen zu konkreten Produkten oder Syntaxdetails abgleiten, holen Sie sie mit der Frage zurueck: \glqq Welche fachliche Einheit und welcher Zugriff stehen hier eigentlich im Zentrum?\grqq Diese Rueckfrage haelt die UE auf ihrem didaktischen Niveau.
+
+\end{document}

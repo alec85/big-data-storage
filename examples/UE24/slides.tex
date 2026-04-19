@@ -1,0 +1,352 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../../templates/slides/beamer_preamble.tex}
+
+\title[UE24: Vergleich und Entscheidung]{UE24: Vergleich und Entscheidung}
+\subtitle[Block F]{Block F · Einordnung, Praxis und Pruefung}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Titel, Einordnung, Leitfrage}
+  \begin{block}{Leitfrage}
+    Wie lassen sich HDFS, Object Store, MapReduce, Spark und HBase fuer unterschiedliche Aufgaben begruendet einordnen?
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{itemize}
+      \item UE24 verdichtet den Kursstoff zu einer Vergleichs- und Entscheidungslogik.
+      \item Im Zentrum stehen Kriterien statt Produktmythen.
+      \item Die UE fragt nicht nach Featuresammlungen, sondern nach passender Auswahl fuer Aufgaben.
+    \end{itemize}
+    \column{0.38\textwidth}
+    \begin{exampleblock}{Klausurrelevanz}
+      Sehr hoch: Systemwahl begruenden, Kriterien anwenden, Fehlzuordnungen vermeiden.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Lernziele}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Vergleichen}
+      HDFS, Object Store, MapReduce, Spark und HBase entlang fachlicher Kriterien
+    \end{block}
+    \begin{block}{Einordnen}
+      welche Aufgaben eher Zugriff und welche eher Analyse sind
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Begruenden}
+      warum Latenz, Datenform und Flexibilitaet zu unterschiedlichen Systemen fuehren
+    \end{block}
+    \begin{block}{Entscheiden}
+      eine passende Systemwahl aus einer Problemstellung ableiten
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Einstieg: Die gleiche Datenwelt, verschiedene Fragen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{Analyse}
+      grosse Datenmengen auswerten
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Zugriff}
+      einzelne Daten schnell erreichen
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Frage}
+      Welches System passt wozu?
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+    \fill[BDSGold] (current page.south west) rectangle ([xshift=0.8cm]current page.north east);
+  \end{tikzpicture}
+  \vfill
+  \begin{center}
+    \begin{minipage}{0.82\textwidth}
+      \centering
+      {\fontsize{28}{32}\selectfont\bfseries\color{white}Gute Architekturentscheidungen beginnen nicht mit Produkten, sondern mit der Aufgabe.\par}
+    \end{minipage}
+  \end{center}
+  \vfill
+\end{frame}
+
+\begin{frame}{Vier Vergleichskriterien}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.23\textwidth}
+    \begin{block}{Zugriffsmuster}
+      einzelne Zugriffe oder grosse Laeufe?
+    \end{block}
+    \column{0.23\textwidth}
+    \begin{block}{Latenz}
+      schnell reagieren oder laenger rechnen?
+    \end{block}
+    \column{0.23\textwidth}
+    \begin{block}{Datenform}
+      strukturierte oder rohe, gemischte Daten?
+    \end{block}
+    \column{0.23\textwidth}
+    \begin{block}{Flexibilitaet}
+      fester Ablauf oder reichere Verarbeitung?
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Die fuenf Systeme im Vergleichsraum}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.18\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{block body}
+      \centering {\bfseries HDFS}
+    \end{beamercolorbox}
+    \column{0.18\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{block body}
+      \centering {\bfseries Object Store}
+    \end{beamercolorbox}
+    \column{0.18\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{block body}
+      \centering {\bfseries MapReduce}
+    \end{beamercolorbox}
+    \column{0.18\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{block body}
+      \centering {\bfseries Spark}
+    \end{beamercolorbox}
+    \column{0.18\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{block body}
+      \centering {\bfseries HBase}
+    \end{beamercolorbox}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Problemstruktur: Analyse ist nicht Zugriff}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{alertblock}{Analyse}
+      grosse Datenmengen auswerten
+    \end{alertblock}
+    \begin{block}{Typische Richtung}
+      Speicherbasis plus Verarbeitung
+    \end{block}
+    \begin{exampleblock}{Naheliegende Systeme}
+      HDFS, Object Store, MapReduce, Spark
+    \end{exampleblock}
+    \column{0.48\textwidth}
+    \begin{alertblock}{Zugriff}
+      einzelne Daten gezielt finden
+    \end{alertblock}
+    \begin{block}{Typische Richtung}
+      strukturierter Zugriff statt Grossanalyse
+    \end{block}
+    \begin{exampleblock}{Naheliegendes System}
+      HBase
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Entscheidungslogik}
+  \begin{center}
+    \begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+      \node[draw=black!85,line width=1.5pt,fill=blue!75!black,text=white,rounded corners=6pt,minimum width=4.0cm,minimum height=0.9cm,font=\bfseries,align=center] (start) at (0,2.1) {Welche Aufgabe habe ich?};
+
+      \node[draw=black!85,line width=1.5pt,fill=orange!85!black,text=white,rounded corners=6pt,minimum width=3.0cm,minimum height=0.85cm,font=\bfseries] (analysis) at (-3.9,0.7) {Analyse};
+      \node[draw=black!85,line width=1.5pt,fill=orange!85!black,text=white,rounded corners=6pt,minimum width=3.0cm,minimum height=0.85cm,font=\bfseries] (access) at (3.9,0.7) {Zugriff};
+
+      \node[draw=black!85,line width=1.4pt,fill=teal!70!black,text=white,rounded corners=6pt,minimum width=2.4cm,minimum height=0.8cm,font=\bfseries] (batch) at (-5.4,-0.4) {Batch};
+      \node[draw=black!85,line width=1.4pt,fill=teal!70!black,text=white,rounded corners=6pt,minimum width=2.4cm,minimum height=0.8cm,font=\bfseries] (flex) at (-2.4,-0.4) {Flexibel};
+
+      \node[draw=black!85,line width=1.3pt,fill=black!80,text=white,rounded corners=6pt,minimum width=2.7cm,minimum height=0.8cm,font=\bfseries] (mr) at (-5.4,-1.7) {MapReduce};
+      \node[draw=black!85,line width=1.3pt,fill=black!80,text=white,rounded corners=6pt,minimum width=2.2cm,minimum height=0.8cm,font=\bfseries] (spark) at (-2.4,-1.7) {Spark};
+      \node[draw=black!85,line width=1.3pt,fill=black!80,text=white,rounded corners=6pt,minimum width=2.2cm,minimum height=0.8cm,font=\bfseries] (hbase) at (3.9,-0.4) {HBase};
+
+      \node[draw=black!85,line width=1.4pt,fill=teal!70!black,text=white,rounded corners=6pt,minimum width=4.6cm,minimum height=0.85cm,font=\bfseries,align=center] (storage) at (-3.9,-2.8) {HDFS / Object Store};
+
+      \draw[->,line width=1.6pt,black!85] (start) -- (analysis);
+      \draw[->,line width=1.6pt,black!85] (start) -- (access);
+      \draw[->,line width=1.5pt,black!85] (analysis) -- (batch);
+      \draw[->,line width=1.5pt,black!85] (analysis) -- (flex);
+      \draw[->,line width=1.5pt,black!85] (batch) -- (mr);
+      \draw[->,line width=1.5pt,black!85] (flex) -- (spark);
+      \draw[->,line width=1.5pt,black!85] (access) -- (hbase);
+      \draw[->,line width=1.5pt,black!85] (analysis) -- (storage);
+    \end{tikzpicture}
+  \end{center}
+  \begin{center}
+    {\small\bfseries\color{BDSInk}Systemwahl folgt Aufgabe, nicht Produktnamen.}
+  \end{center}
+\end{frame}
+
+\begin{frame}{HDFS einordnen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Staerke}
+      grosse Dateien, verteilte Speicherung, Batch-Naehe
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Nicht primaer}
+      schneller Einzeldatenzugriff oder flexible Service-Sicht
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Object Store einordnen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Staerke}
+      lose gekoppelte Speicherung, gemeinsame Basis fuer mehrere Nutzer
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Nicht primaer}
+      feingranulare Datenbanklogik oder lokale Clusternaehe
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{MapReduce einordnen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Staerke}
+      klare Batch-Probleme mit geordneter Pipeline
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Grenze}
+      reichere Verarbeitungswege werden schnell sperrig
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Spark einordnen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Staerke}
+      flexiblere Arbeitsplaene und reichere Folgen von Operatoren
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Grenze}
+      nicht automatisch die Antwort auf jede Zugriffsfrage
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{HBase einordnen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Staerke}
+      gezielte Zugriffe auf grosse strukturierte Datensammlungen
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Grenze}
+      nicht die erste Wahl fuer freie Analyse ueber viele Muster
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Fuenf Systeme, fuenf Profile}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.18\textwidth}
+    \begin{exampleblock}{HDFS}
+      batchnah
+    \end{exampleblock}
+    \column{0.18\textwidth}
+    \begin{exampleblock}{Object Store}
+      flexibel speichern
+    \end{exampleblock}
+    \column{0.18\textwidth}
+    \begin{exampleblock}{MapReduce}
+      feste Pipeline
+    \end{exampleblock}
+    \column{0.18\textwidth}
+    \begin{exampleblock}{Spark}
+      flexible Analyse
+    \end{exampleblock}
+    \column{0.18\textwidth}
+    \begin{exampleblock}{HBase}
+      schneller Zugriff
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Interaktion: Welche Wahl passt besser?}
+  \begin{block}{Szenario}
+    Ein Team braucht taeglich grosse Auswertungen ueber Rohdaten. Ein zweites Team braucht schnellen Zugriff auf einzelne Zeilen. Welche Systeme passen besser?
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{alertblock}{Analyse-Team}
+      HDFS, Object Store, MapReduce oder Spark?
+    \end{alertblock}
+    \column{0.48\textwidth}
+    \begin{alertblock}{Zugriffs-Team}
+      HDFS, Object Store, MapReduce, Spark oder HBase?
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Auswertung der Interaktion}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{exampleblock}{Analyse}
+      Speicherbasis plus Processing, oft HDFS oder Object Store mit MapReduce oder Spark
+    \end{exampleblock}
+    \column{0.48\textwidth}
+    \begin{exampleblock}{Zugriff}
+      HBase, wenn gezielte und wiederholte Zugriffe im Vordergrund stehen
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Typische Fehlzuordnungen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Fehler 1}
+      Spark als Speicher lesen
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Fehler 2}
+      HDFS fuer schnellen Zeilenzugriff erwarten
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Fehler 3}
+      HBase fuer freie Grossanalyse einsetzen
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Transfer: Welche Aufgabe ist hier dominant?}
+  \begin{block}{Frage}
+    Sie sollen taeglich Berichte erzeugen, daneben aber einzelne Kundenvorgaenge schnell nachschlagen. Reicht ein System oder brauchen Sie unterschiedliche Rollen im Zusammenspiel?
+  \end{block}
+  \begin{exampleblock}{Denkanstoss}
+    Gute Architekturentscheidungen trennen Analyse und Zugriff, wenn die Aufgaben auseinanderlaufen.
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Wissenssicherung}
+  \begin{block}{Das sollten Sie jetzt koennen}
+    Systeme nicht nur benennen, sondern ihre Eignung entlang von Zugriffsmuster, Latenz, Datenform und Flexibilitaet begruenden
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Batch}
+      HDFS, MapReduce, Spark
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Flexibel}
+      Object Store, Spark
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Zugriff}
+      HBase
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\end{document}

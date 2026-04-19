@@ -1,0 +1,443 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../../templates/slides/beamer_preamble.tex}
+
+\title[UE15: HDFS Architektur]{UE15: HDFS Architektur im Detail}
+\subtitle[Block D]{Block D · Distributed File Systems und Object Stores}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Titel, Einordnung, Leitfrage}
+  \begin{block}{Leitfrage}
+    Wie arbeitet HDFS beim Lesen und Schreiben?
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{itemize}
+      \item UE15 vertieft das Grundmodell aus UE14 zu einer konkreten Architektur- und Ablaufperspektive.
+      \item Im Zentrum stehen Rollen, Read Path, Write Path und Replikationslogik.
+      \item Die UE fragt nicht nach internen Klassen oder APIs, sondern nach der funktionalen Arbeitsteilung.
+    \end{itemize}
+    \column{0.38\textwidth}
+    \begin{exampleblock}{Klausurrelevanz}
+      Hoch: NameNode, DataNode, Client, Write Path, Read Path, Replikation.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Lernziele}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Darstellen}
+      die Rollen von Client, NameNode und DataNode
+    \end{block}
+    \begin{block}{Erklaeren}
+      den Write Path in einer sinnvollen Schrittfolge
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Erklaeren}
+      den Read Path als Metadaten- plus Datenpfad
+    \end{block}
+    \begin{block}{Einordnen}
+      warum Replikation und Rack Awareness Fehlertoleranz tragen
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Einstieg: Was passiert eigentlich bei \texttt{write()}?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{Frage 1}
+      Wer weiss, wo die neuen Bloecke hin muessen?
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Frage 2}
+      Wer speichert die Daten wirklich?
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Frage 3}
+      Wie entsteht Replikation ohne Chaos?
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+    \fill[BDSGold] (current page.south west) rectangle ([xshift=0.8cm]current page.north east);
+  \end{tikzpicture}
+  \vfill
+  \begin{center}
+    \begin{minipage}{0.82\textwidth}
+      \centering
+      {\fontsize{28}{32}\selectfont\bfseries\color{white}Der Client startet, der NameNode plant, die DataNodes bewegen die Daten.\par}
+    \end{minipage}
+  \end{center}
+  \vfill
+\end{frame}
+
+\begin{frame}{Die drei zentralen Rollen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Client}
+      fragt Metadaten an und startet Lese- oder Schreiboperationen
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{NameNode}
+      kennt Datei-, Block- und Platzierungsinformationen
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{DataNode}
+      speichert Bloecke und liefert Datenstroeme
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Rollen und Verantwortung}
+  \begin{center}
+    \begin{beamercolorbox}[wd=0.94\textwidth,rounded=true,shadow=false,sep=0.12cm]{block body}
+      \begin{columns}[T,onlytextwidth]
+        \column{0.28\textwidth}
+        \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.1cm]{background canvas}
+          \centering
+          {\Large\bfseries\color{BDSBlue}Client\par}
+          \vspace{0.06cm}
+          {\large Startet Request}
+        \end{beamercolorbox}
+        \column{0.34\textwidth}
+        \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.1cm]{background canvas}
+          \centering
+          {\Large\bfseries\color{BDSGold!80!black}NameNode\par}
+          \vspace{0.06cm}
+          {\large Plant Datei und Blockpfad}
+        \end{beamercolorbox}
+        \column{0.28\textwidth}
+        \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.1cm]{background canvas}
+          \centering
+          {\Large\bfseries\color{BDSTeal}DataNodes\par}
+          \vspace{0.06cm}
+          {\large Tragen den Datenfluss}
+        \end{beamercolorbox}
+      \end{columns}
+      \vspace{0.1cm}
+      \begin{center}
+        {\Huge\color{BDSInk}Client $\rightarrow$ NameNode $\rightarrow$ DataNodes}
+      \end{center}
+    \end{beamercolorbox}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Metadaten und Daten muessen getrennt gedacht werden}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Metadatenpfad}
+      Dateiname, Blockliste, Speicherorte und Replikationsplanung
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Datenpfad}
+      die eigentlichen Byte-Stroeme zwischen Client und DataNodes
+    \end{block}
+  \end{columns}
+  \vspace{0.14cm}
+  \begin{alertblock}{Merksatz}
+    Wer HDFS verstehen will, muss immer beide Pfade gleichzeitig sehen.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Write Path: Erst planen, dann schreiben}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{1}
+      Client meldet neue Datei oder neuen Block an
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{2}
+      NameNode bestimmt Ziel-DataNodes
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{3}
+      Datenstrom startet in die Replikationskette
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Write Path}
+  \begin{beamercolorbox}[wd=\textwidth,rounded=true,shadow=false,sep=0.12cm]{block body}
+    {\Large\bfseries\color{BDSGold!80!black}1. Planung\par}
+    \vspace{0.08cm}
+    \begin{columns}[T,onlytextwidth]
+      \column{0.34\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.1cm]{background canvas}
+        \centering
+        {\Large\bfseries\color{BDSBlue}Client\par}
+      \end{beamercolorbox}
+      \column{0.08\textwidth}
+      \centering
+      \vspace{0.35cm}
+      {\Huge\color{BDSInk}$\Rightarrow$}
+      \column{0.50\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.1cm]{background canvas}
+        \centering
+        {\Large\bfseries\color{BDSGold!80!black}NameNode\par}
+        \vspace{0.04cm}
+        {\large waehlt Blockziele und Replikationskette}
+      \end{beamercolorbox}
+    \end{columns}
+  \end{beamercolorbox}
+  \vspace{0.18cm}
+  \begin{beamercolorbox}[wd=\textwidth,rounded=true,shadow=false,sep=0.12cm]{block body}
+    {\Large\bfseries\color{BDSTeal}2. Datenfluss\par}
+    \vspace{0.08cm}
+    \begin{columns}[T,onlytextwidth]
+      \column{0.28\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+        \centering
+        {\large\bfseries\color{BDSTeal}DataNode A}
+      \end{beamercolorbox}
+      \column{0.08\textwidth}
+      \centering
+      \vspace{0.28cm}
+      {\Huge\color{BDSInk}$\rightarrow$}
+      \column{0.28\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+        \centering
+        {\large\bfseries\color{BDSTeal}DataNode B}
+      \end{beamercolorbox}
+      \column{0.08\textwidth}
+      \centering
+      \vspace{0.28cm}
+      {\Huge\color{BDSInk}$\rightarrow$}
+      \column{0.28\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+        \centering
+        {\large\bfseries\color{BDSTeal}DataNode C}
+      \end{beamercolorbox}
+    \end{columns}
+  \end{beamercolorbox}
+  \vspace{0.14cm}
+  \begin{exampleblock}{Leitidee}
+    Der NameNode plant einmal. Danach laeuft der Block als Replikationsstrom ueber die DataNodes.
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Read Path: Erst nachschlagen, dann lesen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{1}
+      Client fragt Blockorte beim NameNode an
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{2}
+      NameNode liefert geeignete DataNodes zurueck
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{3}
+      Client liest direkt von einem passenden DataNode
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Read Path}
+  \begin{center}
+    \begin{beamercolorbox}[wd=0.92\textwidth,rounded=true,shadow=false,sep=0.12cm]{block body}
+      \begin{columns}[T,onlytextwidth]
+        \column{0.28\textwidth}
+        \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+          \centering
+          {\large\bfseries\color{BDSBlue}Client fragt Ort an}
+        \end{beamercolorbox}
+        \column{0.28\textwidth}
+        \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+          \centering
+          {\large\bfseries\color{BDSGold!80!black}NameNode liefert Blockorte}
+        \end{beamercolorbox}
+        \column{0.28\textwidth}
+        \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+          \centering
+          {\large\bfseries\color{BDSTeal}Direkter Read vom DataNode}
+        \end{beamercolorbox}
+      \end{columns}
+      \vspace{0.1cm}
+      \begin{center}
+        {\Large\color{BDSInk}Metadaten ueber den NameNode, Daten direkt vom Speicher}
+      \end{center}
+    \end{beamercolorbox}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Write Path und Read Path sind asymmetrisch}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Schreiben}
+      Planung plus Replikationskette machen den Pfad laenger und kontrollierter
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Lesen}
+      NameNode hilft nur beim Ort; gelesen wird danach direkt
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Interaktion: Ablauf rekonstruieren}
+  \begin{block}{Aufgabe}
+    Ordnen Sie diese sechs Karten zu einem sinnvollen HDFS-Write-Path.
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{Karte A}
+      DataNodes bestaetigen Block
+    \end{alertblock}
+    \begin{alertblock}{Karte B}
+      Client fragt Schreibziel an
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Karte C}
+      NameNode nennt Zielkette
+    \end{alertblock}
+    \begin{alertblock}{Karte D}
+      Datenstrom startet
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Karte E}
+      Block wird repliziert
+    \end{alertblock}
+    \begin{alertblock}{Karte F}
+      Datei kann weitergeschrieben werden
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Auswertung der Interaktion}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.15\textwidth}
+    \begin{exampleblock}{1}
+      B
+    \end{exampleblock}
+    \column{0.15\textwidth}
+    \begin{exampleblock}{2}
+      C
+    \end{exampleblock}
+    \column{0.15\textwidth}
+    \begin{exampleblock}{3}
+      D
+    \end{exampleblock}
+    \column{0.15\textwidth}
+    \begin{exampleblock}{4}
+      E
+    \end{exampleblock}
+    \column{0.15\textwidth}
+    \begin{exampleblock}{5}
+      A
+    \end{exampleblock}
+    \column{0.15\textwidth}
+    \begin{exampleblock}{6}
+      F
+    \end{exampleblock}
+  \end{columns}
+  \vspace{0.14cm}
+  \begin{alertblock}{Worauf kommt es an?}
+    Erst Metadaten und Platzierung, dann Datenstrom und Bestaetigung.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Warum Replikation nicht nur Kopieren ist}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Verfuegbarkeit}
+      Daten bleiben lesbar, obwohl einzelne Knoten ausfallen
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Fehlerabfang}
+      defekte Bloecke koennen aus Replikaten neu aufgebaut werden
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Verteilung}
+      Last und Risiko liegen nicht auf genau einer Maschine
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Replikation und Rack Awareness}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.46\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.1cm]{block body}
+      \centering
+      {\Large\bfseries\color{BDSBlue}Rack 1\par}
+      \vspace{0.08cm}
+      \begin{beamercolorbox}[wd=0.78\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+        {\large DataNode A}
+      \end{beamercolorbox}
+      \vspace{0.05cm}
+      \begin{beamercolorbox}[wd=0.78\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+        {\large DataNode B}
+      \end{beamercolorbox}
+    \end{beamercolorbox}
+    \column{0.46\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.1cm]{block body}
+      \centering
+      {\Large\bfseries\color{BDSTeal}Rack 2\par}
+      \vspace{0.08cm}
+      \begin{beamercolorbox}[wd=0.78\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+        {\large DataNode C}
+      \end{beamercolorbox}
+      \vspace{0.05cm}
+      \begin{beamercolorbox}[wd=0.78\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+        {\large DataNode D}
+      \end{beamercolorbox}
+    \end{beamercolorbox}
+  \end{columns}
+  \vspace{0.12cm}
+  \begin{center}
+    {\Large\color{BDSInk}Replikate sollen nicht am selben Ausfallpunkt haengen.}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Failure-Szenarien, die man kennen sollte}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{DataNode faellt aus}
+      Replikate und Heartbeats machen den Verlust sichtbar und behandelbar
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Block ist defekt}
+      Pruefungen und Replikation ermoeglichen Neuaufbau
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{NameNode ist kritisch}
+      Metadaten bleiben ein zentraler Architekturpunkt
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Transfer}
+  \begin{block}{Mini-Fall}
+    Ein Team will HDFS einsetzen, sagt aber: \glqq Der NameNode ist dann unser Speichercluster.\grqq\ Was ist an dieser Aussage unpraezise?
+  \end{block}
+  \begin{alertblock}{Leitgedanke}
+    Der NameNode ordnet die Datenwelt. Gespeichert wird auf den DataNodes.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Wissenssicherung}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{exampleblock}{3}
+      Nenne die drei Hauptrollen in HDFS.
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{2}
+      Was ist der Kernunterschied zwischen Read Path und Write Path?
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{1}
+      Warum hilft Rack Awareness?
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\end{document}

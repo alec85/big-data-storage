@@ -1,0 +1,109 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE05}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} Eine stabile Vergleichssprache fuer die zweite Veranstaltungsphase aufbauen. Die Studierenden sollen Paradigmen nicht als Produktlisten, sondern als verschiedene Ordnungslogiken verstehen.\\
+\textbf{Leitfrage:} Welche grundlegenden Speicherparadigmen gibt es und wofuer eignen sie sich?
+
+\section*{Einordnung in den Block}
+UE05 markiert den Wechsel von Block A zu Block B. Didaktisch ist das eine wichtige Stelle, weil hier die bisherige Logik aus Zugriffsmustern, Partitionierung und Replikation nicht verlassen, sondern neu organisiert wird. Die Botschaft lautet: Bevor konkrete Systemfamilien im Detail besprochen werden, braucht die Gruppe ein Ordnungsschema. Dieses Kapitel darf deshalb nicht wie ein trockener Katalog wirken. Es ist die begriffliche Landkarte fuer viele spaetere Vergleiche. Wenn UE05 sauber sitzt, werden HDFS, Object Stores, NoSQL-Systeme und spaetere Architekturdebatten deutlich klarer.
+
+\section*{Roter Faden}
+Starten Sie mit einem Unternehmen, das sehr unterschiedliche Datenarten gleichzeitig betreibt: VM-Volumes, Teamordner, Produktbilder, Sessions und Produktdaten. Die zentrale Wirkung dieses Einstiegs ist, dass sofort sichtbar wird, warum \glqq ein Speicher fuer alles\grqq\ keine gute Denkfigur ist. Fuehren Sie danach den Begriff des Storage-Paradigmas als Ordnungsversprechen ein. Erst dann entfalten Sie die fuenf Paradigmen. Wichtig ist, dass Block Storage nicht als exotischer Sonderfall, sondern als Infrastrukturgrundlage eingefuehrt wird. File, Object und DB bilden danach den Kernvergleich der UE. Key-Value bleibt bewusst kompakt als Bruecke zu spaeteren NoSQL-UEs.
+
+Im Mittelteil sollten Sie die Vergleichslogik stabil halten: Adressierung, Struktur, typische Zugriffe, Grenzen. Dadurch verhindern Sie, dass einzelne Paradigmen nach Produktwerbung klingen. Der Schluss der UE fuehrt ueber Grenzen und Fehlentscheidungen in die Interaktion und endet mit einer Transferfrage, die bewusst mehrere Paradigmen gleichzeitig ins Bild holt.
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item 0--5 Min: Einstieg ueber unterschiedliche Speicherprobleme im selben Unternehmen
+  \item 5--12 Min: Begriff \glqq Paradigma\grqq\ und Klassifikationsnutzen setzen
+  \item 12--24 Min: Block, File, Object, Key-Value, DB im Ueberblick
+  \item 24--33 Min: File vs Object vs DB entlang der Vergleichslogik
+  \item 33--40 Min: Interaktion und Auswertung
+  \item 40--45 Min: Grenzen, Transfer und Wissenssicherung
+\end{itemize}
+
+\section*{Was unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item Ein Storage-Paradigma beschreibt eine Ordnungslogik, nicht nur ein Produktetikett.
+  \item File, Object und DB loesen unterschiedliche Probleme von Adressierung und Zugriff.
+  \item Eine gute Zuordnung beginnt beim Workload und bei der Strukturfrage.
+\end{itemize}
+
+\section*{Didaktische Stolperstellen}
+\textbf{Stolperstelle 1:} Die Gruppe will frueh konkrete Produkte diskutieren.\\
+\textbf{Hinweis:} Holen Sie konsequent auf die Paradigmenebene zurueck. Eine hilfreiche Rueckfrage lautet: \glqq Welches Ordnungsproblem loest dieses System eigentlich?\grqq
+
+\textbf{Stolperstelle 2:} Object Storage wird als bloss modernes Dateisystem missverstanden.\\
+\textbf{Hinweis:} Betonen Sie den Unterschied zwischen Pfadlogik und Objekt-ID plus Metadaten. Die Form der Adressierung ist hier der didaktische Schluessel.
+
+\textbf{Stolperstelle 3:} Datenbanken erscheinen als universelle Antwort auf jedes Datenproblem.\\
+\textbf{Hinweis:} Halten Sie dagegen, dass modellierte Query-Semantik eine Staerke ist, aber nicht jedes Medien-, Archiv- oder BLOB-Problem sinnvoll loest.
+
+\section*{Erwartbare Rueckfragen}
+\textbf{Ist ein Object Store nicht einfach ein Dateisystem ohne Ordner?}\\
+Antwortlogik: Nein. Die Unterschiede liegen nicht nur in Ordnern, sondern in der gesamten Zugriffssicht, in Metadaten, Operationen und typischen Einsatzmustern.
+
+\textbf{Warum behandelt die UE Block Storage, wenn die Vorlesung Big Data Storage heisst?}\\
+Antwortlogik: Weil Block Storage die infrastrukturelle Basisschicht vieler hoeherer Speicherformen ist. Die UE ordnet ein, statt direkt auf Fachsysteme zu springen.
+
+\textbf{Wo gehoert HDFS hin?}\\
+Antwortlogik: Das ist bewusst eine Brueckenfrage zu spaeteren UEs. HDFS bringt Dateisystemlogik mit, wird aber in einer verteilten Big-Data-Architektur anders auspraegiert als klassische Fileserver.
+
+\section*{Interaktion: Erwartungshorizont}
+Bei der Zuordnungsaufgabe ist die Loesung nur dann belastbar, wenn sie begruendet wird. Erwartbare Antworten sind:
+\begin{itemize}[leftmargin=*]
+  \item VM-Root-Disk: Block Storage
+  \item Team-Ordner: File Storage
+  \item Videoplattform und Backup-Archiv: Object Storage
+  \item Session-Cache: Key-Value
+  \item Produktdatenbank: DB-nahes System
+\end{itemize}
+Wenn Studierende Alternativen vorschlagen, pruifen Sie nicht sofort auf \glqq richtig oder falsch\grqq, sondern auf die verwendete Begruendungslogik. Die Leitfrage muss lauten: Welcher Zugriff und welche Struktur werden hier implizit angenommen?
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Folie \glqq Die fuenf Paradigmen auf einer Linie\grqq:} \glqq Diese Linie ist kein Reifungsmodell. Sie zeigt nur, dass einige Paradigmen naeher an der Infrastruktur, andere naeher an der Anwendung liegen.\grqq
+
+\textbf{Folie \glqq Paradigmen-Landkarte\grqq:} \glqq Die Position im Bild ist keine absolute Wahrheit, sondern eine Denkstuetze: Je nachdem, ob Struktur oder Skalierungslogik dominiert, verschiebt sich die passende Form.\grqq
+
+\textbf{Folie \glqq File vs Object vs DB\grqq:} \glqq Diese drei konkurrieren oft im Kopf der Studierenden. Genau deshalb muss sichtbar werden, dass sie verschiedene Ordnungsprobleme loesen.\grqq
+
+\section*{Hinweise fuer Uebergaenge}
+Der Uebergang aus UE04 gelingt ueber die Formulierung: \glqq Bisher haben wir ueber Zugriff, Verteilung und Konsistenz gesprochen. Jetzt ordnen wir die Speicherwelten selbst.\grqq Der Uebergang zu UE06 lautet: \glqq Wenn das Paradigma feststeht, bleibt die Frage, wie die Daten innerhalb dieses Rahmens modelliert werden.\grqq
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Die UE sitzt, wenn die Gruppe Begriffe wie File, Object oder DB nicht mehr ueber Produkte, sondern ueber Adressierung und Zugriff beschreibt. Ein Warnsignal ist, wenn Antworten nur aus bekannten Markennamen bestehen oder wenn Object Storage und Filesystem sprachlich zusammenfallen.
+
+\section*{Kuerzungsoptionen}
+Wenn Zeit fehlt, kuerzen Sie zuerst die breitere Diskussion zu Fehlentscheidungen. Die Interaktion sollte nach Moeglichkeit erhalten bleiben, weil dort die eigentliche Transferleistung stattfindet. Block Storage kann bei Bedarf etwas kompakter behandelt werden, solange seine Infrastrukturrolle sichtbar bleibt.
+
+\section*{Typische Fehlvorstellungen}
+\begin{itemize}[leftmargin=*]
+  \item Paradigmen seien nur Marketingbegriffe.
+  \item Ein Object Store sei einfach ein moderner Fileserver.
+  \item Eine Datenbank sei automatisch die beste Antwort fuer jede Art strukturierter Daten.
+\end{itemize}
+
+\section*{Diskussionsmanagement}
+Wenn Produktdebatten aufkommen, fragen Sie nicht nach noch mehr Beispielen, sondern nach der Form der Adressierung. Das fuehrt Studierende fast immer zur Konzeptfrage zurueck. Gerade in UE05 ist diese Rueckfuehrung entscheidend, weil die Veranstaltung ab hier sonst zu schnell in Toolvergleich kippt.
+
+\end{document}

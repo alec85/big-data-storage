@@ -1,0 +1,396 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../../templates/slides/beamer_preamble.tex}
+
+\title[UE10: Document Stores]{UE10: Document Stores}
+\subtitle[Block C]{Block C · NoSQL im Detail}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Titel, Einordnung, Leitfrage}
+  \begin{block}{Leitfrage}
+    Wann sind Dokumente das passende Datenmodell?
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{itemize}
+      \item UE10 verbindet NoSQL-Motivation mit konkreter Modellierung.
+      \item Fokus liegt auf Dokumentprinzip, Indizes und Modellentscheidungen.
+      \item Die zentrale Frage lautet nicht \glqq Wie funktioniert MongoDB?\grqq, sondern \glqq Wann hilft das Dokumentmodell?\grqq
+    \end{itemize}
+    \column{0.38\textwidth}
+    \begin{exampleblock}{Klausurrelevanz}
+      Mittel: Einbettung, Referenzen, Indizes, Grenzen.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Lernziele}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Erklaeren}
+      Dokumente als zusammen gehoerende Einheit einordnen
+    \end{block}
+    \begin{block}{Unterscheiden}
+      Einbettung und Referenzen sauber gegeneinander abwaegen
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Einordnen}
+      Indizes und Aggregationen als Leistungshebel verstehen
+    \end{block}
+    \begin{block}{Skizzieren}
+      fuer einen Use Case ein plausibles Dokumentmodell entwerfen
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Einstieg: Produktkatalog mit variablen Attributen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Vielfalt}
+      Schuhe, TVs und Kaffeevollautomaten haben andere Attribute
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Aenderung}
+      neue Felder tauchen laufend auf
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Frage}
+      Muss jedes Produkt trotzdem in dasselbe starre Tabellenschema passen?
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSInk] (current page.south west) rectangle (current page.north east);
+    \fill[BDSGold] (current page.south west) rectangle ([xshift=0.9cm]current page.north east);
+  \end{tikzpicture}
+  \vspace*{1.8cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.76\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}Document Stores\par}
+    \vspace{0.35cm}
+    {\Large\color{white!82}Zusammen speichern, was oft zusammen gelesen und geschrieben wird.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \vspace*{2.15cm}
+  \begin{center}
+    {\fontsize{31}{35}\selectfont\bfseries\color{white}Das Dokument ist keine Datei, sondern eine fachliche Einheit mit eigener Leselogik.\par}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Was ein Dokument ausmacht}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Selbststaendig}
+      ein Objekt traegt seine wichtigsten Informationen selbst
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Flexibel}
+      Felder koennen je nach Typ unterschiedlich aussehen
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Nah am Zugriff}
+      Struktur folgt typischen Lese- und Schreibpfaden
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Ein Produkt als Dokument}
+  \begin{center}
+    \begin{beamercolorbox}[wd=0.8\textwidth,rounded=true,shadow=false,sep=0.18cm]{block body}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{background canvas}
+        {\Large\bfseries\color{BDSNavy}Produkt\par}
+        \vspace{0.05cm}
+        {\large\bfseries\color{BDSBlue}Trail Runner\par}
+        {\large\bfseries\color{BDSBlue}P1001\par}
+      \end{beamercolorbox}
+      \vspace{0.16cm}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{background canvas}
+        {\large\bfseries\color{BDSBlue}Basisdaten\par}
+        \vspace{0.06cm}
+        {\large Kategorie: Schuh\par}
+        {\large Preis: 129{,}00 Euro\par}
+      \end{beamercolorbox}
+      \vspace{0.14cm}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{background canvas}
+        {\large\bfseries\color{BDSTeal}Variante\par}
+        \vspace{0.06cm}
+        {\large Groesse: 42\par}
+        {\large Farbe: Blau\par}
+      \end{beamercolorbox}
+      \vspace{0.14cm}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{background canvas}
+        {\large\bfseries\color{BDSGold!80!black}Material / Details\par}
+        \vspace{0.06cm}
+        {\large Obermaterial: Mesh\par}
+        {\large Profil: Trail\par}
+      \end{beamercolorbox}
+    \end{beamercolorbox}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Einbettung oder Referenz?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Einbettung}
+      wenn Teile haeufig gemeinsam gelesen werden
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Referenz}
+      wenn Teile gross, geteilt oder separat gepflegt werden
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Einbetten vs Referenzieren}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{block body}
+      {\Large\bfseries\color{BDSBlue}Einbettung\par}
+      \vspace{0.12cm}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{background canvas}
+        {\large\bfseries\color{BDSNavy}Order\par}
+        \vspace{0.1cm}
+        \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{block body}
+          {\large Kunde\par}
+        \end{beamercolorbox}
+        \vspace{0.08cm}
+        \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{block body}
+          {\large Positionen\par}
+        \end{beamercolorbox}
+        \vspace{0.08cm}
+        \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{block body}
+          {\large Adresse\par}
+        \end{beamercolorbox}
+      \end{beamercolorbox}
+      \vspace{0.12cm}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.1cm]{background canvas}
+        {\large\bfseries\color{BDSNavy}gemeinsam lesen und schreiben\par}
+      \end{beamercolorbox}
+    \end{beamercolorbox}
+    \column{0.48\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{block body}
+      {\Large\bfseries\color{BDSTeal}Referenz\par}
+      \vspace{0.12cm}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{background canvas}
+        \begin{columns}[T,onlytextwidth]
+          \column{0.43\textwidth}
+          \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{block body}
+            {\large\bfseries\color{BDSNavy}Order\par}
+          \end{beamercolorbox}
+          \column{0.09\textwidth}
+          \vspace{0.22cm}
+          {\Large\bfseries\color{BDSInk}$\rightarrow$}
+          \column{0.43\textwidth}
+          \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{block body}
+            {\large Kunde\par}
+          \end{beamercolorbox}
+          \vspace{0.08cm}
+          \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{block body}
+            {\large Positionen\par}
+          \end{beamercolorbox}
+        \end{columns}
+      \end{beamercolorbox}
+      \vspace{0.12cm}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.1cm]{background canvas}
+        {\large\bfseries\color{BDSNavy}getrennt lesen, gezielt verbinden\par}
+      \end{beamercolorbox}
+    \end{beamercolorbox}
+  \end{columns}
+  \vspace{0.14cm}
+  \begin{center}
+    \begin{beamercolorbox}[wd=0.56\textwidth,rounded=true,shadow=false,sep=0.08cm]{block body}
+      {\large\bfseries\color{BDSNavy}Modell folgt Zugriff, nicht Geschmack\par}
+    \end{beamercolorbox}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Abfragen brauchen trotzdem Struktur}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Filter}
+      Suche nach Feldern und Werten
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Index}
+      beschleunigt wiederkehrende Query-Muster
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Aggregation}
+      gruppiert und verdichtet Dokumente
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Query-Pfad im Document Store}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.28\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,ht=1.7cm,dp=0.08cm,rounded=true,shadow=false,sep=0.08cm]{block body}
+      {\large\bfseries\color{BDSBlue}Anfrage\par}
+      \vspace{0.08cm}
+      {\small\bfseries\color{BDSNavy}kategorie = Schuh}
+    \end{beamercolorbox}
+    \column{0.08\textwidth}
+    \begin{center}
+      \vspace{0.45cm}
+      {\Huge\bfseries\color{BDSInk}$\Rightarrow$}
+    \end{center}
+    \column{0.28\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,ht=1.7cm,dp=0.08cm,rounded=true,shadow=false,sep=0.08cm]{block body}
+      {\large\bfseries\color{BDSTeal}Index\par}
+      \vspace{0.08cm}
+      {\small\bfseries\color{BDSNavy}sucht passende Dokumente}
+    \end{beamercolorbox}
+    \column{0.08\textwidth}
+    \begin{center}
+      \vspace{0.45cm}
+      {\Huge\bfseries\color{BDSInk}$\Rightarrow$}
+    \end{center}
+    \column{0.28\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,ht=1.7cm,dp=0.08cm,rounded=true,shadow=false,sep=0.08cm]{block body}
+      {\large\bfseries\color{BDSGold!80!black}Dokumente\par}
+      \vspace{0.08cm}
+      {\small\bfseries\color{BDSNavy}liefern Ergebnis oder Aggregat}
+    \end{beamercolorbox}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Indexlogik statt Vollscan}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Ohne Index}
+      jedes Dokument pruefen, obwohl nur wenige passen
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Mit Index}
+      zuerst Suchpfad, dann gezielter Zugriff
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+    \fill[BDSBlue] (current page.west) rectangle ([xshift=1.0cm]current page.east);
+  \end{tikzpicture}
+  \vspace*{1.8cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.76\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}Modellierungsentscheidung\par}
+    \vspace{0.35cm}
+    {\Large\color{white!84}Nicht das Datenformat, sondern der Zugriff entscheidet ueber die Struktur.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{Interaktion: Bestellungen als Dokumentmodell}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.56\textwidth}
+    \begin{exampleblock}{Arbeitsauftrag}
+      Skizzieren Sie fuer einen Shop ein Dokumentmodell fuer Bestellungen. Entscheiden Sie bewusst, was eingebettet und was nur referenziert wird.
+    \end{exampleblock}
+    \begin{enumerate}
+      \item Welche Teile werden fast immer gemeinsam gelesen?
+      \item Welche Teile wachsen stark oder werden separat gepflegt?
+      \item Wo wuerde ein Index spaeter helfen?
+    \end{enumerate}
+    \column{0.4\textwidth}
+    \begin{block}{Hinweis}
+      Mehrere Modelle koennen plausibel sein. Entscheidend ist die Begruendung entlang des Zugriffsmusters.
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Grenzen von Document Stores}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{Join-Logik}
+      komplexe Beziehungen sind nicht die Staerke
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Mehrfachupdates}
+      Redundanz kann konsistente Pflege schwerer machen
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Transaktionen}
+      ueber viele Dokumente wird es aufwendiger
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Wann Document Stores gut passen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Kataloge}
+      viele variable Attribute, klare Einheiten
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Profile}
+      Objekte mit natuerlicher Dokumentgrenze
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Content}
+      Seiten, Artikel, Einstellungen, Metadaten
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Wann eher nicht}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{alertblock}{Schlecht passend}
+      wenn Beziehungen, Pfade oder komplexe Mehrtabellenlogik dominieren
+    \end{alertblock}
+    \column{0.48\textwidth}
+    \begin{block}{Dann eher}
+      relationale oder graphorientierte Modelle pruefen
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Transfer: Dokument oder relational?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.56\textwidth}
+    \begin{exampleblock}{Frage}
+      Wuerden Sie fuer Produktkatalog, Buchungslogik und Freundschaftsnetzwerk jeweils ein Dokumentmodell bevorzugen?
+    \end{exampleblock}
+    \column{0.4\textwidth}
+    \begin{block}{Erwartung}
+      Dokumente passen dort, wo fachliche Einheit und Zugriffseinheit eng zusammenfallen.
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Wissenssicherung}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Dokument}
+      fachlich zusammen gehoerende Einheit
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Index}
+      Leistung fuer wiederkehrende Queries
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Modellwahl}
+      Einbettung oder Referenz folgt dem Zugriff
+    \end{block}
+  \end{columns}
+  \vspace{0.2cm}
+  \begin{exampleblock}{Selbstcheck}
+    Nennen Sie einen Vorteil der Einbettung und einen Fall, in dem Referenzen sinnvoller sind.
+  \end{exampleblock}
+\end{frame}
+
+\end{document}

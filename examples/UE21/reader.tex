@@ -1,0 +1,140 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE21: MapReduce als Batch-Paradigma}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Wie funktioniert MapReduce als geordnete Batch-Verarbeitung und warum war dieses Modell so praegend?\\
+\textbf{Einordnung:} UE21 vertieft die Verarbeitungsebene aus UE19 und bereitet den Schritt zu flexibleren Engines in UE22 vor.
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen den Ablauf aus Map, Shuffle und Reduce erklaeren. (Bloom: Verstehen)
+  \item Die Studierenden koennen datennahe Verarbeitung als Leistungsargument einordnen. (Bloom: Verstehen)
+  \item Die Studierenden koennen geeignete und ungeeignete Batch-Probleme unterscheiden. (Bloom: Anwenden)
+\end{itemize}
+
+\section{Warum MapReduce im Kurs wichtig bleibt}
+\coretag\\
+MapReduce ist fuer die Lehrveranstaltung kein Programmierparadigma, das im Detail beherrscht werden soll. Wichtiger ist seine Rolle als sauberes Denkmodell fuer verteilte Batch-Verarbeitung. UE21 soll sichtbar machen, dass grosse Datenmengen nicht einfach nur \glqq parallel gerechnet\grqq\ werden. Vielmehr werden sie in einer geordneten Pipeline verarbeitet: Zuerst entstehen viele lokale Teilresultate, dann werden diese Ergebnisse neu sortiert und zusammengefuehrt, und erst am Ende entstehen die verdichteten Resultate.
+
+Gerade diese Klarheit macht MapReduce didaktisch wertvoll. Wer den Ablauf verstanden hat, erkennt spaeter leichter, warum neuere Engines flexibler wirken. Der Kurs benutzt MapReduce also nicht als historisches Tooltraining, sondern als sauberen Referenzpunkt fuer Batch, Datennaehe und Datenfluss.
+
+\section{Die Grundidee: Viele lokale Schritte, spaete Zusammenfuehrung}
+MapReduce beginnt mit einer einfachen Beobachtung: Auf grossen Datenbestaenden lassen sich viele Aufgaben zunaechst lokal erledigen. Beim Wortzaehlen in Logdateien kann jede Datei oder jeder Block fuer sich gelesen werden. Aus jeder Zeile werden Teilinformationen erzeugt, etwa einzelne Woerter mit einem Zaehler. Diese erste Phase erzeugt also noch keine Endergebnisse. Sie schafft vielmehr viele kleine Bausteine, aus denen spaeter die eigentliche Verdichtung entsteht.
+
+Der entscheidende Punkt liegt darin, dass diese lokalen Ergebnisse noch nicht dort sind, wo sie endgueltig gebraucht werden. Wenn alle Zaehler fuer dasselbe Wort zusammengenommen werden sollen, muessen sie zunaechst zusammenfinden. Genau dafuer gibt es die mittlere Phase. Erst danach wird im Reduce-Schritt aus vielen Einzelwerten ein zusammengefasstes Endergebnis. Die Verarbeitung ist damit keine lose Menge von Tasks, sondern eine geordnete Prozesslogik.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Phase} & \textbf{Funktion} & \textbf{Didaktische Aussage} \\
+\midrule
+Map & Eingaben lokal lesen und in Teilresultate ueberfuehren & Verteilung beginnt datennaeher als viele vermuten \\
+Shuffle & gleiche Schluessel neu zusammenfuehren und ordnen & Netzlast und Umordnung sind zentraler Kostenpunkt \\
+Reduce & zusammengehoerige Werte verdichten & das Endergebnis entsteht erst am Schluss der Pipeline \\
+\bottomrule
+\end{tabularx}
+\caption{MapReduce wird klarer, wenn jede Phase als eigene Funktion im Datenfluss gelesen wird.}
+\end{table*}
+
+\section{Map, Shuffle und Reduce im Zusammenhang}
+Die Map-Phase wird oft vorschnell als Synonym fuer Parallelitaet behandelt. Das greift zu kurz. Ihr eigentlicher Sinn liegt darin, lokale Daten erst einmal in eine Form zu bringen, mit der sich spaeter sinnvoll weiterarbeiten laesst. Beim Wortzaehlen ist das die Umwandlung von Text in Paare aus Wort und Zaehler. Bei anderen Problemen koennen es Ereignisse, Gruppen-Keys oder vorbereitete Teilmetriken sein. Die erste Phase bringt also Ordnung in die Eingangsdaten.
+
+Die Shuffle-Phase ist aus fachlicher Sicht besonders wichtig, weil sie zeigt, dass Verteilung nie kostenlos ist. Sobald gleiche Schluessel oder Gruppen zusammengehoeren sollen, muessen Daten neu verteilt, sortiert oder ueber das Netz bewegt werden. Genau hier liegt einer der wichtigsten Unterschiede zwischen einfachen Parallelvorstellungen und echter verteilter Verarbeitung. Erst durch diese Neuordnung wird eine spaetere Zusammenfassung moeglich.
+
+Im Reduce-Schritt schliesst sich die Pipeline. Dort werden die vorbereiteten und zusammengefuehrten Daten verdichtet. Didaktisch ist entscheidend, dass Reduce nicht bloss \glqq nochmal Rechnen\grqq\ bedeutet, sondern die Stelle ist, an der das Endergebnis logisch entsteht. Diese Einsicht hilft in der Klausur: Gute Antworten erklaeren nicht nur die drei Schlagwoerter, sondern machen sichtbar, warum jede Phase fuer die naechste erforderlich ist.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=black!85,line width=1.4pt,fill=blue!75!black,text=white,rounded corners=6pt,minimum width=3.1cm,minimum height=1.0cm,font=\bfseries] at (1.7,0) {Map};
+  \node[draw=black!85,line width=1.4pt,fill=teal!70!black,text=white,rounded corners=6pt,minimum width=3.3cm,minimum height=1.0cm,font=\bfseries] at (5.8,0) {Shuffle};
+  \node[draw=black!85,line width=1.4pt,fill=orange!85!black,text=white,rounded corners=6pt,minimum width=3.1cm,minimum height=1.0cm,font=\bfseries] at (10.0,0) {Reduce};
+  \draw[->,line width=1.5pt,black!85] (3.3,0) -- (4.1,0);
+  \draw[->,line width=1.5pt,black!85] (7.5,0) -- (8.3,0);
+  \node[align=center,font=\small] at (1.7,-1.1) {lokale\\Teilresultate};
+  \node[align=center,font=\small] at (5.8,-1.1) {neu gruppieren\\und ordnen};
+  \node[align=center,font=\small] at (10.0,-1.1) {Endergebnisse\\verdichten};
+\end{tikzpicture}
+\caption{MapReduce organisiert verteilte Verarbeitung als feste Pipeline aus lokaler Umformung, Neuordnung und Verdichtung.}
+\end{figure*}
+
+\section{Warum datennahe Verarbeitung ein starkes Motiv ist}
+Ein weiterer Kern von UE21 liegt in der Frage, warum dieses Modell auf grossen Daten ueberhaupt sinnvoll ist. Die Antwort lautet nicht einfach \glqq weil viele Rechner schneller sind\grqq. Wichtiger ist die Idee, Rechenarbeit moeglichst nah an den Daten zu starten. Solange Eingaben lokal gelesen und umgeformt werden koennen, spart das Netzwege und vermeidet unnoetige zentrale Engpaesse. MapReduce ist deshalb eng mit dem Gedanken verbunden, dass Daten nicht zuerst gesammelt und dann aufwendig bewegt werden sollen.
+
+Diese Datennaehe hat aber eine Grenze. Spaetestens in der Shuffle-Phase muessen Ergebnisse neu zusammenfinden. Genau dort zeigt sich, dass verteilte Verarbeitung immer auch Koordination und Transport bedeutet. Didaktisch ist das wichtig, weil Studierende sonst leicht nur die attraktive Seite der Parallelitaet sehen. Ein gutes Verstaendnis erkennt beide Seiten: lokale Effizienz am Anfang und strukturelle Kosten bei der spaeteren Zusammenfuehrung.
+
+\section{Von der Fachfrage zur Pipeline}
+Gerade fuer die Klausurvorbereitung lohnt sich ein weiterer Schritt: MapReduce sollte nicht nur als technische Ablaufkette erinnert werden, sondern als Antwort auf eine bestimmte Art von Fachfrage. Typische Batch-Probleme haben eine grosse, bereits vorhandene Datenmenge und eine klar umrissene Auswertungsabsicht. Man will etwa Fehlercodes zaehlen, Kaufvorgaenge pro Tag aggregieren oder Dokumente nach wiederkehrenden Mustern durchsuchen. Solche Fragen lassen sich oft so lesen, dass zuerst lokal Teilbeobachtungen entstehen, diese dann nach einem Schluessel zusammengefuehrt werden und schliesslich ein verdichtetes Gesamtergebnis entsteht.
+
+Diese Rueckbindung an die Fachfrage ist didaktisch wichtig, weil sie MapReduce aus der reinen Technikbeschreibung herausholt. Studierende sollen nicht nur wissen, wie die Pipeline heisst, sondern auch erkennen, welche Problemform sie sinnvoll macht. Genau deshalb ist es in der Lehre hilfreich, immer wieder nach dem Schluessel, nach der Art der Verdichtung und nach dem Batch-Charakter des Problems zu fragen.
+
+\section{MapReduce ist ein Batch-Modell}
+MapReduce passt besonders gut zu Situationen, in denen eine klar abgegrenzte Datenmenge verarbeitet werden soll. Typische Fragen lauten dann: Was ist im letzten Tag, in der letzten Woche oder im gesamten Datenbestand enthalten? Solche Probleme haben einen klaren Start, einen klaren Lauf und ein Ende mit Resultaten. Genau deshalb ist MapReduce ein Batch-Modell. Es will keine spontane Einzelabfrage und keine sehr kurze Antwortzeit liefern, sondern einen robusten Verarbeitungslauf ueber viel Datenmaterial.
+
+Aus dieser Batch-Natur ergeben sich Staerken und Grenzen zugleich. Stark ist das Modell dort, wo grosse Volumina, klare Schluessel und reproduzierbare Ablaufe dominieren. Schwieriger wird es bei iterativen Algorithmen, bei sehr niedrigen Latenzanforderungen oder dort, wo die Verarbeitungslogik eher ein Netz aus vielen Abhaengigkeiten als eine feste Zweiphasen-Struktur bildet.
+
+\section{Geeignet und ungeeignet sauber unterscheiden}
+Fuer die Klausur ist wichtig, dass MapReduce nicht pauschal als gut oder schlecht beschrieben wird. Die entscheidende Frage lautet immer: Passt die Problemstruktur zum Modell? Ein taeglicher Batch-Report ueber viele Logdateien passt gut, weil Eingaben klar verteilt gelesen, nach Schluesseln neu gruppiert und am Ende aggregiert werden koennen. Ein interaktives Analysewerkzeug mit sehr kurzer Reaktionszeit passt dagegen deutlich schlechter.
+
+\exttag\\
+Didaktisch lohnt sich ausserdem eine saubere Abgrenzung zu iterativen Verfahren. Wenn ein Algorithmus viele Zwischenschritte mit Rueckkopplung benoetigt, wird die feste Pipeline schnell unhandlich. Genau an dieser Stelle oeffnet UE21 den Weg zu UE22: Moderne Engines behalten die Idee des Datenflusses bei, loesen die starre Struktur aber flexibler auf.
+
+\section{Typische Fehlvorstellungen}
+Eine haeufige Fehlvorstellung besteht darin, MapReduce nur als ein veraltetes Produkt aus dem Hadoop-Kontext zu lesen. Damit ginge verloren, warum das Modell fuer die Lehrveranstaltung so wichtig ist. Eine zweite Fehlvorstellung lautet, Shuffle sei lediglich ein technischer Zwischenschritt. In Wirklichkeit entscheidet gerade diese Phase darueber, ob lokale Teilresultate zu einem sinnvollen Gesamtergebnis zusammenfinden. Eine dritte Fehlvorstellung entsteht, wenn Reduce auf blosses Summieren verengt wird. Auch Gruppierung, Konsolidierung oder andere Formen der Verdichtung koennen hier gemeint sein.
+
+Solche Irrtuemer offen anzusprechen hilft, den eigentlichen Erkenntnisgewinn der UE zu sichern. MapReduce ist im Kurs wertvoll, weil es die Rollen von lokaler Umformung, teurer Neuordnung und spaeter Ergebnisbildung in einer besonders klaren Form sichtbar macht. Genau diese begriffliche Schaerfe brauchen die Studierenden spaeter, wenn sie flexiblere Engines beurteilen sollen.
+
+\section{Mini-Case: Fehlercodes in Tageslogs}
+Stellen wir uns ein Unternehmen vor, das taeglich grosse Mengen Serverlogs auswertet. Die Aufgabe lautet, fuer den Vortag alle Fehlercodes zu zaehlen und nach Haeufigkeit zu sortieren. Dieser Fall passt sehr gut zu MapReduce. Jeder Datenblock kann lokal gelesen werden, jede Logzeile kann in ein Paar aus Fehlercode und Zaehler ueberfuehrt werden, im Shuffle finden gleiche Codes zusammen, und im Reduce entstehen die Gesamtzahlen.
+
+Gerade dieser Fall zeigt, wie eng Problemform und Verarbeitungsmodell zusammenhaengen. Die Aufgabe ist gross, aber strukturiert. Sie braucht keine interaktive Reaktion, sondern einen robusten Batch-Lauf. Genau deshalb ist sie ein gutes Beispiel fuer die Staerke von MapReduce.
+
+\section{Warum das Modell die spaetere Architekturpraxis praegt}
+\exttag\\
+Auch dort, wo heute andere Engines oder Cloud-Dienste eingesetzt werden, bleibt die Grundidee von MapReduce erstaunlich wirksam. Viele moderne Datenpipelines unterscheiden immer noch zwischen lokaler Vorverarbeitung, einer teuren Zusammenfuehrung nach Schluesseln und einer spaeteren Verdichtung oder Materialisierung. Die konkrete Technik aendert sich, der Grundgedanke des Datenflusses bleibt.
+
+Fuer die Vorlesung ist das mehr als ein historischer Hinweis. Studierende sollen erkennen, dass sie mit MapReduce ein begriffliches Muster lernen, das spaeter auch jenseits des konkreten Hadoop-Kontexts hilft. Wer weiss, warum lokale Umformung, Neuordnung und Endverdichtung unterschieden werden, kann spaetere Systeme klarer lesen und besser vergleichen.
+
+\section{Pruefungsorientierte Einordnung}
+In der Klausur wird MapReduce selten als Selbstzweck abgefragt. Meist ist die eigentliche Herausforderung, ein Problem sauber einzuordnen. Gute Antworten erklaeren daher nicht nur die Pipeline, sondern beziehen sie auf einen Fall. Sie zeigen, warum die Aufgabe nach klaren Schluesseln organisiert werden kann, wo Daten lokal bearbeitet werden und weshalb die Neuordnung in der Mitte unvermeidlich ist.
+
+Schwaechere Antworten bleiben dagegen oft bei Schlagwoertern wie \glqq parallel\grqq\ oder \glqq grosse Daten\grqq\ stehen. Genau deshalb lohnt es sich, beim Lernen die Pipeline immer mit einem konkreten Szenario zu verbinden. Erst diese Verbindung aus Ablauf und Problemtyp macht die UE klausurfest.
+
+\section{Wie argumentiere ich in der Klausur?}
+Bei Fragen zu UE21 sollte die Antwort immer ueber den Ablauf aufgebaut werden. Zuerst wird die Pipeline aus Map, Shuffle und Reduce erklaert. Danach wird begruendet, warum der konkrete Fall als Batch-Problem gelesen werden kann. Erst im dritten Schritt folgt die Einordnung von Staerken oder Grenzen. Diese Reihenfolge ist sicherer als nur Schlagwoerter aufzuzahlen.
+
+Beim Operator \textbf{erklaeren} lohnt sich eine klare Ablaufbeschreibung mit der Funktion jeder Phase. Beim Operator \textbf{einordnen} sollte sichtbar werden, warum das Problem als Batch-Problem gelesen wird. Beim Operator \textbf{vergleichen} ist die saubere Gegenueberstellung zu flexibleren oder interaktiveren Verarbeitungsmodellen entscheidend.
+
+\section*{Zusammenfassung}
+UE21 fuehrt MapReduce als klares Batch-Paradigma ein. Entscheidend sind die Pipeline aus Map, Shuffle und Reduce, die Idee datennaher lokaler Verarbeitung und die Einsicht, dass verteilte Verarbeitung an der Neuordnung von Daten teuer werden kann. MapReduce bleibt damit ein starkes Denkmodell fuer grosse, klar strukturierte Batch-Aufgaben und zugleich eine Bruecke zu moderneren Engines.
+
+\end{document}

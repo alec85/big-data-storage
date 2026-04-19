@@ -1,0 +1,130 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE15: HDFS Architektur im Detail}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Wie arbeitet HDFS beim Lesen und Schreiben?\\
+\textbf{Einordnung:} Vertiefung zu UE14; aus dem HDFS-Grundbild wird eine konkrete Architektur- und Ablaufperspektive
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen die Rollen von Client, NameNode und DataNode erklaeren. (Bloom: Verstehen)
+  \item Die Studierenden koennen Read Path und Write Path in sinnvoller Reihenfolge darstellen. (Bloom: Verstehen)
+  \item Die Studierenden koennen Replikation und Rack Awareness als Fehlertoleranzlogik einordnen. (Bloom: Verstehen)
+\end{itemize}
+
+\section{Warum UE15 den Architekturwechsel leisten muss}
+\coretag\\
+UE14 hat HDFS als Grundidee eingefuehrt: verteilte Bloecke, NameNode, DataNodes und Datenlokalitaet. Fuer klausurtaugliches Verstaendnis reicht dieses Bild allein jedoch noch nicht. Studierende muessen auch nachvollziehen koennen, wie das System bei einer konkreten Lese- oder Schreiboperation arbeitet. Genau an dieser Stelle setzt UE15 an. Die UE verschiebt die Perspektive von \glqq Was ist HDFS?\grqq\ zu \glqq Wie arbeitet HDFS?\grqq
+
+Didaktisch ist diese Verschiebung wichtig, weil Architektur sonst leicht als statische Skizze missverstanden wird. Ein verteiltes Speichersystem zeigt seine Logik aber gerade in den Ablaeufen. Wer den Write Path und den Read Path versteht, sieht nicht nur die Komponenten, sondern auch ihre funktionale Rollenverteilung. Damit wird HDFS als koordiniertes Zusammenspiel lesbar und nicht bloss als Sammlung technischer Begriffe.
+
+\section{Die drei Hauptrollen}
+Im Zentrum von UE15 stehen drei Rollen: Client, NameNode und DataNode. Der Client ist kein Speicherknoten, sondern die Seite, von der aus Lese- oder Schreiboperationen angestossen werden. Der NameNode verwaltet den Namensraum des Dateisystems und kennt die Zuordnung zwischen Dateien, Bloecken und Speicherorten. Die DataNodes tragen schliesslich die eigentliche Datenlast. Sie speichern Bloecke und liefern sie an lesende Clients aus oder nehmen neue Blockdaten auf.
+
+Diese Rollen muessen bewusst getrennt gedacht werden. Viele Fehlvorstellungen entstehen dadurch, dass Studierende dem NameNode zu viel physische Speicherfunktion zuschreiben. Der NameNode weiss sehr viel ueber die Daten, speichert sie aber nicht als eigentliche Blockdaten. Seine Architekturrolle ist koordinierend. Die DataNodes handeln den grossen Datenstrom. Der Client bringt beide Ebenen zusammen, weil er erst Metadaten beschafft und dann Datenstroeme erzeugt oder nutzt.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Rolle} & \textbf{Zentrale Aufgabe} & \textbf{Typischer Fehler im Verstaendnis} \\
+\midrule
+Client & startet Lese- und Schreibvorgaenge & wird wie ein interner Clusterknoten gelesen \\
+NameNode & verwaltet Metadaten und Platzierungswissen & wird fuer den eigentlichen Datenspeicher gehalten \\
+DataNode & speichert Bloecke und transportiert Daten & wird nur als passive Festplatte verstanden \\
+\bottomrule
+\end{tabularx}
+\caption{HDFS wird verstaendlich, wenn Rollen und Verantwortungen sauber getrennt bleiben.}
+\end{table*}
+
+\section{Metadatenpfad und Datenpfad}
+Ein Schluessel zum Verstaendnis von HDFS ist die Trennung zwischen Metadatenpfad und Datenpfad. Der Metadatenpfad umfasst Fragen wie: Welche Datei besteht aus welchen Bloecken? Wo liegen diese Bloecke? Welche DataNodes kommen fuer neue Replikate in Frage? Diese Fragen beantwortet der NameNode. Der Datenpfad meint dagegen die eigentlichen Byte-Stroeme, also das physische Lesen oder Schreiben von Blockinhalten.
+
+Didaktisch ist diese Unterscheidung besonders ergiebig, weil sie viele Einzelfragen sofort ordnet. Beim Lesen wird zunaechst Metadatenwissen benoetigt, damit ein Client ueberhaupt weiss, von welchem DataNode er lesen kann. Beim Schreiben muss zuerst eine Platzierungsentscheidung getroffen werden, bevor Daten in die Replikationskette fliessen. Wer diese Zweiteilung verstanden hat, kann Read Path und Write Path deutlich ruhiger und logischer rekonstruieren.
+
+\section{Wie der Write Path arbeitet}
+Beim Schreiben meldet der Client zunaechst an, dass eine neue Datei oder ein neuer Block entstehen soll. Der NameNode reagiert darauf nicht mit dem Speichern der Daten, sondern mit einer Platzierungsentscheidung. Er bestimmt geeignete DataNodes, die den neuen Block aufnehmen sollen. Diese Entscheidung ist eng mit dem gewuenschten Replikationsfaktor und mit der Verteilung ueber Racks verbunden.
+
+Erst danach beginnt der eigentliche Datenpfad. Der Client schreibt nicht jede Replik als isolierten Einzelvorgang, sondern nutzt eine Kette von DataNodes. Die Blockdaten werden an einen ersten DataNode uebergeben und von dort im Strom an weitere Ziele weitergereicht. So entsteht Replikation als kontrollierter Ablauf und nicht als lose Sammlung separater Kopiervorgaenge. Genau diese Kettenlogik macht den Write Path fuer viele Studierende anfaenglich ungewoehnlich, ist aber fuer das Architekturverstaendnis zentral.
+
+Wichtig ist ausserdem die Rueckmeldung. Schreiben gilt nicht einfach deshalb als abgeschlossen, weil der erste DataNode Daten empfangen hat. Erst wenn die vorgesehene Kette erfolgreich verarbeitet und bestaetigt wurde, kann der Client den Block als sauber abgelegt betrachten. Diese Bestaetigungslogik zeigt, dass HDFS Verfuegbarkeit und Robustheit nicht nachtraeglich, sondern bereits im Schreibpfad mitdenkt.
+
+\section{Wie der Read Path arbeitet}
+Der Read Path ist kuerzer und asymmetrischer als der Write Path. Ein lesender Client braucht zuerst die Information, welche Bloecke zu einer Datei gehoeren und auf welchen DataNodes diese Bloecke erreichbar sind. Diese Information kommt vom NameNode. Danach verlaesst der Datenpfad die Metadatenebene: Der Client liest Blockdaten direkt von einem geeigneten DataNode.
+
+Didaktisch ist diese Asymmetrie wichtig. Beim Schreiben spielt der NameNode eine aktiv planende Rolle, weil neue Speicherorte und Replikationsziele festgelegt werden muessen. Beim Lesen liefert er dagegen vor allem das notwendige Orientierungswissen. Die eigentliche Datenbewegung laeuft danach direkt zwischen Client und Speicherknoten. Daraus ergibt sich ein guter Merksatz fuer die Klausur: Der NameNode vermittelt den Weg, gelesen wird aber von den DataNodes.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=black!85,line width=1.5pt,fill=blue!75!black,text=white,rounded corners=7pt,minimum width=2.3cm,minimum height=0.9cm,font=\bfseries] at (1.4,0) {Client};
+  \node[draw=black!85,line width=1.5pt,fill=orange!85!black,text=white,rounded corners=7pt,minimum width=2.5cm,minimum height=0.9cm,font=\bfseries] at (4.8,0) {NameNode};
+  \node[draw=black!85,line width=1.5pt,fill=teal!70!black,text=white,rounded corners=7pt,minimum width=4.3cm,minimum height=0.9cm,font=\bfseries] at (9.3,0) {DataNode A $\rightarrow$ B $\rightarrow$ C};
+  \draw[->,line width=1.5pt,black!85] (2.7,0) -- (3.5,0);
+  \draw[->,line width=1.5pt,black!85] (6.2,0) -- (7.1,0);
+\end{tikzpicture}
+\caption{Beim Write Path plant der NameNode die Platzierung; der eigentliche Datenstrom laeuft ueber die DataNodes.}
+\end{figure*}
+
+\section{Replikation und Rack Awareness}
+Replikation verfolgt in HDFS mehrere Ziele zugleich. Zunaechst soll ein einzelner Knotenausfall nicht sofort zum Datenverlust fuehren. Darueber hinaus hilft Replikation dabei, defekte oder nicht erreichbare Bloecke zu kompensieren. Erst auf dieser Basis wird HDFS als robustes Speichersystem fuer grosse Datenmengen verstaendlich.
+
+Rack Awareness erweitert diese Logik. Wenn alle Replikate im selben Rack liegen wuerden, koennte ein gemeinsamer Infrastrukturfehler mehrere Kopien zugleich treffen. Deshalb versucht HDFS, Replikate nicht nur ueber verschiedene Maschinen, sondern auch ueber unterschiedliche Ausfallzonen zu verteilen. Didaktisch lohnt sich hier die Formulierung, dass Replikation nicht bloss \glqq mehr Kopien\grqq\ bedeutet, sondern eine bewusste Verteilung von Risiko und Verfuegbarkeit.
+
+\section{Failure-Szenarien lesen}
+Die Architektur wird besonders klar, wenn man sie gegen typische Ausfallszenarien liest. Fällt ein DataNode aus, dann werden Heartbeats ausbleiben und das System kann reagieren. Sind Bloecke nur noch unterrepliziert vorhanden, laesst sich Replikation neu aufbauen. Wird ein Block als defekt erkannt, kann eine saubere Kopie aus vorhandenen Replikaten rekonstruiert werden. Diese Szenarien zeigen, dass HDFS nicht nur auf Kapazitaet und Durchsatz zielt, sondern explizit auf handhabbare Stoerungen im Clusterbetrieb.
+
+Zugleich macht dieser Blick eine zentrale Grenze sichtbar: Die Metadatenebene bleibt architektonisch besonders wichtig. Genau deshalb spielt die Rolle des NameNode in Klausur und Praxis eine besondere Stellung. Man muss dafuer keine historischen Implementierungsdetails auswendig lernen, wohl aber die Einsicht, dass verteilte Daten ohne saubere Metadatenkoordination nicht sinnvoll lesbar bleiben.
+
+\section{Warum die Abfolge mehr als Detailwissen ist}
+Es kann verlockend wirken, Read Path und Write Path nur als technische Schrittlisten zu lernen. Didaktisch waere das zu kurz. Die eigentliche Leistung von UE15 besteht darin, dass Studierende aus den Ablaeufen auf Architekturprinzipien zurueckschliessen koennen. Wenn beim Schreiben zuerst geplant und dann repliziert wird, zeigt sich daran die Rolle des NameNode als koordinierendes Zentrum. Wenn beim Lesen nach einer kurzen Metadatenanfrage direkt von DataNodes gelesen wird, wird die funktionale Entlastung des NameNode sichtbar.
+
+Gerade fuer Klausurfragen ist diese Rueckbindung wichtig. Wer nur einzelne Schritte nennt, beantwortet leicht Teilfragen, ohne die dahinterliegende Logik zu erfassen. Staerker ist eine Antwort, die sagt: HDFS trennt Orientierungswissen und Datenbewegung, weil genau diese Trennung Skalierung und verteilte Speicherung handhabbar macht. Damit gewinnt die UE eine Argumentationstiefe, die ueber blosses Ablaufwissen hinausgeht.
+
+\section{Mini-Vergleich: Warum HDFS kein zentraler Dateiserver ist}
+Der Vergleich mit einem klassischen zentralen Dateiserver hilft, die Architektur von HDFS weiter zu schaerfen. Bei einem einfachen Server liegen Daten und Verwaltungslogik oft eng beieinander. Zugriffe fuehren direkt zu einem zentralen Speicherort. HDFS dagegen verteilt die Blockdaten, haelt aber ein geordnetes Metadatenbild aufrecht. Diese Architektur ist komplexer, aber genau deshalb tragfaehig fuer verteilte Last und grosse Datenmengen.
+
+Didaktisch laesst sich hier ein guter Merksatz aufbauen: HDFS ist nicht bloss \glqq Speicher auf mehreren Maschinen\grqq, sondern ein koordiniertes System aus Metadatensteuerung und verteiltem Datenpfad. Dieser Vergleich stabilisiert das Verstaendnis und bereitet den Blick auf spaetere Speicherformen vor, in denen dieselbe Frage wiederkehrt: Wer weiss, wo Daten liegen, und wer bewegt sie tatsaechlich?
+
+\section{Mini-Case: Ein grosses Analysefile entsteht}
+Angenommen, ein Team schreibt taeglich neue Clickstream-Daten in HDFS. Die Daten sollen spaeter fuer Batch-Analysen und Reports genutzt werden. Fuer den Write Path bedeutet das: Der Client meldet neue Bloecke an, der NameNode bestimmt geeignete Platzierungen und die DataNodes bilden eine Replikationskette. Fuer den spaeteren Read Path bedeutet es: Analysejobs fragen Blockorte an und lesen Daten direkt von den betroffenen DataNodes.
+
+Der Mini-Case ist didaktisch nuetzlich, weil er beide Wege zusammenbindet. HDFS speichert nicht einfach nur Dateien, sondern organisiert zugleich eine spaetere Datenverarbeitungssicht. Genau deshalb ist UE15 fuer den weiteren Block zentral. Wer jetzt Rollen, Pfade und Replikationslogik sauber verinnerlicht, kann spaeter Eigenschaften und Grenzen von HDFS deutlich besser einordnen.
+
+\section{Wie argumentiere ich in der Klausur?}
+Bei Ablauf- oder Architekturfragen sollte die Antwort mit der Rollenlogik beginnen: Client startet, NameNode koordiniert, DataNodes tragen die Daten. Danach lohnt sich die Trennung in Metadatenpfad und Datenpfad. Erst anschliessend sollte die konkrete Schrittfolge des Read Path oder Write Path beschrieben werden. Diese Reihenfolge verhindert, dass nur einzelne Verben wie \glqq schreibt\grqq\ oder \glqq liest\grqq\ wiederholt werden, ohne die Architektur sichtbar zu machen.
+
+Beim Operator \textbf{erklaeren} ist eine saubere Reihenfolge zentral. Beim Operator \textbf{darstellen} hilft eine knappe Architekturgliederung. Beim Operator \textbf{einordnen} sollte sichtbar werden, warum Replikation und Rack Awareness keine Dekoration, sondern Kernbestandteile des Betriebsmodells sind.
+
+\section*{Zusammenfassung}
+UE15 macht aus dem HDFS-Grundbild eine Ablaufarchitektur. Verstanden werden muessen die drei Rollen Client, NameNode und DataNode, die Trennung zwischen Metadatenpfad und Datenpfad sowie die Asymmetrie zwischen Read Path und Write Path. Replikation und Rack Awareness tragen Fehlertoleranz nicht nachtraeglich, sondern direkt im Architekturentwurf. Damit liefert UE15 die operative Grundlage fuer die Einordnung von Eigenschaften und Grenzen in UE16.
+
+\end{document}

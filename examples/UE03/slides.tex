@@ -1,0 +1,403 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../../templates/slides/beamer_preamble.tex}
+
+\title[UE03: Partitionierung]{UE03: Partitionierung und horizontale Skalierung}
+\subtitle[Block A]{Block A · Orientierung und Fundament}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Titel, Einordnung, Leitfrage}
+  \begin{block}{Leitfrage}
+    Wie verteilt man Daten so, dass Last und Wachstum beherrschbar bleiben?
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{itemize}
+      \item UE03 knüpft an Zugriffsmuster aus UE02 an.
+      \item Partitionierung ist die erste echte Skalierungsentscheidung.
+      \item Es geht um Verteilung, nicht um Replikation oder Konsistenz im Detail.
+    \end{itemize}
+    \column{0.38\textwidth}
+    \begin{exampleblock}{Klausurrelevanz}
+      Hoch: Sharding-Logik, Hotspots, Rebalancing.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Lernziele}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Erklären}
+      Ziele der Partitionierung benennen
+    \end{block}
+    \begin{block}{Vergleichen}
+      Hash- und Range-Sharding gegeneinander abwägen
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Skizzieren}
+      Consistent Hashing konzeptionell einordnen
+    \end{block}
+    \begin{block}{Erkennen}
+      Hotspots und Rebalancing-Bedarf identifizieren
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Einstieg: Eine User-Tabelle gerät unter Last}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.30\textwidth}
+    \begin{block}{Ausgangslage}
+      1 Tabelle\\
+      1 primärer Server\\
+      1 globales Wachstum
+    \end{block}
+    \column{0.30\textwidth}
+    \begin{alertblock}{Symptom}
+      CPU, I/O und Latenz steigen gemeinsam
+    \end{alertblock}
+    \column{0.30\textwidth}
+    \begin{exampleblock}{Frage}
+      Wie verteilt man Last, ohne die Logik zu zerreißen?
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSInk] (current page.south west) rectangle (current page.north east);
+    \fill[BDSGold] (current page.south west) rectangle ([xshift=0.9cm]current page.north east);
+  \end{tikzpicture}
+  \vspace*{1.7cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.74\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}Partitionierung\par}
+    \vspace{0.35cm}
+    {\Large\color{white!82}Wachstum wird zur Verteilungsfrage.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \vspace*{1.8cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.68\textwidth}
+    {\fontsize{31}{35}\selectfont\bfseries\color{white}Partitionierung verteilt Last, nicht nur Daten.\par}
+    \vspace{0.65cm}
+    {\Large\color{white!78}Skalierung, Latenz und Parallelität hängen daran.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{Warum überhaupt partitionieren?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Skalierung}
+      mehr Daten und Anfragen als ein Knoten tragen kann
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Parallelität}
+      mehrere Knoten arbeiten gleichzeitig
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Latenz}
+      lokale Teilmengen sind günstiger als globale Vollzugriffe
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Was Partitionierung nicht automatisch löst}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{alertblock}{Nicht automatisch gelöst}
+      Replikation, Konsistenz und Ausfallschutz
+    \end{alertblock}
+    \column{0.48\textwidth}
+    \begin{exampleblock}{Folge}
+      UE03 behandelt Verteilung. UE04 ergänzt Replikation und CAP.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Von einem Knoten zu mehreren Partitionen}
+  \begin{center}
+    \begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+      \node[draw=BDSInk,line width=1.8pt,fill=BDSNavy,text=white,rounded corners=8pt,minimum width=2.8cm,minimum height=3.3cm,font=\bfseries] (a) at (1.8,2.1) {1 Knoten};
+      \foreach \y/\c/\t in {3.0/BDSBlue/P1,2.1/BDSTeal/P2,1.2/BDSGold/P3}{
+        \node[draw=BDSInk,line width=1.6pt,fill=\c,text=white,rounded corners=7pt,minimum width=1.8cm,minimum height=0.72cm] at (5.3,\y) {\t};
+      }
+      \foreach \y/\c/\t in {3.0/BDSBlue/P1,2.1/BDSTeal/P2,1.2/BDSGold/P3}{
+        \node[draw=BDSInk,line width=1.6pt,fill=\c,text=white,rounded corners=7pt,minimum width=1.8cm,minimum height=0.72cm] at (8.0,\y) {\t};
+      }
+      \draw[->,line width=3pt,BDSInk] (3.35,2.1) -- (4.15,2.1);
+      \draw[->,line width=3pt,BDSInk] (6.25,2.1) -- (6.95,2.1);
+      \node[font=\small\bfseries\color{BDSMute}] at (5.2,0.45) {Aufteilen};
+      \node[font=\small\bfseries\color{BDSMute}] at (7.9,0.45) {Verteilen};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+    \fill[BDSBlue] (current page.west) rectangle ([xshift=1.0cm]current page.east);
+  \end{tikzpicture}
+  \vspace*{1.8cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.70\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}Sharding-Strategien\par}
+    \vspace{0.35cm}
+    {\Large\color{white!84}Gleiche Aufgabe, andere Risiken.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{Range-Sharding}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.46\textwidth}
+    \begin{block}{Idee}
+      Wertebereiche bleiben zusammen, z.\,B. Kundennummern oder Zeiträume.
+    \end{block}
+    \begin{alertblock}{Stärke}
+      gut für Bereichsabfragen und lokale Scans
+    \end{alertblock}
+    \column{0.48\textwidth}
+    \begin{block}{Risiko}
+      ungleiche Verteilung bei heißen Bereichen
+    \end{block}
+    \begin{exampleblock}{Typischer Einsatz}
+      Zeitreihen, Archivfenster, Regionen
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Hash-Sharding}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.46\textwidth}
+    \begin{block}{Idee}
+      Eine Hashfunktion verteilt Schlüssel scheinbar zufällig über Knoten.
+    \end{block}
+    \begin{alertblock}{Stärke}
+      Last verteilt sich meist gleichmäßiger
+    \end{alertblock}
+    \column{0.48\textwidth}
+    \begin{block}{Risiko}
+      Bereichsabfragen verlieren ihre physische Nähe
+    \end{block}
+    \begin{exampleblock}{Typischer Einsatz}
+      gleichartige Einzelzugriffe, Key-Value-nahe Last
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Range vs. Hash}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{center}
+      \begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+        \node[font=\Large\bfseries\color{BDSNavy}] at (2.35,3.75) {Range};
+        \draw[line width=2.2pt,BDSInk] (0.35,0.55) rectangle (4.35,3.2);
+        \foreach \x/\c/\t in {1.0/BDSBlue/0-99,2.35/BDSTeal/100-199,3.7/BDSGold/200-299}{
+          \node[draw=BDSInk,line width=1.8pt,fill=\c,text=white,rounded corners=5pt,minimum width=1.08cm,minimum height=2.0cm,font=\small\bfseries] at (\x,1.85) {\t};
+        }
+        \draw[->,line width=2.4pt,BDSInk] (0.55,0.95) -- (4.15,0.95);
+        \node[font=\scriptsize\bfseries\color{BDSMute}] at (2.35,0.35) {Bereiche bleiben zusammen};
+        \node[draw=BDSInk,line width=1.4pt,fill=white,rounded corners=4pt,minimum width=0.46cm,minimum height=0.34cm,font=\scriptsize\bfseries] at (0.78,2.75) {A};
+        \node[draw=BDSInk,line width=1.4pt,fill=white,rounded corners=4pt,minimum width=0.46cm,minimum height=0.34cm,font=\scriptsize\bfseries] at (1.22,2.75) {B};
+        \node[draw=BDSInk,line width=1.4pt,fill=white,rounded corners=4pt,minimum width=0.46cm,minimum height=0.34cm,font=\scriptsize\bfseries] at (2.15,2.75) {C};
+        \node[draw=BDSInk,line width=1.4pt,fill=white,rounded corners=4pt,minimum width=0.46cm,minimum height=0.34cm,font=\scriptsize\bfseries] at (2.55,2.75) {D};
+        \node[draw=BDSInk,line width=1.4pt,fill=white,rounded corners=4pt,minimum width=0.46cm,minimum height=0.34cm,font=\scriptsize\bfseries] at (3.45,2.75) {E};
+        \node[draw=BDSInk,line width=1.4pt,fill=white,rounded corners=4pt,minimum width=0.46cm,minimum height=0.34cm,font=\scriptsize\bfseries] at (3.85,2.75) {F};
+      \end{tikzpicture}
+    \end{center}
+    \column{0.48\textwidth}
+    \begin{center}
+      \begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+        \node[font=\Large\bfseries\color{BDSNavy}] at (2.35,3.75) {Hash};
+        \draw[line width=2.2pt,BDSInk] (0.35,0.55) rectangle (4.35,3.2);
+        \foreach \x/\c/\t in {1.0/BDSBlue/H1,2.35/BDSTeal/H2,3.7/BDSGold/H3}{
+          \node[draw=BDSInk,line width=1.8pt,fill=\c,text=white,rounded corners=5pt,minimum width=1.08cm,minimum height=2.0cm,font=\small\bfseries] at (\x,1.85) {\t};
+        }
+        \draw[->,line width=2.4pt,BDSInk] (0.55,0.95) -- (4.15,0.95);
+        \node[font=\scriptsize\bfseries\color{BDSMute}] at (2.35,0.35) {Schluessel werden gemischt verteilt};
+        \node[draw=BDSInk,line width=1.4pt,fill=white,rounded corners=4pt,minimum width=0.46cm,minimum height=0.34cm,font=\scriptsize\bfseries] at (0.78,2.75) {A};
+        \node[draw=BDSInk,line width=1.4pt,fill=white,rounded corners=4pt,minimum width=0.46cm,minimum height=0.34cm,font=\scriptsize\bfseries] at (2.15,2.75) {B};
+        \node[draw=BDSInk,line width=1.4pt,fill=white,rounded corners=4pt,minimum width=0.46cm,minimum height=0.34cm,font=\scriptsize\bfseries] at (3.45,2.75) {C};
+        \node[draw=BDSInk,line width=1.4pt,fill=white,rounded corners=4pt,minimum width=0.46cm,minimum height=0.34cm,font=\scriptsize\bfseries] at (1.22,1.95) {D};
+        \node[draw=BDSInk,line width=1.4pt,fill=white,rounded corners=4pt,minimum width=0.46cm,minimum height=0.34cm,font=\scriptsize\bfseries] at (2.55,1.95) {E};
+        \node[draw=BDSInk,line width=1.4pt,fill=white,rounded corners=4pt,minimum width=0.46cm,minimum height=0.34cm,font=\scriptsize\bfseries] at (3.85,1.95) {F};
+      \end{tikzpicture}
+    \end{center}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Vergleich: Welche Strategie passt wann?}
+  \begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+    & Range & Hash \\
+    Zugriff & gut für Bereiche & gut für einzelne Schlüssel \\
+    Lastbild & anfällig für Hotspots & meist gleichmäßiger \\
+    Rebalancing & fachlich nachvollziehbar & technisch robuster \\
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{Hotspots entstehen nicht zufällig}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{Heißer Schlüssel}
+      ein einzelner Wert zieht extrem viele Zugriffe
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Heißer Bereich}
+      aktuelle Zeitfenster oder Trendprodukte
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Folge}
+      ein Knoten wird Engpass trotz verteilter Gesamtmenge
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Gegenmaßnahmen gegen Hotspots}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.32\textwidth}
+    \begin{block}{Feiner schneiden}
+      mehr Partitionen statt weniger großer
+    \end{block}
+    \column{0.32\textwidth}
+    \begin{block}{Key-Design anpassen}
+      Präfixe, Salting, andere Verteilung
+    \end{block}
+    \column{0.32\textwidth}
+    \begin{block}{Rebalancing}
+      Partitionen gezielt verschieben
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Interaktion: Welche Sharding-Strategie wählen Sie?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{exampleblock}{Arbeitsauftrag}
+      Wählen Sie für drei Fälle jeweils \textbf{Range} oder \textbf{Hash} und begründen Sie in einem Satz.
+    \end{exampleblock}
+    \begin{enumerate}
+      \item Zeitreihen für Smart Meter
+      \item Nutzerprofile per User-ID
+      \item Archivierte Rechnungen nach Jahr
+    \end{enumerate}
+    \column{0.36\textwidth}
+    \begin{alertblock}{Ziel}
+      Begründung ist wichtiger als das Schlagwort.
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Auswertung der Interaktion}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Naheliegende Zuordnung}
+      Smart Meter $\rightarrow$ Range\\
+      User-Profile $\rightarrow$ Hash
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Naheliegende Zuordnung}
+      Rechnungsarchiv $\rightarrow$ Range\\
+      Grenzfälle über Zugriff begründen
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSSand] (current page.south west) rectangle (current page.north east);
+    \fill[BDSWarn] (current page.west) rectangle ([xshift=1.6cm]current page.east);
+  \end{tikzpicture}
+  \vspace*{1.9cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.70\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{BDSNavy}Rebalancing\par}
+    \vspace{0.35cm}
+    {\Large\color{BDSNavy!80}Wachstum macht Verteilung dynamisch.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{Consistent Hashing als Grundidee}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.46\textwidth}
+    \begin{block}{Problem}
+      Bei klassischem Hashing ändern neue Knoten oft sehr viele Zuordnungen.
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{exampleblock}{Grundidee}
+      Schlüssel und Knoten liegen auf einem Ring. Nur Nachbarschaften werden neu verteilt.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Consistent Hashing Ring}
+  \begin{center}
+    \begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+      \draw[line width=4pt,BDSInk] (0,0) circle (2.25);
+      \draw[line width=5pt,BDSBlue] (90:2.25) arc[start angle=90,end angle=210,radius=2.25];
+      \draw[line width=5pt,BDSTeal] (210:2.25) arc[start angle=210,end angle=330,radius=2.25];
+      \draw[line width=5pt,BDSGold] (330:2.25) arc[start angle=330,end angle=450,radius=2.25];
+      \foreach \a/\n/\c in {90/N1/BDSBlue,210/N2/BDSTeal,330/N3/BDSGold}{
+        \node[draw=BDSInk,line width=2pt,fill=\c,text=white,circle,minimum size=0.88cm,font=\bfseries] at (\a:2.25) {\n};
+      }
+      \foreach \a/\t in {30/K1,150/K2,275/K3}{
+        \node[draw=BDSInk,line width=1.5pt,fill=white,rounded corners=4pt,minimum width=0.7cm,minimum height=0.42cm,font=\scriptsize\bfseries\color{BDSNavy}] at (\a:1.65) {\t};
+      }
+      \draw[->,line width=2.8pt,BDSWarn] (0.8,-2.65) -- (1.45,-1.82);
+      \node[draw=BDSInk,line width=2pt,fill=BDSWarn,text=white,circle,minimum size=0.88cm,font=\bfseries] at (25:2.25) {N4};
+      \node[font=\small\bfseries\color{BDSMute}] at (0,-2.65) {Neuer Knoten uebernimmt nur ein lokales Segment};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Virtuelle Nodes: Warum sie helfen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Ohne virtuelle Nodes}
+      wenige große Bereiche pro Knoten
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Mit virtuellen Nodes}
+      viele kleine Bereiche, gleichmäßigere Last
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \vspace*{2.35cm}
+  \begin{center}
+    {\fontsize{29}{33}\selectfont\bfseries\color{white}Die Sharding-Wahl folgt dem Zugriffsmuster.\par}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Transferfolie}
+  \begin{block}{Szenario}
+    Ein Dienst speichert Fahrzeugtelemetrie weltweit. Aktuelle Daten werden oft nach Zeitfenstern gelesen, ältere Daten selten.
+  \end{block}
+  \vspace{0.25cm}
+  \textbf{Frage:} Welche Partitionierungslogik liegt näher und wo drohen Hotspots?
+\end{frame}
+
+\begin{frame}{Wissenssicherung}
+  \begin{alertblock}{Das sollte jetzt sitzen}
+    \begin{itemize}
+      \item Partitionierung verteilt Last und Wachstum über mehrere Knoten.
+      \item Range und Hash sind keine Geschmacksfrage, sondern zugriffsgetrieben.
+      \item Hotspots und Rebalancing gehören immer zur Skalierungsentscheidung.
+    \end{itemize}
+  \end{alertblock}
+\end{frame}
+
+\end{document}

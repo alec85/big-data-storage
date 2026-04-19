@@ -1,0 +1,135 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE09: Key-Value Stores}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Warum sind Key-Value Stores so skalierbar, und wo liegen ihre Grenzen?\\
+\textbf{Einordnung:} Erste Vertiefungs-UE zu einer NoSQL-Familie; Anschluss an UE08 und an Partitionierung aus UE03
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen die Key-Value API und ihre Grundidee erklaeren. (Bloom: Verstehen)
+  \item Die Studierenden koennen Partitionierung ueber Consistent Hashing beschreiben. (Bloom: Verstehen)
+  \item Die Studierenden koennen typische Grenzen und Einsatzszenarien begruenden. (Bloom: Anwenden)
+\end{itemize}
+
+\section{Warum Key-Value Stores didaktisch so wichtig sind}
+\coretag\\
+Key-Value Stores wirken auf den ersten Blick fast zu schlicht, um eine eigene Unterrichtseinheit zu rechtfertigen. Genau darin liegt aber ihr didaktischer Wert. Sie zeigen besonders klar, wie eng ein Datenmodell an ein Zugriffsmuster gebunden sein kann. Der Kern ist denkbar einfach: Ein Wert wird unter einem Schluessel gespeichert und spaeter ueber genau diesen Schluessel wieder geholt. Dieses Modell reduziert Komplexitaet drastisch. Gleichzeitig macht es sichtbar, dass die Staerken eines Speichersystems fast immer mit klaren Grenzen bezahlt werden.
+
+Fuer die Vorlesung ist das aus zwei Gruenden wichtig. Erstens wird an Key-Value Stores sehr deutlich, warum NoSQL nicht mit \glqq ohne Struktur\grqq\ verwechselt werden darf. Die Struktur ist hier nicht verschwunden, sondern radikal fokussiert: alles richtet sich um den Schluessel aus. Zweitens kann an dieser Familie Verteilung besonders gut erklaert werden. Wenn Zugriffe direkt ueber einen Key laufen, laesst sich Last relativ leicht auf viele Knoten aufteilen. Damit verbindet UE09 die Modellfrage mit der Skalierungsfrage.
+
+\section{Die API als fachliche Verengung}
+Typischerweise stehen nur wenige Operationen im Vordergrund: \texttt{put(k,v)}, \texttt{get(k)} und \texttt{delete(k)}. Diese API ist nicht bloss ein technisches Detail. Sie drueckt bereits die eigentliche Logik des Systems aus. Wer Daten ablegt, muss den Schluessel kennen oder festlegen. Wer Daten wiederfinden will, muss ebenfalls ueber den Schluessel kommen. Genau deshalb ist die wichtigste Rueckfrage bei jedem Use Case: Ist der zentrale Zugriffspfad tatsaechlich schluesselbasiert?
+
+Das Modell ist stark, wenn diese Frage mit Ja beantwortet werden kann. Ein Session Store fuer eine Web-Anwendung ist ein typisches Beispiel. Die Session-ID liegt vor, Zugriffe sind sehr haeufig, und komplexe Suchfragen stehen nicht im Zentrum. In einem solchen Fall bringt die Beschraenkung auf wenige Operationen einen echten Vorteil: Die Pfade bleiben kurz, die Last ist gut verteilbar, und das System muss keine aufwendige Abfrage- oder Join-Logik mittragen.
+
+Schwach wird das Modell dort, wo die eigentliche Frage nicht ueber einen Key formuliert werden kann. Sobald Range Queries, flexible Filter, spontane Suchkriterien oder Beziehungen zwischen Objekten dominieren, entsteht ein Spannungsverhaeltnis. Dann muessen Zusatzstrukturen eingefuehrt werden oder das System wird fuer eine Aufgabe benutzt, fuer die es nicht gebaut wurde. Genau daraus entsteht die typische Grenze von Key-Value Stores.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Aspekt} & \textbf{Staerke} & \textbf{Grenze} \\
+\midrule
+API & wenige, klare Operationen & wenig Ausdruckskraft fuer komplexe Fragen \\
+Skalierung & Keys lassen sich gut verteilen & Verteilung loest keine Analyseanforderung \\
+Latenz & kurze Zugriffspfade moeglich & nur, wenn der Key bekannt ist \\
+Modellierung & einfaches mentales Modell & Beziehungen und Bereiche sind sperrig \\
+\bottomrule
+\end{tabularx}
+\caption{Die Staerken von Key-Value Stores entstehen direkt aus ihrer modellhaften Verengung.}
+\end{table*}
+
+\section{Warum Hashing so gut passt}
+Wenn der Zugriff ueber den Schluessel laeuft, bietet es sich an, auch die Verteilung ueber den Schluessel zu organisieren. Genau hier setzt Hashing an. Ein Hashwert bringt einen Key auf einen Platz im Adressraum. Von dort aus kann bestimmt werden, welcher Knoten fuer diesen Bereich zustaendig ist. Das Prinzip ist didaktisch wertvoll, weil es eine direkte Verbindung zwischen Datenmodell und Verteilung sichtbar macht: Nicht erst eine komplexe Query wird auf viele Knoten aufgeloest, sondern schon der einzelne Key zeigt auf die zustaendige Stelle.
+
+Consistent Hashing verbessert diese Grundidee fuer verteilte Systeme. Statt starre Bereiche fest zuzuweisen, werden Knoten und Keys auf einen Ring abgebildet. Ein Key gehoert jeweils dem naechsten Knoten im Uhrzeigersinn. Der Vorteil wird sichtbar, wenn neue Knoten hinzukommen oder ausfallen. Dann muss nicht der ganze Datenraum neu aufgeteilt werden. Es verschiebt sich nur ein Teilbereich. Genau deshalb ist das Ringmodell in UE09 zentral: Es erklaert, warum Skalierung nicht bloss durch \glqq mehr Maschinen\grqq\ entsteht, sondern durch eine geschickte Organisationslogik.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[line width=2.8pt,black!85] (0,0) circle (2.3);
+  \node[draw=black!85,line width=1.6pt,fill=blue!75!black,text=white,circle,minimum size=0.82cm,font=\bfseries] at (90:2.3) {A};
+  \node[draw=black!85,line width=1.6pt,fill=teal!70!black,text=white,circle,minimum size=0.82cm,font=\bfseries] at (220:2.3) {B};
+  \node[draw=black!85,line width=1.6pt,fill=orange!85!black,text=white,circle,minimum size=0.82cm,font=\bfseries] at (330:2.3) {C};
+  \node[draw=black!85,line width=1.4pt,fill=white,rounded corners=6pt,minimum width=1.0cm,minimum height=0.58cm,font=\small\bfseries] at (25:1.7) {K1};
+  \node[draw=black!85,line width=1.4pt,fill=white,rounded corners=6pt,minimum width=1.0cm,minimum height=0.58cm,font=\small\bfseries] at (145:1.6) {K2};
+  \node[draw=black!85,line width=1.4pt,fill=white,rounded corners=6pt,minimum width=1.0cm,minimum height=0.58cm,font=\small\bfseries] at (280:1.6) {K3};
+\end{tikzpicture}
+\caption{Im Ringmodell sucht ein Key den naechsten verantwortlichen Knoten im Uhrzeigersinn.}
+\end{figure*}
+
+\section{Virtuelle Knoten und Rebalancing}
+In realen Systemen sind Last und Datenverteilung selten perfekt gleichmaessig. Virtuelle Knoten sind eine typische Antwort darauf. Ein physischer Server erscheint dann nicht nur einmal, sondern mehrfach an verschiedenen Stellen im Ring. Dadurch wird die Lastverteilung feiner und robuster. Fuer die Vorlesung reicht hier das konzeptionelle Verstaendnis. Es geht nicht darum, konkrete Implementierungsdetails auswendig zu lernen, sondern darum, den Zweck zu verstehen: Lastspitzen und unguenstige Verteilungen sollen abgefedert werden.
+
+Rebalancing ist die zweite zentrale Idee. Wenn ein neuer Knoten hinzukommt, uebernimmt er nur einen Teilbereich des Rings. Das ist fachlich und technisch relevant, weil dadurch die Bewegung von Daten begrenzt bleibt. Gute Klausurantworten beschreiben deshalb nicht nur, dass Hashing verteilt, sondern auch, dass Consistent Hashing Umverteilung beim Wachstum beherrschbar macht.
+
+\section{Konsistenz, Versionierung und Konflikte}
+Ein verbreitetes Missverstaendnis lautet, Key-Value Stores seien automatisch eventual consistent und damit fachlich unscharf. Das ist zu grob. Das Modell sagt zunaechst nur, wie Daten adressiert werden. Wie Replikation, Konsistenz und Konfliktbehandlung organisiert sind, ist eine zweite Frage. Genau deshalb ist UE09 auch eine gute Stelle, um die in UE08 eingefuehrte Trennung zwischen Modell und Konsistenz noch einmal zu festigen.
+
+Wenn Writes parallel auf denselben Key treffen, entsteht ein Konfliktproblem. Eine einfache Regel wie Last-Write-Wins kann praktisch sein, verliert aber moeglicherweise Information. Versionierung und Konzepte wie Vektoruhren gehen anders vor: Sie machen sichtbar, dass mehrere Versionen nebeneinander existieren koennen. Didaktisch ist hier wichtig, dass nicht der Algorithmus selbst im Zentrum steht, sondern die Denkrichtung. Zuerst wird gefragt, welche Versionen ueberhaupt entstanden sind; erst danach wird entschieden, wie sie zusammengefuehrt werden.
+
+\section{Typische Einsatzszenarien}
+Key-Value Stores passen besonders gut zu Session-Daten, Caches und Zustandsinformationen, die ueber einen klaren Schluessel adressiert werden. Auch Profile oder Konfigurationswerte koennen in diese Kategorie fallen, solange die dominante Frage nicht lautet, viele Eintraege entlang freier Kriterien zu durchsuchen. In solchen Faellen ist die Schlichtheit des Modells kein Mangel, sondern ein Vorteil.
+
+Unpassend wird das Modell dort, wo genau diese freie Such- oder Beziehungslogik im Zentrum steht. Wer etwa ueber viele Attribute filtern, Bereiche durchsuchen oder Pfade in Beziehungen verfolgen will, nutzt ein System gegen seine eigentliche Logik. In der Klausur sollte deshalb nie nur gefragt werden, ob Key-Value \glqq schnell\grqq\ ist, sondern wofuer diese Geschwindigkeit erkauft wird.
+
+\section{Fallbild: Session Store und Warenkorb-Cache}
+Ein Web-Shop liefert ein gutes Fallbild fuer UE09. Session-Daten muessen zuverlaessig und schnell verfuegbar sein, ohne dass ueber viele Felder gesucht wird. Genau hier passt das Key-Value-Modell ausgezeichnet. Die Session-ID ist bekannt, der Zugriff ist direkt, und der fachliche Mehrwert liegt nicht in Analyse, sondern in kurzer Latenz und robuster Lastaufnahme. Aehnlich sieht es bei einem Warenkorb-Cache aus, solange der Warenkorb selbst ueber eine eindeutige Kennung gefunden wird und komplexe Suchfragen nicht auf dem Cache ausgefuehrt werden.
+
+Interessant wird das Beispiel, wenn Studierende versuchen, denselben Speicher fuer andere Fragen mitzubenutzen. Sobald etwa alle Warenkoerbe eines Segments, alle Sessions aus einer Region oder alle Objekte in einem Wertebereich gesucht werden sollen, kippt die Passung. Dann zeigt sich sehr gut, dass die urspruengliche Staerke aus der Verengung auf den Schluessel entstanden ist. Genau diese Umkippbewegung eignet sich didaktisch gut, um den Begriff \glqq Architekturfit\grqq\ mit Leben zu fuellen.
+
+\section{Welche Denkbewegung UE09 trainiert}
+UE09 trainiert bewusst eine andere Argumentation als allgemeine NoSQL-Uebersichten. Studierende sollen nicht von einem Produkt oder Schlagwort ausgehen, sondern vom dominanten Zugriffspfad. Die Reihenfolge lautet deshalb: erst der Key, dann die Verteilung, dann die Konsistenzfrage und zuletzt die Grenzen. Wer diesen Pfad einhaelt, argumentiert meist automatisch sauberer, weil die technischen Mechanismen nicht losgeloest vom Use Case erscheinen.
+
+Diese Denkbewegung ist auch fuer spaetere UEs hilfreich. Wide-Column- und Document-Store-Fragen lassen sich spaeter ebenfalls besser einordnen, wenn vorher klar ist, wie stark das Key-Value-Modell an den Direktzugriff ueber einen Schluessel gebunden ist. UE09 ist damit nicht nur eine Familienuebersicht, sondern auch ein methodischer Anker fuer spaetere Vergleiche.
+
+\section{Typische Fehlurteile zu Key-Value Stores}
+Ein erstes Fehlurteil lautet, Key-Value Stores seien nur einfache Caches und deshalb fuer ernsthafte Architekturen zweitrangig. Das verkennt, dass gerade hochskalierte Systeme an vielen Stellen von genau dieser Schlichtheit leben. Ein zweites Fehlurteil lautet, dass ein Key-Value Store mit genuegend Zusatzlogik praktisch alles leisten koenne. Technisch ist vieles erweiterbar, didaktisch und architektonisch bleibt aber die Frage, ob damit die eigentliche Staerke des Systems verloren geht. Ein drittes Fehlurteil besteht darin, das Ringmodell fuer eine rein technische Nebensache zu halten. In Wirklichkeit ist es Teil der Antwort darauf, warum diese Familie bei verteilter Last so attraktiv wird.
+
+\section{Mini-Case: Nutzerprofile mit zwei Zugriffswelten}
+Ein Dienst verwaltet Nutzerprofile fuer Anmeldung, Empfehlungen und Marketing-Auswertungen. Der Login-Pfad benoetigt sehr schnelle Direktzugriffe ueber eine Nutzer-ID. Empfehlungs- und Analysefragen wollen dagegen nach Interessen, Verhalten oder Regionen filtern. Genau dieser Fall zeigt, warum ein einzelnes Key-Value-System nicht automatisch fuer alle Teile derselben Fachwelt die beste Antwort ist. Fuer den Profilzustand im Login-Pfad kann Key-Value sehr gut passen. Fuer freie Auswertungen ueber viele Attribute dagegen eher nicht.
+
+Didaktisch ist dieser Mini-Case besonders wertvoll, weil er eine Uebervereinfachung verhindert. Studierende sollen lernen, dass Systemwahl nicht auf Ebene des Unternehmens oder der Anwendung insgesamt entschieden wird, sondern auf Ebene eines konkreten Zugriffspfads. Dadurch wird die Architekturentscheidung feiner und realistischer.
+
+\section{Wie argumentiere ich in der Klausur?}
+Bei Aufgaben zu Key-Value Stores sollte die Argumentation mit dem Zugriffsmuster beginnen. Wenn der Schluessel bekannt ist und direkte Einzelzugriffe dominieren, ist das ein starkes Signal fuer einen Key-Value Store. Danach sollte die Verteilungslogik angesprochen werden: Hashing und Ringmodell machen Skalierung beherrschbar. Erst im dritten Schritt kommen Grenzen hinzu, etwa fehlende Range Queries oder unguenstige Ad-hoc-Suchen.
+
+Beim Operator \textbf{erklaeren} muss sichtbar werden, warum das Modell schlicht und zugleich stark ist. Beim Operator \textbf{vergleichen} sollten mindestens Key-basierter Direktzugriff und komplexere Query-Anforderungen gegeneinandergestellt werden. Beim Operator \textbf{einordnen} lohnt sich fast immer der Merksatz: Key-Value Stores sind stark, wenn der Schluessel bekannt ist; sie sind schwach, wenn die Frage erst noch gefunden werden muss.
+
+\section{Vertiefung: Versionierung als Denkfigur}
+\exttag\\
+Vektoruhren werden in vielen Einfuehrungen technisch behandelt und dadurch schnell zu formal. Fuer UE09 reicht es, sie als Denkfigur zu lesen. Sie erinnern daran, dass in verteilten Systemen nicht immer sofort klar ist, welche Version die einzig gueltige ist. Diese Einsicht ist wichtiger als die konkrete Notation.
+
+\section*{Zusammenfassung}
+Key-Value Stores reduzieren die Datenlogik auf den Direktzugriff ueber einen Schluessel. Daraus entstehen ihre Staerken: einfache API, kurze Pfade und gute Verteilbarkeit. Hashing und Ringmodelle machen Skalierung technisch handhabbar, besonders wenn Wachstum oder Rebalancing auftreten. Grenzen zeigen sich dort, wo Range Queries, Beziehungen oder freie Suchfragen dominieren. Genau deshalb beginnt eine gute Einordnung immer mit dem Zugriffsmuster und nicht mit dem Produktnamen.
+
+\end{document}

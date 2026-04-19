@@ -1,0 +1,373 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../../templates/slides/beamer_preamble.tex}
+
+\title[UE19: Hadoop-Oekosystem]{UE19: Hadoop-Oekosystem im Ueberblick}
+\subtitle[Block E]{Block E · Processing-nahe Speicher und Oekosystem}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Titel, Einordnung, Leitfrage}
+  \begin{block}{Leitfrage}
+    Wie greifen Storage und Processing im Hadoop-Oekosystem ineinander?
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{itemize}
+      \item UE19 oeffnet Block E und verbindet Speicherwissen aus Block D mit der Verarbeitungsebene.
+      \item Im Zentrum stehen HDFS, YARN, MapReduce und die Rolle von Metadaten.
+      \item Die UE fragt nicht nach Tooldetails, sondern nach dem Zusammenspiel der Bausteine.
+    \end{itemize}
+    \column{0.38\textwidth}
+    \begin{exampleblock}{Klausurrelevanz}
+      Mittel: HDFS, YARN, MapReduce, Metastore, Zusammenspiel.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Lernziele}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Benennen}
+      die zentralen Bausteine des Hadoop-Oekosystems
+    \end{block}
+    \begin{block}{Erklaeren}
+      wie HDFS, YARN und MapReduce zusammenarbeiten
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Einordnen}
+      die Rolle von Metastore und Tabellenabstraktionen
+    \end{block}
+    \begin{block}{Skizzieren}
+      eine einfache Daten- und Jobarchitektur
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Einstieg: Von Speicher zu Verarbeitung}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{Storage}
+      Daten liegen bereits verteilt in HDFS oder lake-nahen Speichern
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Frage}
+      Wie wird daraus ein geplanter Verarbeitungsjob?
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Ziel}
+      Datenfluss und Rollen im Oekosystem verstehen
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+    \fill[BDSGold] (current page.south west) rectangle ([xshift=0.8cm]current page.north east);
+  \end{tikzpicture}
+  \vfill
+  \begin{center}
+    \begin{minipage}{0.82\textwidth}
+      \centering
+      {\fontsize{28}{32}\selectfont\bfseries\color{white}Hadoop ist kein einzelnes System, sondern ein Zusammenspiel aus Speicher, Ressourcensteuerung und Verarbeitungslogik.\par}
+    \end{minipage}
+  \end{center}
+  \vfill
+\end{frame}
+
+\begin{frame}{Die Kernbausteine}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.24\textwidth}
+    \begin{block}{HDFS}
+      Daten verteilt speichern
+    \end{block}
+    \column{0.24\textwidth}
+    \begin{block}{YARN}
+      Ressourcen und Jobs koordinieren
+    \end{block}
+    \column{0.24\textwidth}
+    \begin{block}{MapReduce}
+      Batch-Verarbeitung ausfuehren
+    \end{block}
+    \column{0.24\textwidth}
+    \begin{block}{Metastore}
+      Tabellen- und Schemablick liefern
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Oekosystem-Landkarte}
+  \begin{center}
+  \begin{beamercolorbox}[wd=.78\textwidth,rounded=true,shadow=false,sep=0.06cm]{block body}
+    \centering
+    {\Large\bfseries Metastore\par}
+    {\small Tabellen / Logik}
+  \end{beamercolorbox}\nointerlineskip
+  \begin{beamercolorbox}[wd=.78\textwidth,rounded=true,shadow=false,sep=0.07cm]{date in head/foot}
+    \centering
+    {\Large\bfseries MapReduce\par}
+    {\small Processing}
+  \end{beamercolorbox}\nointerlineskip
+  \begin{beamercolorbox}[wd=.78\textwidth,rounded=true,shadow=false,sep=0.08cm]{author in head/foot}
+    \centering
+    {\Large\bfseries YARN\par}
+    {\small Resource Management}
+  \end{beamercolorbox}\nointerlineskip
+  \begin{beamercolorbox}[wd=.78\textwidth,rounded=true,shadow=false,sep=0.10cm]{title in head/foot}
+    \centering
+    {\LARGE\bfseries HDFS\par}
+    {\small Storage}
+  \end{beamercolorbox}
+  \end{center}
+  \begin{center}
+    \vspace{0.05cm}
+    {\normalsize\bfseries\color{BDSInk}Hadoop ist ein gestapeltes System aus Speicher, Ressourcensteuerung und Verarbeitung.}
+  \end{center}
+\end{frame}
+
+\begin{frame}{HDFS bleibt die Speicherbasis}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Rolle}
+      Eingabedaten, Zwischenergebnisse und Ausgaben liegen auf verteilter Speicherbasis
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Konsequenz}
+      Verarbeitung ist an Datenpfade, Datenlokalitaet und Dateiformate gekoppelt
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{YARN plant nicht Daten, sondern Ressourcen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Jobannahme}
+      Anwendungen melden Ressourcenbedarf an
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Koordination}
+      YARN verteilt Container und Laufzeitplaetze
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Ziel}
+      Rechenarbeit geordnet im Cluster starten
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{MapReduce ist die Verarbeitungslogik}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Map}
+      Eingangsdaten in Teilmengen lesen und umformen
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Shuffle}
+      Zwischenergebnisse passend zusammenfuehren
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Reduce}
+      aggregieren, gruppieren oder zusammenfassen
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Vom Job zum Datenfluss}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.22\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{background canvas}
+      \centering
+      {\large\bfseries\color{BDSBlue}Start}\par
+      \vspace{0.05cm}
+      {\Large\bfseries Job}
+    \end{beamercolorbox}
+    \vspace{0.1cm}
+    \begin{center}
+      {\Large\bfseries\color{BDSBlue}Anfrage}
+    \end{center}
+    \column{0.22\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{background canvas}
+      \centering
+      {\large\bfseries\color{BDSTeal}Planung}\par
+      \vspace{0.05cm}
+      {\Large\bfseries YARN}
+    \end{beamercolorbox}
+    \vspace{0.1cm}
+    \begin{center}
+      {\Large\bfseries\color{BDSTeal}Container}
+    \end{center}
+    \column{0.22\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{background canvas}
+      \centering
+      {\large\bfseries\color{BDSGold!80!black}Verarbeitung}\par
+      \vspace{0.05cm}
+      {\Large\bfseries Tasks}
+    \end{beamercolorbox}
+    \vspace{0.1cm}
+    \begin{center}
+      {\Large\bfseries\color{BDSGold!80!black}Map / Reduce}
+    \end{center}
+    \column{0.22\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{background canvas}
+      \centering
+      {\large\bfseries\color{BDSInk}Speicherung}\par
+      \vspace{0.05cm}
+      {\Large\bfseries HDFS}
+    \end{beamercolorbox}
+    \vspace{0.1cm}
+    \begin{center}
+      {\Large\bfseries\color{BDSInk}Daten}
+    \end{center}
+  \end{columns}
+  \vspace{0.08cm}
+  \begin{center}
+    {\Huge$\Longrightarrow$}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Verarbeitungsebene heisst nicht nur Rechnen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Ressourcensteuerung}
+      Wer bekommt wann Container, Speicher und CPU?
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Datensteuerung}
+      Welche Dateien, Formate und Zwischenergebnisse werden gelesen und geschrieben?
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Interaktion: Bausteine zuordnen}
+  \begin{block}{Aufgabe}
+    Ordnen Sie jeden Baustein seiner Hauptaufgabe zu: \glqq speichert\grqq, \glqq plant Ressourcen\grqq, \glqq verarbeitet\grqq, \glqq beschreibt Tabellen\grqq.
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.23\textwidth}
+    \begin{alertblock}{A}
+      HDFS
+    \end{alertblock}
+    \column{0.23\textwidth}
+    \begin{alertblock}{B}
+      YARN
+    \end{alertblock}
+    \column{0.23\textwidth}
+    \begin{alertblock}{C}
+      MapReduce
+    \end{alertblock}
+    \column{0.23\textwidth}
+    \begin{alertblock}{D}
+      Metastore
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Auswertung der Interaktion}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.23\textwidth}
+    \begin{exampleblock}{A}
+      speichert
+    \end{exampleblock}
+    \column{0.23\textwidth}
+    \begin{exampleblock}{B}
+      plant Ressourcen
+    \end{exampleblock}
+    \column{0.23\textwidth}
+    \begin{exampleblock}{C}
+      verarbeitet
+    \end{exampleblock}
+    \column{0.23\textwidth}
+    \begin{exampleblock}{D}
+      beschreibt Tabellen
+    \end{exampleblock}
+  \end{columns}
+  \vspace{0.14cm}
+  \begin{alertblock}{Leitidee}
+    Das Oekosystem wird klar, wenn jeder Baustein eine andere Ebene bedient.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Metadaten schaffen Abstraktion}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Datei-Sicht}
+      Rohdaten liegen als Dateien und Formate im Speicher
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Tabellen-Sicht}
+      Metastore und Schema legen eine nutzbare Logik ueber dieselben Daten
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Dateien werden zu Tabellenblick}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.46\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.1cm]{block body}
+      \centering
+      {\Large\bfseries\color{BDSBlue}HDFS-Dateien}
+      \vspace{0.05cm}
+
+      {\large CSV, Parquet, Logs}
+    \end{beamercolorbox}
+    \column{0.08\textwidth}
+    \centering
+    \vspace{0.35cm}
+    {\Huge$\Rightarrow$}
+    \column{0.46\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.1cm]{block body}
+      \centering
+      {\Large\bfseries\color{BDSTeal}Metastore-Sicht}
+      \vspace{0.05cm}
+
+      {\large Tabellen, Schema, Partitionen}
+    \end{beamercolorbox}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Ist Hadoop damit nur Historie?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Nein}
+      Die Komponentenlogik erklaert viele spaetere Plattformmuster bis heute
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Aber}
+      Einzelne Tools werden heute oft durch juengere Engines und Services ersetzt
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Transfer}
+  \begin{block}{Architekturfrage}
+    Ein Team sagt: \glqq Wir haben HDFS, also ist auch die Verarbeitung schon geloest.\grqq\ Welche Ebene fehlt in dieser Aussage?
+  \end{block}
+  \begin{alertblock}{Leitgedanke}
+    Speicher allein startet noch keinen verteilten Job. Ressourcensteuerung und Verarbeitungslogik fehlen.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Wissenssicherung}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{exampleblock}{3}
+      Nenne drei Kernbausteine des Oekosystems.
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{2}
+      Welche zwei Ebenen verbindet ein Jobablauf?
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{1}
+      Wozu braucht man YARN?
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\end{document}

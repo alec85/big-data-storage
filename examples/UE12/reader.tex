@@ -1,0 +1,135 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE12: Konsistenzmodelle in NoSQL-Systemen}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Wie lassen sich Konsistenz und Verfuegbarkeit konkret austarieren?\\
+\textbf{Einordnung:} Fuenfte Vertiefungs-UE in Block C; Bruecke von CAP-Trade-offs zu konkreten Replikationsregeln
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen zentrale Konsistenzmodelle unterscheiden. (Bloom: Verstehen)
+  \item Die Studierenden koennen Quorum-Regeln auf einfache Beispiele anwenden. (Bloom: Anwenden)
+  \item Die Studierenden koennen Konfliktloesung und Reparaturmechanismen erklaeren. (Bloom: Verstehen)
+\end{itemize}
+
+\section{Warum Konsistenz kein abstraktes Spezialthema ist}
+\coretag\\
+Konsistenz wirkt in verteilten Systemen oft wie ein besonders technisches Kapitel. Didaktisch sollte UE12 aber genau das Gegenteil leisten: Konsistenz als direkte Fachfrage sichtbar machen. Das gelingt am einfachsten mit einem Konfliktfall wie einer Doppelbuchung. Wenn zwei Nutzer gleichzeitig denselben Platz reservieren, wird sofort greifbar, dass eine alte oder widerspruechliche Sicht nicht nur ein technisches Problem, sondern ein Problem des Nutzererlebnisses und des Geschaeftsprozesses ist.
+
+Damit knuepft UE12 direkt an UE04 an. Dort wurde mit CAP gezeigt, dass Partitionen und Trade-offs nicht wegdiskutiert werden koennen. UE12 konkretisiert diesen Gedanken. Die Frage lautet nun nicht mehr nur \glqq Konsistenz oder Verfuegbarkeit?\grqq, sondern \glqq Welche Form von Konsistenz braucht dieses Szenario, und wie laesst sie sich durch Parameter steuern?\grqq\ Genau diese Verschiebung macht die UE klausur- und praxisrelevant.
+
+\section{Wichtige Konsistenzmodelle}
+Starke Konsistenz bedeutet, vereinfacht gesagt, dass nach einem erfolgreichen Write alle spaeteren Reads den aktuellen Stand sehen. Das ist fuer viele Fachprozesse attraktiv, weil es eine klare Weltannahme ermoeglicht. Gleichzeitig kann diese Sicherheit mit hoeherer Synchronisationslast und damit mit mehr Latenz oder geringerer Verfuegbarkeit unter Stoerungen einhergehen.
+
+Eventual Consistency erlaubt dagegen, dass verschiedene Replikate voruebergehend unterschiedliche Staende haben. Das bedeutet nicht, dass das System regellos wird. Vielmehr wird akzeptiert, dass der Abgleich spaeter erfolgt. Diese Form ist dort sinnvoll, wo kurzfristige Unterschiede fachlich tolerierbar sind, etwa bei Feeds, Zaehlern oder manchen Empfehlungen. Genau hier liegt eine typische Fehlvorstellung: Eventual bedeutet nicht \glqq keine Konsistenz\grqq, sondern eine zeitlich andere Garantie.
+
+Zwischen diesen Polen stehen weitere Garantien wie \emph{Read-Your-Writes} oder \emph{Monotonic Reads}. Read-Your-Writes bedeutet, dass ein Nutzer nach seinem eigenen erfolgreichen Write diesen Zustand auch wieder lesen kann. Monotonic Reads verhindern, dass aufeinanderfolgende Reads in eine aeltere Sicht zurueckfallen. Solche Garantien sind didaktisch wertvoll, weil sie zeigen, dass Konsistenz nicht nur als Alles-oder-Nichts verstanden werden sollte.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Modell} & \textbf{Kernaussage} & \textbf{Typische Einordnung} \\
+\midrule
+Strong Consistency & Reads sehen nach dem Write den aktuellen Stand & sinnvoll bei kritischen Fachobjekten wie Buchung oder Zahlung \\
+Eventual Consistency & Unterschiede duerfen zeitweise bestehen & akzeptabel bei weniger kritischen, hochverteilten Daten \\
+Read-Your-Writes & der eigene Write ist fuer den gleichen Nutzer sichtbar & hilfreich bei Profil, Warenkorb oder Einstellungen \\
+Monotonic Reads & spaetere Reads fallen nicht auf aeltere Stände zurueck & wichtig fuer stabile Nutzerwahrnehmung \\
+\bottomrule
+\end{tabularx}
+\caption{Konsistenzmodelle unterscheiden sich nach der Art der sichtbaren Garantie.}
+\end{table*}
+
+\section{Quorum: Wie aus dem Trade-off eine Regel wird}
+Ein grosser didaktischer Gewinn von UE12 liegt darin, dass Konsistenz nicht nur als Philosophie, sondern als einstellbare Regel sichtbar wird. Dazu dienen die Parameter \(N\), \(R\) und \(W\). \(N\) bezeichnet die Zahl der Replikate, \(W\) die Anzahl der Replikate, die einen Write bestaetigen muessen, und \(R\) die Anzahl der Replikate, die fuer einen Read befragt werden.
+
+Die bekannte Regel \(R + W > N\) ist deshalb so wichtig, weil sie einen Schnitt zwischen dem Set der Write-Bestaetigungen und dem Set der Read-Befragungen erzwingt. Mindestens ein Replikat hat dann sowohl den Write gesehen als auch Einfluss auf den spaeteren Read. Damit wird die Chance gross, einen aktuellen Stand zu lesen. Studierende muessen diese Regel nicht formal beweisen, aber sie sollten ihre Logik in Worten nachvollziehen koennen.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=black!85,line width=1.4pt,fill=blue!75!black,text=white,rounded corners=7pt,minimum width=2.2cm,minimum height=0.9cm,font=\bfseries] at (1.5,0) {N = 3};
+  \node[draw=black!85,line width=1.4pt,fill=teal!70!black,text=white,rounded corners=7pt,minimum width=2.2cm,minimum height=0.9cm,font=\bfseries] at (5.0,0) {W = 2};
+  \node[draw=black!85,line width=1.4pt,fill=orange!85!black,text=white,rounded corners=7pt,minimum width=2.2cm,minimum height=0.9cm,font=\bfseries] at (8.5,0) {R = 2};
+  \node[draw=black!85,line width=1.3pt,fill=white,rounded corners=7pt,minimum width=8.6cm,minimum height=1cm,font=\bfseries,align=center] at (5,-1.6) {$R + W > N$ erzwingt eine Ueberlappung zwischen Write- und Read-Sicht.};
+\end{tikzpicture}
+\caption{Quorum uebersetzt Konsistenz in die Parameter N, R und W.}
+\end{figure*}
+
+\section{Wie Quorum fachlich gelesen wird}
+Wichtig ist, dass \(R + W > N\) nicht einfach mit \glqq immer sicher\grqq\ verwechselt wird. Die Regel beschreibt eine starke Ueberlappungslogik, aber reale Systeme arbeiten zusaetzlich mit Ausfaellen, Verzogerungen und Reparaturmechanismen. Didaktisch reicht in UE12 deshalb eine einfache Einordnung: Hoehere Werte fuer \(W\) verbessern die Write-Sicherheit, koennen aber Writes langsamer machen. Hoehere Werte fuer \(R\) verbessern die Chance auf aktuelle Reads, machen aber auch Lesevorgaenge teurer. Die Parameter bilden also das Spannungsfeld zwischen Antwortzeit, Ausfalltoleranz und Aktualitaet ab.
+
+Gerade diese Lesart ist fuer Klausuraufgaben stark. Studierende sollen an Beispielen argumentieren koennen, warum ein Social-Media-Like anders eingeordnet wird als eine Sitzplatzbuchung. Die Formel ist dabei ein Werkzeug, nicht der Selbstzweck.
+
+\section{Ein Quorum-Fallbild sauber lesen}
+Ein einfaches Fallbild hilft, die Formel aus ihrer Abstraktion zu holen. Bei \(N=3\), \(W=2\) und \(R=2\) bestaetigen zwei Replikate den Write, und zwei Replikate liefern den Read. Weil sich diese beiden Gruppen schneiden muessen, ist die Chance hoch, dass der Read einen aktuellen Stand sieht. Bei \(N=5\), \(W=2\) und \(R=2\) gilt diese Ueberlappung nicht mehr zwingend. Ein Read kann dann vierfach gedacht einen Bereich treffen, der den juengsten Write nicht gesehen hat.
+
+Genau diese sprachliche Uebersetzung sollte in der Lehre geuebt werden. Studierende muessen nicht nur addieren koennen, sondern sagen koennen, was die Summe fuer die Wahrscheinlichkeit eines aktuellen Reads bedeutet. Erst dann ist die Quorum-Regel wirklich verstanden.
+
+\section{Konfliktloesung und Reparatur}
+Selbst mit Replikation und Quorum verschwinden Konflikte nicht automatisch. Deshalb arbeiten viele Systeme mit Reparatur- und Konfliktmechanismen. \emph{Read Repair} bedeutet, dass Unterschiede beim Lesen erkannt und ausgeglichen werden. \emph{Write Repair} oder aehnliche Verfahren helfen, Replikate nach einem Write spaeter zu aktualisieren. \emph{Last-Write-Wins} ist eine einfache Regel, bei der der juengste Zeitstempel entscheidet.
+
+Didaktisch ist hier wichtig, dass \glqq einfach\grqq\ nicht mit \glqq fachlich gut\grqq\ verwechselt wird. Last-Write-Wins kann Konflikte schnell aufloesen, verliert aber moeglicherweise Informationen. Gerade in fachlich sensiblen Prozessen kann das zu stillen Fehlern fuehren. Studierende sollen an dieser Stelle lernen, Konfliktbehandlung nicht nur als technische Hausmeisterarbeit zu sehen, sondern als Entscheidung ueber den Umgang mit konkurrierenden Wahrheiten.
+
+\section{Clientseitige Garantien als Zwischenebene}
+Zwischen globaler starker Konsistenz und lockerer Eventual Consistency liegen oft clientseitige Garantien, die fuer Anwendungen sehr wertvoll sind. Read-Your-Writes ist ein gutes Beispiel. Ein Nutzer erwartet oft gar nicht, dass die ganze Welt sofort synchron ist, wohl aber, dass die eigene eben vorgenommene Aenderung sichtbar bleibt. Monotonic Reads gehen in eine aehnliche Richtung und schuetzen vor verwirrenden Rueckspruengen zwischen zwei Reads.
+
+Didaktisch ist diese Zwischenebene nuetzlich, weil sie die gewohnte Schwarz-Weiss-Sicht aufloest. Anwendungen brauchen nicht immer globale Strenge, aber oft eine stabile lokale Wahrnehmung. Genau hier koennen verteilte Systeme nuancierter gestaltet werden, als es eine reine Gegenueberstellung von strong und eventual vermuten laesst.
+
+\section{Warum Quorum nicht jedes Problem loest}
+Die Formel \(R + W > N\) ist didaktisch nuetzlich, weil sie eine klare Ueberlappungslogik sichtbar macht. Sie darf aber nicht als Allheilmittel missverstanden werden. Reale Systeme arbeiten mit Netzwerklatenzen, ausfallenden Knoten, veralteten Zeitstempeln und spaeteren Reparaturen. Deshalb beantwortet Quorum nicht jede Fachfrage automatisch. Es verschiebt die Diskussion vielmehr auf eine bewusstere Ebene: Wie viel Aktualitaet soll ein Read wahrscheinlich liefern, und welchen Preis darf ein Write oder Read dafuer zahlen?
+
+Gerade diese Grenze ist fuer die Klausur relevant. Gute Antworten nennen Quorum nicht als magisches Sicherheitszeichen, sondern als Gestaltungsregel mit Kosten. Wer den Zusammenhang zwischen Einstellung und Nebenwirkung beschreiben kann, argumentiert deutlich staerker als jemand, der nur die Formel hinschreibt.
+
+\section{Mini-Case: Von Like bis Sitzplatz}
+Ein Like in einem sozialen Netzwerk ist meist ein Fall, in dem kurzfristige Asynchronitaet akzeptabel ist. Wenn ein Zaehler eine Sekunde spaeter nachzieht, ist der Schaden in der Regel gering. Ein Warenkorb liegt oft dazwischen. Nutzer erwarten haeufig, dass eigene Aenderungen sofort sichtbar sind, waehrend leichte Verzoegerungen bei globaler Sicht tolerierbar sein koennen. Eine Sitzplatz- oder Ticketbuchung ist dagegen ein klassischer Fall fuer engere Garantien, weil doppelte Vergabe einen direkten fachlichen Schaden erzeugt.
+
+Gerade diese Staffelung ist in UE12 didaktisch wertvoll, weil sie den abstrakten Begriffen eine klare Fachwirkung gibt. Konsistenzmodelle werden so nicht als technische Geschmacksfragen, sondern als Antworten auf unterschiedliche Schadensbilder verstehbar.
+
+\section{Welche Denkbewegung UE12 trainiert}
+UE12 trainiert eine andere Denkbewegung als rein formelgetriebene Stoffe. Die Reihenfolge lautet hier: zuerst der Fachschaden eines alten oder widerspruechlichen Zustands, dann die passende Garantie, dann die technische Einstellung. Diese Ordnung ist didaktisch zentral, weil sie verhindert, dass Studierende sich in Parametern verlieren, ohne ihren fachlichen Sinn zu verstehen. Ein Ticket-System, ein Like-Zaehler und ein Warenkorb werden deshalb nicht nach derselben Logik behandelt, obwohl alle auf replizierten Daten beruhen koennen.
+
+Wer diese Denkbewegung verinnerlicht, kann auch in spaeteren Architekturfragen sauberer argumentieren. Die Formel \(R + W > N\) wird dann nicht als isoliertes Rechenobjekt gesehen, sondern als Antwort auf eine konkrete Anforderung an Aktualitaet und Risiko.
+
+\section{Typische Fehlvorstellungen}
+Ein erstes Fehlurteil lautet, Eventual Consistency bedeute \glqq keine Konsistenz\grqq. Das ist falsch, weil auch eventuale Systeme auf einen gemeinsamen Zustand zulaufen. Ein zweites Fehlurteil setzt Quorum mit absoluter Sicherheit gleich. Quorum schafft Ueberlappung, ersetzt aber nicht die reale Stoerungsanalyse. Ein drittes Fehlurteil besteht darin, Konfliktregeln wie Last-Write-Wins als neutral zu lesen. In Wahrheit entscheiden solche Regeln, welche fachliche Information erhalten bleibt und welche verloren gehen kann.
+
+Diese Fehlvorstellungen sind fuer die Lehre besonders produktiv, weil sie oft aus einer alltagsnahen Intuition entstehen. Wenn Studierende sie korrigieren koennen, haben sie den Kern der UE verstanden.
+
+\section{Wie argumentiere ich in der Klausur?}
+Eine gute Klausurantwort beginnt mit dem Szenario und dem Schaden eines veralteten oder widerspruechlichen Reads. Erst danach folgt die Einordnung des passenden Konsistenzmodells. Wenn Quorum gefragt ist, sollten \(N\), \(R\) und \(W\) sauber benannt und die Regel \(R + W > N\) kurz interpretiert werden. Im letzten Schritt wird erklaert, welche Konflikt- oder Reparaturmechanismen das Szenario plausibel machen.
+
+Beim Operator \textbf{erklaeren} sollte die Logik der Garantie sichtbar werden. Beim Operator \textbf{vergleichen} bietet sich die Gegenueberstellung von Strong und Eventual oder von unterschiedlichen Quorum-Settings an. Beim Operator \textbf{einordnen} hilft die Leitfrage: Wie teuer ist ein alter oder widerspruechlicher Read in diesem Fachkontext?
+
+\section*{Zusammenfassung}
+UE12 zeigt, dass Konsistenz in verteilten NoSQL-Systemen keine abstrakte Spezialfrage ist, sondern ein steuerbarer Teil der Systemgestaltung. Starke und eventuale Konsistenz unterscheiden sich vor allem in der sichtbaren Garantie und im Preis, den ein System dafuer zahlt. Quorum mit \(N\), \(R\) und \(W\) macht diese Trade-offs konkret. Konfliktloesung und Reparatur zeigen schliesslich, wie Replikate wieder zusammengefuehrt werden. Fuer die Klausur und fuer die Praxis gilt derselbe Startpunkt: Erst den fachlichen Schaden eines alten Reads verstehen, dann die passende Garantie begruenden.
+
+\end{document}

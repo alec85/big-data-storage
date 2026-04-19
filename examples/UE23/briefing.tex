@@ -1,0 +1,104 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE23}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} Die bislang getrennt behandelten Systeme zu einer Architekturperspektive zusammenfuehren und dabei Rollen sauber trennen.\\
+\textbf{Leitfrage:} Wie greifen Quellen, Speicher, Verarbeitung und Nutzung in einer Big-Data-Architektur zusammen?
+
+\section*{Einordnung in den Block}
+UE23 eroefnet den abschliessenden Block mit einer Integrationsperspektive. Die Studierenden haben inzwischen HDFS, Object Store, HBase, MapReduce und Spark kennengelernt. Jetzt sollen sie nicht mehr nur einzelne Technologien beschreiben, sondern Systemrollen verbinden. Genau das macht diese UE wichtig fuer spaetere Vergleichs- und Klausuraufgaben.
+
+\section*{Roter Faden}
+Starten Sie mit dem Problem, dass bisher viele Systeme bekannt sind, aber ihre Gesamtlogik oft unscharf bleibt. Fuehren Sie dann die vier Architekturrollen ein: Quellen, Storage, Processing, Zugriff. Anschliessend wird die Signaturfolie als End-to-End-Architektur erklaert. Danach folgen die Einordnung von HDFS/Object Store sowie MapReduce/Spark innerhalb dieser Kette. Die Interaktion fragt nach Rollen statt nach Produktnamen. Am Schluss wird der Blick auf Uebergaenge und typische Fehlzuschreibungen gelenkt.
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item 0--6 Min: Problemaufriss und Leitfrage
+  \item 6--15 Min: Vier Architekturrollen
+  \item 15--24 Min: Signaturfolie und Durchlauf der Kette
+  \item 24--32 Min: HDFS/Object Store sowie MapReduce/Spark einordnen
+  \item 32--38 Min: Interaktion und Auswertung
+  \item 38--45 Min: Transfer, Missverstaendnisse, Wissenssicherung
+\end{itemize}
+
+\section*{Was unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item Quellen, Storage, Processing und Zugriff sind unterschiedliche Rollen.
+  \item HDFS und Object Store loesen primaer Speicherprobleme.
+  \item MapReduce und Spark gehoeren in die Verarbeitungsschicht.
+  \item Analyse ist Nutzung, nicht Speicherung.
+  \item Gute Architekturargumente trennen Rolle und Produkt.
+\end{itemize}
+
+\section*{Typische Missverstaendnisse}
+\textbf{Missverstaendnis 1:} Alles ist einfach ein Tool.\\
+\textbf{Gegenmittel:} Immer zuerst fragen: Welches Problem loest diese Ebene?
+
+\textbf{Missverstaendnis 2:} Speicher sei schon Analyse.\\
+\textbf{Gegenmittel:} Speicher haelt Daten stabil, aber interpretiert sie nicht automatisch.
+
+\textbf{Missverstaendnis 3:} Spark sei zugleich Speicher und Verarbeitung.\\
+\textbf{Gegenmittel:} Spark braucht eine Speicherbasis, ersetzt sie aber nicht.
+
+\section*{Leitfragen fuer die Durchfuehrung}
+\begin{itemize}[leftmargin=*]
+  \item Wo entstehen Daten und wer bestimmt ihre Form?
+  \item Welche Ebene ist fuer stabile Bereitstellung zustaendig?
+  \item Welche Ebene verwandelt Rohdaten in Ergebnisse?
+  \item Wann wird aus einem Ergebnis echte Nutzung?
+\end{itemize}
+
+\section*{Interaktion: Erwartungshorizont}
+Die Studierenden sollen Aussagen nicht Produktnamen, sondern Rollen zuordnen. Das ist didaktisch wichtig, weil hier der Wechsel von Systemwissen zu Architekturwissen gelingt. In der Auswertung sollten Sie Begruendungen verlangen. Gerade die Begruendung zeigt, ob wirklich zwischen Speicherung, Verarbeitung und Nutzung unterschieden wird.
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Hero-Folie:} \glqq Die Technik wird erst verstaendlich, wenn jede Ebene eine Aufgabe hat.\grqq
+
+\textbf{Architekturfolie:} \glqq Von links nach rechts wandert nicht nur ein Pfeil, sondern ein Verantwortungswechsel zwischen Rollen.\grqq
+
+\textbf{HDFS/Object-Store-Folie:} \glqq Beide Systeme sind Antworten auf Speicherfragen, nicht auf Analysefragen.\grqq
+
+\textbf{Transferfolie:} \glqq Wer das Architekturproblem falsch lokalisiert, waehlt fast zwangslaufig das falsche System.\grqq
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Verstaendnis zeigt sich daran, dass Studierende bei einer Frage wie \glqq langsame Berichte\grqq\ nicht sofort ein Produkt nennen, sondern zunaechst die betroffene Ebene suchen. Ein Warnsignal ist, wenn HDFS als Analyseplattform oder Spark als dauerhafte Speicherhaltung beschrieben wird.
+
+\section*{Uebergang zu UE24}
+Der Uebergang ist fachlich naheliegend: Wenn die Rollen klar sind, kann in der naechsten UE gefragt werden, welches System fuer welche Aufgabe sinnvoll ist. UE24 baut genau auf dieser Architektursicht auf und fuehrt sie in einen vergleichenden Entscheidungsmodus.
+
+\section*{Kuerzungsoptionen}
+Wenn Zeit fehlt, kuerzen Sie zuerst die ausfuehrlichere Diskussion zu Uebergaengen zwischen den Ebenen. Nicht kuerzen sollten Sie die Signaturfolie, die Rolleneinordnung und die Interaktion. Ohne diese drei Elemente verliert die UE ihren eigentlichen didaktischen Kern.
+
+\section*{Typische Rueckfragen}
+\textbf{Warum zaehlt Analyse nicht schon zur Verarbeitung?}\\
+Antwortlogik: Verarbeitung erzeugt Ergebnisse, Zugriff nutzt sie. Die Rollen liegen eng beieinander, sind aber nicht identisch.
+
+\textbf{Kann Spark direkt auf einem Object Store arbeiten?}\\
+Antwortlogik: Konzeptionell ja, aber fuer die UE ist wichtiger, dass Spark auf einer Speicherbasis aufsetzt und nicht selbst diese Basis ist.
+
+\textbf{Ist HDFS veraltet, wenn es Object Stores gibt?}\\
+Antwortlogik: Nein. Es geht nicht um alt gegen neu, sondern um unterschiedliche Speicherlogiken und Kopplungsgrade.
+
+\section*{Pruefungshinweis}
+In Klausuren sollte UE23 selten als reine Wissensabfrage erscheinen. Wahrscheinlicher ist eine Einordnungsaufgabe. Gute Antworten nennen zuerst die Architekturrolle und ordnen erst dann ein System zu. Wer das beherrscht, schreibt deutlich klarere und belastbarere Antworten.
+
+\end{document}

@@ -1,0 +1,337 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../../templates/slides/beamer_preamble.tex}
+
+\title[UE07: Auswahlkriterien]{UE07: Auswahlkriterien und Einordnung von Storage-Systemen}
+\subtitle[Block B]{Block B · Storage-Paradigmen im Ueberblick}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Titel, Einordnung, Leitfrage}
+  \begin{block}{Leitfrage}
+    Wie treffe ich eine begruendete Speicherentscheidung?
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{itemize}
+      \item UE07 fuehrt die Logik aus UE05 und UE06 in ein Entscheidungsraster zusammen.
+      \item Fokus liegt auf Kriterien und Gewichtung, nicht auf Toolmarketing.
+      \item Entscheidungen werden explizit als Trade-off sichtbar gemacht.
+    \end{itemize}
+    \column{0.38\textwidth}
+    \begin{exampleblock}{Klausurrelevanz}
+      Mittel bis hoch: Kriterien anwenden, Fehlwahl begruenden.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Lernziele}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Nennen}
+      Latenz, Durchsatz, Konsistenz, Skalierung und Kosten als Auswahlkriterien einordnen
+    \end{block}
+    \begin{block}{Gewichten}
+      Kriterien fuer einen Fall bewusst priorisieren
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Interpretieren}
+      eine Entscheidungsmatrix lesen und erklaeren
+    \end{block}
+    \begin{block}{Erkennen}
+      Risiken einer Fehlentscheidung benennen
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Einstieg: Start-up mit Log-Analytics und Reporting}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Echtzeit}
+      Ereignisse sollen fast sofort sichtbar sein
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Historie}
+      Reports brauchen Tage und Monate im Rueckblick
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Problem}
+      Ein einziges Kriterium reicht nicht fuer die Wahl
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSInk] (current page.south west) rectangle (current page.north east);
+    \fill[BDSGold] (current page.south west) rectangle ([xshift=0.9cm]current page.north east);
+  \end{tikzpicture}
+  \vspace*{1.8cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.76\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}Auswahlkriterien\par}
+    \vspace{0.35cm}
+    {\Large\color{white!82}Systemwahl ist eine Gewichtungsfrage.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \vspace*{2.15cm}
+  \begin{center}
+    {\fontsize{31}{35}\selectfont\bfseries\color{white}Es gibt fast nie das beste System, sondern nur die passendste Priorisierung.\par}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Fuenf Kernkriterien}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.19\textwidth}
+    \begin{block}{Latenz}
+      wie schnell antwortet ein Zugriff?
+    \end{block}
+    \column{0.19\textwidth}
+    \begin{block}{Durchsatz}
+      wie viel Last traegt das System?
+    \end{block}
+    \column{0.19\textwidth}
+    \begin{block}{Konsistenz}
+      wie eindeutig ist der sichtbare Zustand?
+    \end{block}
+    \column{0.19\textwidth}
+    \begin{block}{Skalierung}
+      wie gut waechst das System mit?
+    \end{block}
+    \column{0.19\textwidth}
+    \begin{block}{Kosten}
+      was kosten Betrieb und Komplexitaet?
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Kriterium Latenz}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Worauf es zielt}
+      kurze Antwortzeiten fuer einzelne Abfragen oder Writes
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{alertblock}{Typischer Konflikt}
+      hohe Konsistenz oder aufwendige Verteilung koennen Latenz erhoehen
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Kriterium Durchsatz}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Worauf es zielt}
+      viele gleichzeitige Anfragen, viele Events, viele Scans
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{alertblock}{Typischer Konflikt}
+      hohes Volumen heisst nicht automatisch kurze Antwortzeit pro Zugriff
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Konsistenz, Skalierung, Kosten}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Konsistenz}
+      wichtig bei kritischen Transaktionen und eindeutigen Zustandsaenderungen
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Skalierung}
+      wichtig bei Wachstum von Daten, Regionen oder Last
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Kosten}
+      nicht nur Hardware, sondern auch Betrieb und Teamkomplexitaet
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Kriterienraster}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.32\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,ht=1.68cm,dp=0.08cm,rounded=true,shadow=false,sep=0.08cm]{block body}
+      {\large\bfseries\color{BDSBlue}Latenz\par}
+      \vspace{0.08cm}
+      {\small\bfseries\color{BDSNavy}schnell pro Zugriff\par}
+    \end{beamercolorbox}
+    \vspace{0.12cm}
+    \begin{beamercolorbox}[wd=\linewidth,ht=1.68cm,dp=0.08cm,rounded=true,shadow=false,sep=0.08cm]{block body}
+      {\large\bfseries\color{BDSWarn}Skalierung\par}
+      \vspace{0.08cm}
+      {\small\bfseries\color{BDSNavy}wachsen ohne Bruch\par}
+    \end{beamercolorbox}
+    \column{0.32\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,ht=1.68cm,dp=0.08cm,rounded=true,shadow=false,sep=0.08cm]{block body}
+      {\large\bfseries\color{BDSTeal}Durchsatz\par}
+      \vspace{0.08cm}
+      {\small\bfseries\color{BDSNavy}viel Last insgesamt\par}
+    \end{beamercolorbox}
+    \vspace{0.12cm}
+    \begin{beamercolorbox}[wd=\linewidth,ht=1.68cm,dp=0.08cm,rounded=true,shadow=false,sep=0.08cm]{block body}
+      {\large\bfseries\color{BDSNavy}Kosten\par}
+      \vspace{0.08cm}
+      {\small\bfseries\color{BDSNavy}Betrieb bleibt tragbar\par}
+    \end{beamercolorbox}
+    \column{0.32\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,ht=1.68cm,dp=0.08cm,rounded=true,shadow=false,sep=0.08cm]{block body}
+      {\large\bfseries\color{BDSGold!80!black}Konsistenz\par}
+      \vspace{0.08cm}
+      {\small\bfseries\color{BDSNavy}eindeutiger Zustand\par}
+    \end{beamercolorbox}
+    \vspace{0.12cm}
+    \begin{beamercolorbox}[wd=\linewidth,ht=1.68cm,dp=0.08cm,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+    \end{beamercolorbox}
+  \end{columns}
+  \vspace{0.1cm}
+  \begin{center}
+    \begin{beamercolorbox}[wd=0.5\textwidth,ht=0.5cm,dp=0.08cm,rounded=true,shadow=false,center]{block body}
+      {\small\bfseries\color{BDSNavy}Nicht alles kann gleichzeitig maximal sein}
+    \end{beamercolorbox}
+  \end{center}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+    \fill[BDSBlue] (current page.west) rectangle ([xshift=1.0cm]current page.east);
+  \end{tikzpicture}
+  \vspace*{1.8cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.76\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}Gewichtung\par}
+    \vspace{0.35cm}
+    {\Large\color{white!84}Kriterien werden nicht addiert, sondern priorisiert.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{Was bedeutet Gewichtung?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Dominant}
+      ohne dieses Kriterium scheitert der Use Case
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Wichtig}
+      beeinflusst die Entscheidung stark, ist aber nicht allein ausschlaggebend
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Nachrangig}
+      darf nicht ignoriert, aber auch nicht ueberbewertet werden
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Entscheidungsdreieck}
+  \begin{center}
+    \begin{tikzpicture}[x=1cm,y=1cm]
+      \coordinate (L) at (3.0,3.8);
+      \coordinate (S) at (0.8,0.9);
+      \coordinate (K) at (5.2,0.9);
+      \draw[line width=3.5pt,BDSInk] (L) -- (S) -- (K) -- cycle;
+      \node[draw=BDSInk,line width=1.8pt,fill=BDSBlue,text=white,circle,minimum size=0.92cm,font=\Large\bfseries] at (L) {L};
+      \node[draw=BDSInk,line width=1.8pt,fill=BDSTeal,text=white,circle,minimum size=0.92cm,font=\Large\bfseries] at (S) {S};
+      \node[draw=BDSInk,line width=1.8pt,fill=BDSWarn,text=white,circle,minimum size=0.92cm,font=\Large\bfseries] at (K) {K};
+      \node[font=\small\bfseries\color{BDSNavy}] at (3.0,4.45) {Latenz};
+      \node[font=\small\bfseries\color{BDSNavy}] at (0.8,0.18) {Skalierung};
+      \node[font=\small\bfseries\color{BDSNavy}] at (5.2,0.18) {Kosten};
+      \node[draw=BDSInk,line width=1.6pt,fill=BDSSand,rounded corners=6pt,minimum width=3.0cm,minimum height=0.7cm,font=\small\bfseries] at (3.0,2.0) {Je naeher am Eck, desto staerker gewichtet};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Interaktion: Entscheidungsmatrix}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{exampleblock}{Arbeitsauftrag}
+      Fuellen Sie fuer den Start-up-Fall die Matrix mit \textbf{hoch}, \textbf{mittel} oder \textbf{niedrig} und begruenden Sie zwei Eintraege.
+    \end{exampleblock}
+    \begin{tabularx}{\linewidth}{>{\bfseries}l X}
+      Latenz & ? \\
+      Durchsatz & ? \\
+      Konsistenz & ? \\
+      Kosten & ? \\
+    \end{tabularx}
+    \column{0.36\textwidth}
+    \begin{alertblock}{Ziel}
+      Nicht die eine Loesung zaehlt, sondern die Gewichtung aus dem Fall heraus.
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Auswertung der Entscheidungsmatrix}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Naheliegende Tendenz}
+      Durchsatz und Skalierung eher hoch, weil viele Logdaten einlaufen
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Naheliegende Tendenz}
+      Konsistenz oft nicht maximal, Kosten bleiben dennoch relevant
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Fehlwahl ist selten neutral}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{Zu hohe Latenz}
+      ein Echtzeitfall wirkt fuer Nutzende traege oder unbrauchbar
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Falsches Modell}
+      Daten passen fachlich, aber Abfragen werden teuer und umstaendlich
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Zu hohe Komplexitaet}
+      der Betrieb frisst Vorteile wieder auf
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Merksatz fuer Entscheidungen}
+  \begin{block}{Kernaussage}
+    Eine gute Speicherwahl beschreibt zuerst den dominierenden Workload, dann die gewichteten Kriterien und erst danach das passende System.
+  \end{block}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \vspace*{2.2cm}
+  \begin{center}
+    {\fontsize{30}{34}\selectfont\bfseries\color{white}Kriterien sind nur dann hilfreich, wenn sie sichtbar priorisiert werden.\par}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Transferfolie}
+  \begin{block}{Szenario}
+    Ein Streaming-Dienst braucht schnelle Empfehlungen, grosse Inhaltsarchive und periodische Auswertungen fuer Regionen und Tageszeiten.
+  \end{block}
+  \vspace{0.2cm}
+  \textbf{Frage:} Welches Kriterium dominiert bei Empfehlungen, welches bei Auswertungen?
+\end{frame}
+
+\begin{frame}{Wissenssicherung}
+  \begin{alertblock}{Das sollte jetzt sitzen}
+    \begin{itemize}
+      \item Speicherentscheidungen brauchen ein explizites Kriterienraster.
+      \item Kriterien sind nicht gleich wichtig, sondern workloadabhaengig gewichtet.
+      \item Fehlwahl zeigt sich oft in Latenz, Betriebskosten oder unpassender Modellierung.
+    \end{itemize}
+  \end{alertblock}
+\end{frame}
+
+\end{document}

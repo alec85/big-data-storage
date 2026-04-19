@@ -1,0 +1,144 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE24: Vergleich und Entscheidung}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Wie lassen sich HDFS, Object Store, MapReduce, Spark und HBase fuer unterschiedliche Aufgaben begruendet einordnen?\\
+\textbf{Einordnung:} UE24 verdichtet den Stoff des Kurses zu einer vergleichenden Entscheidungslogik.
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen Systeme entlang von Zugriffsmuster, Latenz, Datenform und Flexibilitaet vergleichen. (Bloom: Vergleichen)
+  \item Die Studierenden koennen eine Systemwahl mit Bezug auf die Aufgabe begruenden. (Bloom: Begruenden)
+  \item Die Studierenden koennen typische Fehlzuordnungen erkennen. (Bloom: Einordnen)
+\end{itemize}
+
+\section{Warum Vergleich mehr ist als Merkmallisten}
+\coretag\\
+Vergleichsaufgaben wirken auf den ersten Blick einfacher als Architektur- oder Modellaufgaben. In Wirklichkeit verlangen sie aber eine hoehere Ordnung des Wissens. Wer HDFS, Object Store, MapReduce, Spark und HBase nur isoliert gelernt hat, kennt vielleicht einzelne Eigenschaften, kann aber noch keine Auswahl begruenden. Genau hier setzt UE24 an. Die entscheidende Frage lautet nicht: Welche Begriffe gehoeren zu welchem System? Sondern: Welche Aufgabe liegt vor, und welches System passt deshalb besser?
+
+Didaktisch wichtig ist dabei, dass die Vergleichslogik nicht in eine grosse Tabelle abrutscht. Eine Tabelle kann zum Wiederholen hilfreich sein, aber sie erklaert keine Entscheidung. Gute Entscheidungen gehen von Kriterien aus. In UE24 sind das Zugriffsmuster, Latenz, Datenform und Flexibilitaet. Diese vier Kriterien reichen aus, um die fuenf Systeme in einem gemeinsamen Vergleichsraum zu ordnen.
+
+\section{Zugriffsmuster als erstes Entscheidungskriterium}
+Zugriffsmuster beschreiben, wie mit Daten gearbeitet werden soll. Geht es um grosse, sequentielle Laeufe ueber viele Datenbloecke? Oder geht es um gezielte, wiederholte Einzeldatenzugriffe? Genau diese Frage trennt viele Systeme bereits deutlich. HDFS ist auf grosse, verteilte Dateien und Batch-Nutzung ausgerichtet. HBase ist stark, wenn gezielte Zugriffe auf grosse strukturierte Datenmengen gebraucht werden. Spark und MapReduce gehoeren eher auf die Seite der Verarbeitung grosser Datenmengen, nicht auf die Seite einzelner schneller Zeilenabfragen.
+
+Didaktisch lohnt sich hier eine erste Vereinfachung: Analyse und Zugriff sind nicht dasselbe. Ein Analyseproblem fragt typischerweise nach Mustern, Zusammenhaengen oder Kennzahlen ueber grosse Datenmengen. Ein Zugriffsproblem fragt nach einzelnen Datensaetzen oder begrenzten Bereichen. Wer diese Trennung sauber beherrscht, vermeidet viele spaetere Fehlentscheidungen.
+
+\section{Latenz als zweite Leitfrage}
+Latenz meint hier nicht mathematische Messpraezision, sondern die Erwartung an die Reaktionsgeschwindigkeit. Muss ein Ergebnis schnell und wiederholt verfuegbar sein? Oder ist ein laenger laufender Batch-Prozess in Ordnung? Auch diese Frage sortiert Systeme unterschiedlich. MapReduce ist stark, wenn eine klare, abgeschlossene Batch-Verarbeitung akzeptabel ist. Spark erlaubt reichere Verarbeitung und wirkt oft flexibler, aber auch hier bleibt die Aufgabe eher analyseorientiert als zugriffsorientiert. HBase steht dagegen naeher an Szenarien, in denen Daten gezielt und relativ direkt gefunden werden muessen.
+
+Wichtig ist, dass Latenz nie allein entscheidet. Ein schnelles Ergebnis fuer die falsche Aufgabe bleibt eine Fehlentscheidung. UE24 fuehrt deshalb keine Rangliste ein, sondern verbindet Latenz immer mit Zugriffsmuster und Datenform. Genau diese Kombination macht die Vergleichslogik tragfaehig.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=black!85,line width=1.5pt,fill=blue!75!black,text=white,rounded corners=6pt,minimum width=3.8cm,minimum height=0.95cm,font=\bfseries] (a) at (0,2.2) {Welche Aufgabe habe ich?};
+  \node[draw=black!85,line width=1.4pt,fill=teal!70!black,text=white,rounded corners=6pt,minimum width=2.8cm,minimum height=0.92cm,font=\bfseries] (b) at (-3.2,0.8) {Batch};
+  \node[draw=black!85,line width=1.4pt,fill=teal!70!black,text=white,rounded corners=6pt,minimum width=2.8cm,minimum height=0.92cm,font=\bfseries] (c) at (3.2,0.8) {flexibel};
+  \node[draw=black!85,line width=1.3pt,fill=orange!85!black,text=white,rounded corners=6pt,minimum width=2.8cm,minimum height=0.88cm,font=\bfseries] (d) at (-3.2,-0.6) {Analyse};
+  \node[draw=black!85,line width=1.3pt,fill=orange!85!black,text=white,rounded corners=6pt,minimum width=2.8cm,minimum height=0.88cm,font=\bfseries] (e) at (3.2,-0.6) {Zugriff};
+  \node[draw=black!85,line width=1.3pt,fill=black!80,text=white,rounded corners=6pt,minimum width=2.4cm,minimum height=0.86cm,font=\bfseries] (f) at (-5.0,-2.0) {MapReduce};
+  \node[draw=black!85,line width=1.3pt,fill=black!80,text=white,rounded corners=6pt,minimum width=2.0cm,minimum height=0.86cm,font=\bfseries] (g) at (-1.6,-2.0) {Spark};
+  \node[draw=black!85,line width=1.3pt,fill=black!80,text=white,rounded corners=6pt,minimum width=1.9cm,minimum height=0.86cm,font=\bfseries] (h) at (1.6,-2.0) {HDFS};
+  \node[draw=black!85,line width=1.3pt,fill=black!80,text=white,rounded corners=6pt,minimum width=2.7cm,minimum height=0.86cm,font=\bfseries] (i) at (4.8,-2.0) {Object Store};
+  \node[draw=black!85,line width=1.3pt,fill=black!80,text=white,rounded corners=6pt,minimum width=2.1cm,minimum height=0.86cm,font=\bfseries] (j) at (7.5,-2.0) {HBase};
+  \draw[->,line width=1.5pt,black!85] (a) -- (b);
+  \draw[->,line width=1.5pt,black!85] (a) -- (c);
+  \draw[->,line width=1.5pt,black!85] (b) -- (d);
+  \draw[->,line width=1.5pt,black!85] (c) -- (e);
+  \draw[->,line width=1.4pt,black!85] (d) -- (f);
+  \draw[->,line width=1.4pt,black!85] (d) -- (g);
+  \draw[->,line width=1.4pt,black!85] (e) -- (h);
+  \draw[->,line width=1.4pt,black!85] (e) -- (i);
+  \draw[->,line width=1.4pt,black!85] (e) -- (j);
+\end{tikzpicture}
+\caption{Die Entscheidungslogik soll nicht Tabellen auswendig lernen, sondern Aufgaben in einen Vergleichsraum uebersetzen.}
+\end{figure*}
+
+\section{Datenform als drittes Kriterium}
+Auch die Form der Daten ist entscheidend. HDFS und Object Store tragen rohe, grosse und heterogene Datensammlungen gut als Speicherbasis. MapReduce und Spark verarbeiten diese Daten, brauchen aber selbst keine eigene Datenform als Dauerspeicher. HBase ist dann stark, wenn Daten in einer Weise organisiert werden, die gezielten Zugriff ueber Schluessel oder Bereiche ermoeglicht. Die Datenform wirkt also nicht isoliert, sondern immer in Verbindung mit dem Zugriffsmuster.
+
+Ein wichtiger didaktischer Punkt liegt hier in der Grenzziehung: Strukturierte Daten bedeuten nicht automatisch relationale Datenbanken, und unstrukturierte Daten bedeuten nicht automatisch Object Store. Vielmehr geht es darum, ob eine Datenform besser fuer grossflaechige Analyse, fuer lose Speicherung oder fuer gezielten Zugriff passt. Genau das macht die Datenform zu einem produktiven Vergleichskriterium.
+
+\section{Flexibilitaet trennt MapReduce und Spark}
+Das vierte Kriterium ist Flexibilitaet. Hier zeigt sich besonders deutlich, warum Spark nicht einfach als \glqq schnelleres MapReduce\grqq\ verstanden werden sollte. MapReduce steht fuer eine feste, klare Pipeline. Das ist stark, wenn das Problem genau so aufgebaut ist. Spark steht dagegen fuer einen reicheren Arbeitsplan und wirkt deshalb flexibler, wenn mehrere Operatoren, Umwege oder aufeinanderfolgende Auswertungsschritte gebraucht werden.
+
+Didaktisch sollte Flexibilitaet nicht als diffuse Modernitaet erklaert werden. Gemeint ist nicht, dass Spark \glqq einfach mehr kann\grqq, sondern dass sein Verarbeitungsmodell anders zugeschnitten ist. Genau daraus folgt die bessere Eignung fuer reichere Analyseablaeufe. Auch hier gilt wieder: Es geht um Passung zwischen Aufgabe und System, nicht um eine allgemeine Rangliste.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{System} & \textbf{Typische Staerke} & \textbf{Typische Grenze} \\
+\midrule
+HDFS & verteilte, grosse Speicherbasis fuer Batch-nahe Nutzung & nicht fuer schnellen Einzeldatenzugriff gedacht \\
+Object Store & lose gekoppelte, breit nutzbare Speicherbasis & nicht selbst die Verarbeitung oder Fachlogik \\
+MapReduce & klare Batch-Pipeline fuer grosse Laeufe & sperrig bei reicheren Verarbeitungswegen \\
+Spark & flexiblerer Arbeitsplan fuer Analyse & nicht die Antwort auf jede Zugriffsfrage \\
+HBase & gezielter Zugriff auf grosse strukturierte Datenmengen & nicht primaer fuer freie Grossanalyse \\
+\bottomrule
+\end{tabularx}
+\caption{Die Tabelle wiederholt nicht nur Fakten, sondern dient als Begruendungshilfe fuer Entscheidungen.}
+\end{table*}
+
+\section{Mini-Case: Reporting und Kundenzugriff im CampusShop}
+Der CampusShop aus UE23 soll weiterentwickelt werden. Das Management moechte taegliche Verkaufs- und Nachfrageberichte. Gleichzeitig soll der Support einzelne Bestellvorgaenge schnell nachschlagen koennen. Diese Aufgabe ist didaktisch wertvoll, weil sie zwei verschiedene Problemtypen kombiniert. Die Berichte sind ein Analyseproblem. Das schnelle Nachschlagen einzelner Vorgaege ist ein Zugriffsproblem.
+
+Die richtige Antwort ist hier gerade nicht, ein einziges System fuer alles zu suchen. Stattdessen muss begruendet werden, dass unterschiedliche Rollen unterschiedliche Systeme erfordern koennen. Eine Speicherbasis wie HDFS oder Object Store kann Rohdaten halten. Spark oder MapReduce koennen daraus Berichte erzeugen. Fuer den schnellen Zugriff auf einzelne Datensaetze liegt HBase naeher. Das Mini-Case zeigt damit, wie Vergleichskriterien in echte Architekturentscheidungen uebersetzt werden.
+
+\section{Von Kriterien zu Entscheidungen}
+Der didaktisch schwierigste Schritt in UE24 besteht darin, aus einzelnen Kriterien tatsaechlich eine Entscheidung abzuleiten. Viele Studierende bleiben zunaechst auf der Ebene von Einzelmerkmalen stehen. Dann wird etwa erinnert, dass Spark flexibel sei oder HBase schnellen Zugriff erlaube, ohne dass deutlich wird, welche Aufgabe eigentlich vorliegt. Eine belastbare Entscheidung braucht jedoch eine Reihenfolge. Zuerst wird die dominante Aufgabe geklaert. Danach wird gefragt, welches Zugriffsmuster ueberwiegt, wie kritisch die Latenz ist, in welcher Form die Daten vorliegen und wie offen oder fest der Verarbeitungsweg sein muss.
+
+Aus dieser Reihenfolge ergibt sich eine einfache, aber tragfaehige Logik. Wenn grosse Datenmengen geordnet und eher batchartig verarbeitet werden sollen, ruecken HDFS als Speicherbasis sowie MapReduce oder Spark als Verarbeitung naeher. Wenn dieselbe Datenwelt von mehreren Nutzern oder Systemen flexibel geteilt werden soll, spricht mehr fuer einen Object Store als Speicherbasis. Wenn dagegen gezielter Zugriff auf grosse strukturierte Datenmengen im Vordergrund steht, ist HBase meist die plausiblere Antwort. Entscheidend ist, dass kein Kriterium isoliert entscheidet. Erst die Kombination macht die Wahl fachlich sinnvoll.
+
+Gerade deshalb sind Vergleichsaufgaben mehr als Wiederholung. Sie zwingen dazu, Systeme nicht als Konkurrenz auf einer Hitliste zu sehen, sondern als Antworten auf unterschiedliche Problemtypen. Wer diese Perspektive beherrscht, kann auch neue Situationen strukturieren. Man muss dann nicht jedes Szenario schon einmal gesehen haben. Es reicht, die Aufgabe in Kriterien zu zerlegen und aus diesen Kriterien eine Systemwahl abzuleiten.
+
+\section{Typische Fehlentscheidungen}
+\exttag\\
+Ein klassischer Fehler besteht darin, HDFS fuer schnellen Zugriff auf einzelne Datensaetze einzuplanen. Ein zweiter Fehler waere, HBase fuer freie Grossanalyse zu verwenden, nur weil Daten dort schnell erreichbar sind. Ebenso problematisch ist es, Spark mit Speicherung zu verwechseln oder MapReduce als Antwort auf jede Form von Analyse zu lesen. All diese Fehler entstehen, wenn Kriterien nicht sauber auf die Aufgabe bezogen werden.
+
+Gerade fuer die Klausur ist deshalb wichtig, Fehlentscheidungen nicht nur als falsch zu markieren, sondern zu begruenden. Eine Entscheidung ist dann falsch, wenn das gewaehlt System die dominante Aufgabe nicht gut traegt. Genau dieser Satz liefert eine gute Pruefungslogik.
+
+\section{Wie argumentiere ich in der Klausur?}
+Eine belastbare Klausurantwort zu UE24 beginnt nicht mit einem Produktnamen. Zuerst sollte die Aufgabe charakterisiert werden: Geht es um Batch oder flexible Verarbeitung? Um Analyse oder schnellen Zugriff? Sind die Daten eher als Speicherbasis oder als zugriffsorientierte Struktur gefragt? Erst danach wird ein oder werden mehrere Systeme genannt. Diese Reihenfolge macht die Argumentation klar und fachlich belastbar.
+
+Beim Operator \textbf{vergleichen} sollten immer dieselben Kriterien sichtbar bleiben. Beim Operator \textbf{begruenden} muss aus dem Kriterium eine Systemwahl folgen. Beim Operator \textbf{einordnen} sollte das System im Vergleichsraum verortet werden, etwa als Speicherbasis, Analysewerkzeug oder Zugriffssystem. Gute Antworten zeigen also nicht nur Wissen, sondern Entscheidungskompetenz.
+
+\section{Warum Entscheidungen oft mehr als ein System brauchen}
+UE24 fuehrt bewusst von der Suche nach dem einen richtigen System weg. In vielen realistischen Szenarien reicht ein einzelnes System nicht aus, weil unterschiedliche Aufgaben nebeneinander bestehen. Genau das zeigt bereits das Mini-Case mit Reporting und Kundenzugriff. Eine Architektur kann zugleich eine stabile Speicherbasis fuer grosse Rohdaten, eine flexible oder batchnahe Verarbeitung und einen gezielten Zugriff auf einzelne Datensaetze benoetigen. Wer diese Mehrschichtigkeit sieht, argumentiert fachlich deutlich reifer als jemand, der nur ein einzelnes Werkzeug empfiehlt.
+
+Didaktisch ist dabei wichtig, Mehrsystementscheidungen nicht als Ausweichantwort zu missverstehen. Mehrere Systeme einzusetzen ist nicht automatisch besser oder moderner. Es ist nur dann sinnvoll, wenn unterschiedliche dominante Aufgaben tatsaechlich unterschiedliche Staerken verlangen. Genau hier helfen die vier Vergleichskriterien. Sie zeigen, ob ein Problem einheitlich ist oder ob verschiedene Problemtypen kombiniert werden. Erst aus dieser Analyse folgt, ob eine Speicherbasis mit einer Verarbeitungsschicht kombiniert werden sollte oder ob zusaetzlich ein zugriffsorientiertes System plausibel ist.
+
+Fuer die Klausurvorbereitung lohnt sich deshalb eine einfache Regel: Nicht fragen, welches System am meisten kann, sondern welches System fuer welche Teilaufgabe die beste Passung besitzt. Diese Denkweise entlastet auch das Auswendiglernen. Man muss nicht beliebige Merkmalslisten reproduzieren, sondern eine begruendete Auswahl treffen. Genau das macht aus Vergleichswissen eine Entscheidungskompetenz, und genau darauf zielt UE24.
+
+\section*{Zusammenfassung}
+UE24 verdichtet den Kurs zu einer Entscheidungslogik. HDFS, Object Store, MapReduce, Spark und HBase werden nicht als isolierte Produkte verglichen, sondern entlang von Zugriffsmuster, Latenz, Datenform und Flexibilitaet. Die wichtigste Erkenntnis lautet: Systemwahl folgt Aufgabe. Wer diese Logik beherrscht, kann sowohl Architekturfragen als auch Klausurfragen deutlich sicherer beantworten.
+
+\end{document}

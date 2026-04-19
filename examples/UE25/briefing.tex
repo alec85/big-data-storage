@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE25}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} Die Studierenden von der reinen Systemauswahl zur strukturierten Problemdiagnose fuehren.\\
+\textbf{Leitfrage:} Wie laesst sich erkennen, in welcher Ebene einer Architektur ein Problem eigentlich liegt?
+
+\section*{Einordnung in den Block}
+UE25 folgt direkt auf die Einheiten zu End-to-End-Architektur und Vergleichslogik. Jetzt wird nicht mehr gefragt, welches System fuer welche Aufgabe passt, sondern wo ein beobachtetes Problem in der Architektur zu verorten ist. Diese UE ist stark anwendungsorientiert und zugleich klausurnah, weil sie Analysefaehigkeit statt blosses Wiedererkennen verlangt.
+
+\section*{Roter Faden}
+Beginnen Sie mit sichtbaren Symptomen: langsame Berichte, langsamer Zugriff, unbrauchbare Daten. Nutzen Sie diese Beispiele, um die Schuelerintuition bewusst zu provozieren. Fuehren Sie dann das Vier-Ebenen-Raster Quelle, Storage, Processing und Zugriff als Diagnosegeruest ein. Die Signaturfolie \glqq Problem zu Ebene\grqq\ setzt genau diese Logik bildlich. Anschliessend arbeiten Sie die drei Problemsorten systematisch durch, bevor Sie mit zwei Interaktionen und einem Mini-Case die Uebertragung trainieren.
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item 0--6 Min: Problemaufriss ueber Symptome
+  \item 6--13 Min: Diagnosegeruest der vier Ebenen
+  \item 13--20 Min: Signaturfolie und erste Zuordnungen
+  \item 20--29 Min: Ebene fuer Ebene mit Beispielen
+  \item 29--38 Min: Interaktionen und Aufloesungen
+  \item 38--45 Min: Mini-Case, Transfer, Wissenssicherung
+\end{itemize}
+
+\section*{Was unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item Das sichtbare Symptom ist nicht automatisch die eigentliche Ursache.
+  \item Probleme lassen sich zuerst Architekturrollen und erst danach Systemen zuordnen.
+  \item Langsame Berichte deuten eher auf Processing, langsamer Zugriff eher auf Zugriff.
+  \item Unklare oder uneinheitliche Daten deuten oft auf Probleme in der Quelle.
+  \item Mehrere Symptome koennen mehrere Ebenen betreffen.
+\end{itemize}
+
+\section*{Leitfragen fuer die Durchfuehrung}
+\begin{itemize}[leftmargin=*]
+  \item Was ist hier nur sichtbar, und was ist die wahrscheinliche Ursache?
+  \item Welche Ebene der Architektur ist mit diesem Symptom zuerst gemeint?
+  \item Wuerde eine vorschnelle Systemnennung das Problem wirklich treffen?
+  \item Spricht das Szenario fuer eine einzelne oder fuer mehrere Ebenen?
+\end{itemize}
+
+\section*{Didaktische Stolperstellen}
+\textbf{Stolperstelle 1:} Studierende ordnen fast alles dem Storage zu.\\
+\textbf{Gegenmittel:} Immer mit Gegenfragen arbeiten: Geht es hier um Datenhaltung, Verarbeitung oder Nutzung?
+
+\textbf{Stolperstelle 2:} Symptome werden zu schnell mit Produkten beantwortet.\\
+\textbf{Gegenmittel:} Produktnamen zunaechst verbieten und nur nach Ebenen fragen.
+
+\textbf{Stolperstelle 3:} Mehrere Symptome werden auf eine einzige Ursache reduziert.\\
+\textbf{Gegenmittel:} Im Mini-Case explizit zeigen, dass verschiedene Beobachtungen verschiedene Ebenen betreffen koennen.
+
+\section*{Interaktionen: Erwartungshorizont}
+Die erste Interaktion trainiert die schnelle Erstdiagnose. Erwartet wird nicht, dass jede Ursache technisch vollstaendig analysiert wird, sondern dass die dominierende Ebene plausibel genannt wird. Bei der zweiten Interaktion muessen die Studierenden mehrere Beobachtungen parallel sortieren. Hier ist wichtig, dass Sie nicht nur die richtige Antwort nennen, sondern jeweils kurz begruenden, warum die Ebene naheliegt.
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Hero-Folie:} \glqq Wir loesen Architekturen schlecht, wenn wir Symptome mit Ursachen verwechseln.\grqq
+
+\textbf{Signaturfolie:} \glqq Diese Folie beantwortet nicht, welches System spaeter passt. Sie beantwortet zuerst, wo wir ueberhaupt suchen muessen.\grqq
+
+\textbf{Transferfolie:} \glqq Gute Diagnose trennt Beobachtung, Ebene und erst danach den moeglichen Systembezug.\grqq
+
+\section*{Typische Missverstaendnisse}
+\begin{itemize}[leftmargin=*]
+  \item Langsame Berichte seien immer ein Speicherproblem.
+  \item Langsamer Zugriff bedeute automatisch, dass Datenmengen zu gross sind.
+  \item Unnutzbare Daten liessen sich spaeter immer durch bessere Verarbeitung retten.
+  \item Jede Architekturstoerung habe nur eine Ursache.
+\end{itemize}
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Verstaendnis zeigt sich daran, dass Studierende zunaechst eine Ebene nennen und erst in einem zweiten Schritt an Systeme denken. Warnsignale sind Antworten wie \glqq dann nimmt man Spark\grqq\ oder \glqq dann liegt es an HDFS\grqq, ohne dass vorher die Rolle des Problems sichtbar wurde.
+
+\section*{Musterloesungen fuer die UE}
+\textbf{Langsame Berichte} werden in dieser UE primaer als Processing-Symptom gelesen.\\
+\textbf{Langsamer Zugriff} wird primaer der zugriffsnahen Schicht zugeordnet.\\
+\textbf{Daten nicht nutzbar} wird primaer als Quellenproblem behandelt.\\
+\textbf{Schlecht passende Speicherbasis} bleibt ein Storage-Thema.
+
+\section*{Kuerzungsoptionen}
+Wenn Zeit fehlt, kuerzen Sie zuerst die zusaetzliche Diagnosefolie nach dem Mini-Case. Nicht kuerzen sollten Sie die Signaturfolie, beide Interaktionen und die Wissenssicherung. Genau dort liegt der eigentliche didaktische Gewinn.
+
+\section*{Pruefungshinweis}
+UE25 eignet sich gut, um Analyseaufgaben fuer die Klausur vorzubereiten. Eine starke Antwort nennt erst das Symptom, dann die betroffene Ebene und erst danach eine Begruendung oder einen moeglichen Systembezug. Diese Reihenfolge sollten die Studierenden mehrfach hoeren, damit sie spaeter nicht in Produktlisten abrutschen.
+
+\end{document}

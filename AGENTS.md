@@ -43,11 +43,13 @@ Didaktische Leitlinien:
 Verwende diesen Stack:
 
 1. Slides:
-   - HTML-basiert
-   - bevorzugt Quarto + Reveal.js
-   - professionelles, modernes Erscheinungsbild
-   - gute Typografie, klares Layout, saubere visuelle Hierarchie
-   - visuell ansprechend, aber nicht verspielt
+    - LaTeX Beamer
+    - professionelles, modernes Erscheinungsbild
+    - geeignet für 45 Minuten Vorlesung
+    - ca. 18–24 Folien pro UE
+    - visuell stark (Diagramme, Vergleichsstrukturen, Architektur-Skizzen)
+    - keine textlastigen Folien
+    - Der HTML/Quarto/Reveal.js-Ansatz wird nicht weiterverfolgt.
 
 2. Reader:
    - LaTeX
@@ -62,7 +64,11 @@ Verwende diesen Stack:
    - dient der Lehrvorbereitung, nicht den Studierenden
 
 4. Planungsartefakte:
-   - YAML oder Markdown
+   - HTML-basiert
+   - bevorzugt Quarto + Reveal.js
+   - professionelles, modernes Erscheinungsbild
+   - gute Typografie, klares Layout, saubere visuelle Hierarchie
+   - visuell ansprechend, aber nicht verspielt   - YAML oder Markdown
    - pro UE ein strukturiertes Planungsdokument
    - diese Datei ist die fachlich-didaktische Single Source of Truth
 

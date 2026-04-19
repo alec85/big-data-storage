@@ -1,0 +1,140 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE19: Hadoop-Oekosystem im Ueberblick}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Wie greifen Storage und Processing im Hadoop-Oekosystem ineinander?\\
+\textbf{Einordnung:} Auftakt von Block E; von Speicherarchitekturen zu Verarbeitung und Ressourcensteuerung
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen die Kernbausteine HDFS, YARN, MapReduce und Metastore benennen. (Bloom: Verstehen)
+  \item Die Studierenden koennen den Weg von Daten und Jobs durch das Oekosystem erklaeren. (Bloom: Verstehen)
+  \item Die Studierenden koennen die Rolle von Metadaten und Tabellenabstraktion einordnen. (Bloom: Verstehen)
+\end{itemize}
+
+\section{Warum UE19 mehr als eine Werkzeugliste sein muss}
+\coretag\\
+Wer das Hadoop-Oekosystem nur als Sammlung alter Toolnamen lernt, verfehlt den didaktischen Kern dieser UE. Entscheidend ist nicht, ob einzelne Werkzeuge heute noch in genau derselben Form eingesetzt werden. Entscheidend ist, dass hier zum ersten Mal im Kurs eine verteilte Verarbeitungsebene sichtbar wird, die ueber Speicher hinausgeht. UE19 soll deshalb ein Koordinatensystem aufbauen: Welche Komponente speichert? Welche plant Ressourcen? Welche verarbeitet Daten? Welche schafft einen logischeren Tabellenblick auf Dateien?
+
+Diese Frage ist didaktisch wichtig, weil Studierende nach Block D haeufig noch sehr stark in Speichersystemen denken. Mit UE19 wird klar, dass ein Datencluster nicht mit Speicher endet. Erst das Zusammenspiel von Datenhaltung, Ressourcensteuerung, Verarbeitungslogik und Metadatenabstraktion erzeugt eine nutzbare Plattform fuer groessere Datenarbeiten.
+
+\section{Die Kernbausteine des Oekosystems}
+Im Zentrum von UE19 stehen vier Bausteine. HDFS bildet die Speicherbasis. Dort liegen Rohdaten, Zwischenergebnisse und Ausgaben verteilter Jobs. YARN organisiert Rechenressourcen und weist Jobs Laufzeitplaetze im Cluster zu. MapReduce ist in dieser UE die verarbeitungstechnische Referenzlogik fuer Batch-Jobs. Der Metastore schliesslich liefert eine Abstraktion ueber Dateien und Formate hinweg und erlaubt damit Tabellen- und Schemablicke auf dieselben Daten.
+
+Diese Aufteilung ist fachlich sauber, weil jede Komponente eine andere Ebene bedient. HDFS speichert nicht von sich aus verteilte Rechenarbeit. YARN speichert keine Daten, sondern plant Rechenkapazitaet. MapReduce verwaltet nicht den Speicherzustand, sondern verarbeitet Daten in einem geordneten Modell aus Map-, Shuffle- und Reduce-Phase. Der Metastore fuehrt wiederum keine Batch-Jobs aus, sondern organisiert Bedeutungswissen ueber die Daten.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Komponente} & \textbf{Aufgabe} & \textbf{Worauf in der Klausur zu achten ist} \\
+\midrule
+HDFS & verteilte Speicherung & Datenbasis statt Rechenlogik \\
+YARN & Ressourcen und Container planen & keine Datenhaltung, sondern Laufzeitkoordination \\
+MapReduce & Batch-Verarbeitung ausfuehren & Datenfluss statt Produktdetail \\
+Metastore & Tabellen- und Schemainformationen halten & Abstraktion ueber Dateien und Formate \\
+\bottomrule
+\end{tabularx}
+\caption{Das Oekosystem wird erst klar, wenn jede Komponente als eigene Ebene verstanden wird.}
+\end{table*}
+
+\section{Vom Job zur Verarbeitung}
+Der eigentliche Lerngewinn von UE19 liegt im Zusammenspiel. Ein Job beginnt nicht direkt mit Rechenarbeit auf den Daten. Zuerst wird eine Verarbeitungsanfrage formuliert oder angestossen. YARN uebernimmt daraufhin die Rolle der Ressourcenkoordination. Es sorgt dafuer, dass passende Laufzeitumgebungen oder Container im Cluster bereitgestellt werden. Erst dann kann eine Verarbeitungslogik wie MapReduce ihre Aufgaben auf konkrete Rechenknoten verteilen. Die Daten liegen waehrenddessen bereits in HDFS und bilden die Grundlage fuer die gesamte Ausfuehrung.
+
+Didaktisch ist diese Abfolge zentral, weil sie viele Fehlvorstellungen korrigiert. Ein verteiltes Speichersystem allein macht noch keinen verteilten Verarbeitungslauf moeglich. Ebenso ist ein Rechenmodell ohne stabile Speicherbasis und ohne Ressourcenkoordination keine tragfaehige Plattform. Erst die Verkettung von Job, Ressourcenplanung, Verarbeitung und Speicherpfaden erklaert das Oekosystem.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=black!85,line width=1.5pt,fill=blue!75!black,text=white,rounded corners=7pt,minimum width=2.0cm,minimum height=0.9cm,font=\bfseries] at (1.3,0) {Job};
+  \node[draw=black!85,line width=1.5pt,fill=teal!70!black,text=white,rounded corners=7pt,minimum width=2.2cm,minimum height=0.9cm,font=\bfseries] at (4.2,0) {YARN};
+  \node[draw=black!85,line width=1.5pt,fill=orange!85!black,text=white,rounded corners=7pt,minimum width=2.6cm,minimum height=0.9cm,font=\bfseries] at (7.6,0) {MapReduce};
+  \node[draw=black!85,line width=1.5pt,fill=black!80,text=white,rounded corners=7pt,minimum width=2.0cm,minimum height=0.9cm,font=\bfseries] at (10.6,0) {HDFS};
+  \draw[->,line width=1.4pt,black!85] (2.3,0) -- (3.0,0);
+  \draw[->,line width=1.4pt,black!85] (5.4,0) -- (6.2,0);
+  \draw[->,line width=1.4pt,black!85] (9.0,0) -- (9.7,0);
+\end{tikzpicture}
+\caption{Ein Hadoop-Job verbindet Anforderung, Ressourcenplanung, Verarbeitungslogik und Speicherbasis.}
+\end{figure*}
+
+\section{Warum YARN im Kurs wichtig ist}
+YARN wird in der Praxis oft als technischer Infrastrukturbegriff wahrgenommen. Fuer die Lehre ist aber gerade seine konzeptionelle Rolle wichtig. YARN zeigt, dass ein Cluster nicht nur Daten halten, sondern auch konkurrierende Rechenarbeit ordnen muss. Jobs brauchen Laufzeitplaetze, Speicher und CPU-Zeit. Diese Ressourcen muessen verteilt, priorisiert und ueberwacht werden. Genau hier liegt die Funktion von YARN in der UE.
+
+Didaktisch ist YARN auch deshalb bedeutsam, weil hier die Verarbeitungsebene als eigene Logik sichtbar wird. In frueheren UEs war schon angelegt, dass Speicher allein keine Plattform ergibt. Mit YARN bekommt diese Einsicht nun ein klares organisatorisches Gesicht. Rechenarbeit wird nicht einfach \glqq irgendwo\grqq\ ausgefuehrt, sondern geordnet im Cluster verteilt.
+
+\section{Vom Schichtenmodell zur Verarbeitungspipeline}
+Ein weiterer didaktischer Schritt dieser UE besteht darin, das Oekosystem nicht nur als statisches Schichtenbild zu lesen. Studierende sollen verstehen, dass dieselben Komponenten auch eine Pipeline formen. Daten werden in HDFS gespeichert, ein Job wird angestossen, YARN organisiert die Laufzeit, MapReduce verarbeitet die Daten, und die Ergebnisse landen wieder in einer Speicherform, die spaeter erneut gelesen oder abstrahiert werden kann. Das System ist also nicht nur gebaut, sondern auch in Bewegung zu denken.
+
+Diese Sicht ist fuer die Verarbeitungsebene besonders wertvoll. Viele spaetere Plattformen aendern einzelne Bausteine, behalten aber genau diese Grundlogik bei: eine Speicherbasis, eine Rechenschicht, ein Organisationsmechanismus fuer Ressourcen und oft eine Metadatenebene fuer Tabellen, Partitionen oder Kataloge. UE19 schafft damit keine Toolkunde fuer einen historischen Zoo, sondern ein begriffliches Geruest, das ueber Hadoop hinaus tragfaehig bleibt.
+
+\section{MapReduce als Referenz fuer Batch-Denken}
+MapReduce dient in UE19 nicht als Programmiersprache, sondern als Modell fuer verteilte Batch-Verarbeitung. In der Map-Phase werden Eingabedaten gelesen und in bearbeitete Teilresultate ueberfuehrt. Die Shuffle-Phase sorgt dafuer, dass passende Zwischenergebnisse neu zusammenfinden. In der Reduce-Phase werden diese Ergebnisse gebuendelt, aggregiert oder weiter verdichtet. Diese Dreiteilung ist fuer den Kurs wichtig, weil sie Datenfluss und Arbeitslogik sichtbar macht.
+
+Auch wenn spaetere Systeme oft leistungsfaehiger oder flexibler wirken, bleibt MapReduce didaktisch wertvoll. Es zeigt sehr klar, dass verteilte Verarbeitung nicht nur aus \glqq vielen parallelen Tasks\grqq\ besteht, sondern aus einer strukturierten Umordnung und Verdichtung von Daten. Damit wird UE19 zugleich zur begrifflichen Vorbereitung auf spaetere Verarbeitungssysteme.
+
+\section{Metastore und Abstraktion}
+Ein weiterer wichtiger Schritt in Richtung Plattformdenken ist der Metastore. Dateien in HDFS sind zunaechst nur Speicherobjekte in einem Dateisystem. Damit daraus fuer Nutzerinnen und Nutzer eine besser lesbare Welt entsteht, werden Metadaten, Tabellenbegriffe und Schemata eingefuehrt. Der Metastore ist daher kein Ersatz fuer HDFS, sondern eine logisch darueberliegende Schicht, die Bedeutung und Struktur sichtbar macht.
+
+Didaktisch ist das deshalb relevant, weil hier zum ersten Mal im Block E klar wird, wie aus Dateien fachlich sinnvoll nutzbare Datenstrukturen werden koennen. Studierende sollen verstehen, dass Tabellen, Schemata und Partitionen nicht zwingend eigene Datenhaltungen sein muessen. Sie koennen auch als Abstraktion ueber bereits gespeicherten Dateien existieren.
+
+\section{Drei Sichten auf dieselben Daten}
+Fuer das Verstaendnis von UE19 hilft es, denselben Datenbestand aus drei Blickwinkeln zu lesen. Aus Speichersicht liegen Dateien in HDFS. Aus Verarbeitungssicht werden genau diese Dateien in einen Joblauf eingebunden, gelesen, verteilt und als Ausgabe wieder abgelegt. Aus Nutzungssicht koennen dieselben Dateien spaeter ueber Metadaten als Tabelle oder Partition erscheinen. Es handelt sich also nicht um drei voellig verschiedene Datenwelten, sondern um drei Perspektiven auf dieselbe materielle Basis.
+
+Gerade diese Dreifachperspektive verhindert typische Denkfehler. Studierende nehmen Tabellenbegriffe oft als Hinweis auf ein eigenes, vollstaendig getrenntes Datenbanksystem wahr. Ebenso wird ein Joblauf manchmal so verstanden, als entstuende dabei eine von HDFS unabhaengige Rechenwelt. Beides trifft didaktisch nicht den Kern. Das Oekosystem ist stark, weil Speicher, Verarbeitung und logische Nutzersicht aufeinander aufbauen, nicht weil jede Ebene ihre eigene abgeschlossene Insel bildet.
+
+In der Klausur ist diese Einsicht besonders hilfreich, wenn eine Architektur skizziert oder eingeordnet werden soll. Wer sauber unterscheiden kann, ob eine Aussage die Speicherform, den Jobablauf oder die logische Tabellensicht betrifft, antwortet wesentlich klarer. Die UE trainiert damit nicht nur Begriffe, sondern ein Ordnungsraster fuer spaetere Architekturdiskussionen.
+
+\section{Warum UE19 fuer Spark und spaetere Systeme wichtig bleibt}
+\exttag\\
+Wer UE19 nur als Rueckblick auf ein klassisches Hadoop-Setup liest, unterschlaegt ihren eigentlichen Kurswert. Auch moderne Plattformen trennen oft relativ klar zwischen dauerhafter Speicherung, Ressourcensteuerung, Rechenlogik und Metadatenkatalog. Die konkreten Namen aendern sich, die Denkfigur bleibt erstaunlich stabil. Genau deshalb lohnt sich diese UE als Bruecke zu spaeteren Themen wie HBase, Spark oder Lakehouse-nahen Plattformen.
+
+Fuer die Klausurvorbereitung ist diese Perspektive deshalb hilfreich, weil sie das Lernen entlastet. Statt viele Einzelbegriffe isoliert zu memorieren, koennen Studierende neue Systeme spaeter in bekannte Rollen einordnen. Wer fragen kann \glqq Was speichert hier? Wer plant? Wer verarbeitet? Wer beschreibt?\grqq, hat ein robustes Raster fuer die weitere Veranstaltung.
+
+\section{Mini-Case: Ein taeglicher Analysejob}
+Angenommen, ein Unternehmen sammelt taeglich Logdaten in HDFS. Jede Nacht soll daraus ein Report ueber Fehlerhaeufigkeiten, Lastspitzen und auffaellige Nutzerpfade berechnet werden. Dieser Fall eignet sich gut, um das Oekosystem zusammenzudenken. HDFS stellt die Eingabedaten bereit. Ein Job wird angestossen. YARN organisiert die benoetigten Ressourcen. MapReduce verarbeitet die Daten in mehreren Phasen. Die Ergebnisse landen wieder in HDFS oder werden ueber eine logische Metadatenschicht spaeter tabellarisch nutzbar gemacht.
+
+Der Mini-Case zeigt, dass UE19 nicht nur Toolnamen sammelt, sondern eine Daten- und Verarbeitungskette erklaert. Genau das macht die UE fuer den weiteren Block wertvoll. Wer diese Verarbeitungskette verstanden hat, kann spaeter HBase, Spark oder andere Systeme wesentlich leichter einordnen.
+
+\section{Typische Fehlvorstellungen}
+\exttag\\
+Eine haeufige Fehlvorstellung lautet, HDFS sei bereits das gesamte Hadoop-System. Diese Sicht greift zu kurz, weil sie die Verarbeitungsebene und die Ressourcenkoordination unterschlaegt. Ebenso problematisch ist die Annahme, YARN wuerde Daten verwalten. YARN verwaltet keine Inhalte, sondern Rechenkapazitaet. Schliesslich wird der Metastore leicht mit einer eigenen physischen Datenhaltung verwechselt, obwohl er vor allem eine logische und organisatorische Funktion ueber bereits vorhandenen Dateien erfuellt.
+
+Solche Fehlvorstellungen sind didaktisch nicht trivial, weil sie spaetere Themen vernebeln wuerden. Wer HDFS und YARN nicht sauber trennt, wird Spark, HBase oder Lakehouse-Plattformen spaeter nur schwer nachvollziehbar einordnen koennen. UE19 schafft deshalb bewusst ein begriffliches Fundament, das die folgenden UEs entlastet: Speicher ist nicht gleich Verarbeitung, Metadaten sind nicht gleich physische Datenhaltung, und eine Plattform entsteht erst aus dem Zusammenspiel mehrerer Ebenen.
+
+\section{Wie argumentiere ich in der Klausur?}
+Bei Fragen zu UE19 sollte die Antwort immer mit der Ebene beginnen: Speicher, Ressourcen, Verarbeitung oder Metadaten. Danach wird die passende Komponente zugeordnet. Erst im dritten Schritt sollte das Zusammenspiel formuliert werden. Diese Reihenfolge verhindert, dass Studierende Begriffe wie HDFS oder YARN nennen, ohne ihre Rolle im System klar zu machen.
+
+Beim Operator \textbf{erklaeren} hilft eine saubere Ablaufbeschreibung vom Job bis zur Datenverarbeitung. Beim Operator \textbf{einordnen} sollte sichtbar werden, dass Hadoop kein einzelnes Tool, sondern ein Schichtenmodell ist. Beim Operator \textbf{skizzieren} ist es meist besser, wenige Kernkomponenten mit klaren Rollen zu zeichnen als viele Randtools aufzuzaehlten.
+
+\section*{Zusammenfassung}
+UE19 fuehrt das Hadoop-Oekosystem als Zusammenspiel von Speicher, Ressourcensteuerung, Verarbeitungslogik und Metadatenabstraktion ein. HDFS speichert, YARN plant Ressourcen, MapReduce verarbeitet Batch-Jobs und der Metastore schafft einen logischen Tabellenblick ueber Dateien. Damit wird die Verarbeitungsebene des Kurses eroeffnet und an die Speicherlogik der bisherigen UEs angeschlossen.
+
+\end{document}

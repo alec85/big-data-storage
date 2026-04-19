@@ -1,0 +1,134 @@
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+
+\definecolor{BDSNavy}{HTML}{12324A}
+\definecolor{BDSBlue}{HTML}{2D6A8A}
+\definecolor{BDSTeal}{HTML}{1E8A8A}
+\definecolor{BDSSand}{HTML}{F4EFE8}
+\definecolor{BDSGold}{HTML}{E5B54B}
+\definecolor{BDSInk}{HTML}{1B1F23}
+\definecolor{BDSMute}{HTML}{5C6B73}
+\definecolor{BDSLine}{HTML}{D7DFE4}
+\definecolor{BDSWarn}{HTML}{A6452A}
+\definecolor{BDSOk}{HTML}{2E6B4D}
+
+\mode<presentation>{
+  \usetheme{default}
+  \useinnertheme{rounded}
+  \setbeamertemplate{navigation symbols}{}
+  \setbeamertemplate{headline}{}
+}
+
+\setbeamercolor{normal text}{fg=BDSInk,bg=white}
+\setbeamercolor{structure}{fg=BDSBlue}
+\setbeamercolor{palette primary}{fg=white,bg=BDSNavy}
+\setbeamercolor{palette secondary}{fg=white,bg=BDSBlue}
+\setbeamercolor{palette tertiary}{fg=white,bg=BDSTeal}
+\setbeamercolor{palette quaternary}{fg=white,bg=BDSNavy}
+\setbeamercolor{frametitle}{fg=white,bg=BDSNavy}
+\setbeamercolor{title}{fg=white,bg=BDSNavy}
+\setbeamercolor{subtitle}{fg=white,bg=BDSBlue}
+\setbeamercolor{author in head/foot}{fg=white,bg=BDSBlue}
+\setbeamercolor{title in head/foot}{fg=white,bg=BDSNavy}
+\setbeamercolor{date in head/foot}{fg=white,bg=BDSTeal}
+\setbeamercolor{block title}{fg=white,bg=BDSBlue}
+\setbeamercolor{block body}{fg=BDSInk,bg=BDSSand}
+\setbeamercolor{block title alerted}{fg=white,bg=BDSWarn}
+\setbeamercolor{block body alerted}{fg=BDSInk,bg=BDSSand}
+\setbeamercolor{block title example}{fg=white,bg=BDSOk}
+\setbeamercolor{block body example}{fg=BDSInk,bg=BDSSand}
+\setbeamercolor{item}{fg=BDSBlue}
+\setbeamercolor{subitem}{fg=BDSTeal}
+
+\setbeamerfont{title}{size=\Large,series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize,series=\mdseries}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{block title}{series=\bfseries}
+\setbeamerfont{footline}{size=\scriptsize}
+
+\makeatletter
+\setbeamertemplate{frametitle}{
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=0.7cm,rightskip=0.7cm,sep=0.32cm]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle\par
+    \ifx\insertframesubtitle\@empty\else
+      \vspace{0.08cm}
+      {\footnotesize\color{white!85}\insertframesubtitle\par}
+    \fi
+  \end{beamercolorbox}
+}
+
+\setbeamertemplate{title page}{
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+    \fill[BDSBlue] (current page.south west) rectangle ([xshift=2.2cm]current page.north west);
+    \fill[BDSGold] ([xshift=-1.2cm,yshift=-1.1cm]current page.north east) rectangle ([xshift=-0.6cm,yshift=-4.6cm]current page.north east);
+    \fill[BDSTeal] ([xshift=-0.2cm,yshift=0cm]current page.south east) rectangle ([xshift=0cm,yshift=2.2cm]current page.south west);
+  \end{tikzpicture}
+  \vspace*{1.2cm}
+  \begin{minipage}{0.76\textwidth}
+    {\usebeamerfont{title}\color{white}\inserttitle\par}
+    \vspace{0.35cm}
+    {\usebeamerfont{subtitle}\color{white!88}\insertsubtitle\par}
+    \vspace{1.0cm}
+    {\color{white!90}\insertauthor\par}
+    \vspace{0.2cm}
+    {\color{white!80}\insertdate\par}
+  \end{minipage}
+  \vfill
+}
+
+\setbeamertemplate{footline}{
+  \leavevmode
+  \hbox{
+    \begin{beamercolorbox}[wd=.52\paperwidth,leftskip=0.5cm,sep=0.24cm]{title in head/foot}
+      \insertshorttitle
+    \end{beamercolorbox}
+    \begin{beamercolorbox}[wd=.30\paperwidth,leftskip=0.4cm,sep=0.24cm]{author in head/foot}
+      \insertshortsubtitle
+    \end{beamercolorbox}
+    \begin{beamercolorbox}[wd=.18\paperwidth,rightskip=0.4cm plus1fil,sep=0.24cm]{date in head/foot}
+      \hfill\insertframenumber/\inserttotalframenumber
+    \end{beamercolorbox}
+  }
+}
+\makeatother
+
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\tikz \fill[BDSBlue] (0,0) circle (0.08cm);}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.15ex}{\tikz \fill[BDSTeal] (0,0) rectangle (0.14cm,0.14cm);}}
+\setbeamertemplate{enumerate item}{\insertenumlabel.}
+\setlength{\leftmargini}{1.2em}
+\setlength{\leftmarginii}{1.0em}
+
+\newcommand{\sectionframe}[2]{
+  \begin{frame}[plain]
+    \begin{tikzpicture}[remember picture,overlay]
+      \fill[BDSSand] (current page.south west) rectangle (current page.north east);
+      \fill[BDSNavy] (current page.west) rectangle ([xshift=1.7cm]current page.east);
+      \fill[BDSGold] ([xshift=-1.0cm,yshift=-1.0cm]current page.north east) rectangle ([xshift=-0.4cm,yshift=-5.0cm]current page.north east);
+    \end{tikzpicture}
+    \vspace*{1.5cm}
+    \hspace*{1.0cm}
+    \begin{minipage}{0.75\textwidth}
+      {\fontsize{22}{26}\selectfont\bfseries\color{white}#1\par}
+      \vspace{0.35cm}
+      {\large\color{white!88}#2\par}
+    \end{minipage}
+  \end{frame}
+}
+
+\newcommand{\corebadge}{\textcolor{BDSBlue}{\footnotesize\bfseries Kernwissen}}
+\newcommand{\extensionbadge}{\textcolor{BDSTeal}{\footnotesize\bfseries Einordnung}}
+\newcommand{\exambadge}{\textcolor{BDSWarn}{\footnotesize\bfseries klausurrelevant}}
+\newcommand{\visualhint}[1]{\textcolor{BDSMute}{\footnotesize Visual: #1}}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}

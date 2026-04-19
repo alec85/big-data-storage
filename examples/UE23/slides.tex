@@ -1,0 +1,351 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../../templates/slides/beamer_preamble.tex}
+
+\title[UE23: End-to-End Architektur]{UE23: End-to-End Architektur}
+\subtitle[Block F]{Block F · Einordnung, Praxis und Pruefung}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Titel, Einordnung, Leitfrage}
+  \begin{block}{Leitfrage}
+    Wie greifen Quellen, Speicher, Verarbeitung und Nutzung in einer Big-Data-Architektur zusammen?
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{itemize}
+      \item UE23 verbindet die bisher isoliert betrachteten Systeme zu einer durchgaengigen Architektur.
+      \item Im Zentrum stehen Rollen, Schnittstellen und typische Uebergaenge zwischen den Ebenen.
+      \item Die UE fragt nicht nach Produktnamen, sondern nach Architekturlogik.
+    \end{itemize}
+    \column{0.38\textwidth}
+    \begin{exampleblock}{Klausurrelevanz}
+      Hoch: Rollen von Storage, Processing und Zugriff in einer End-to-End-Sicht.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Lernziele}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Erklaeren}
+      wie Quellen, Speicher, Verarbeitung und Zugriff zusammenhaengen
+    \end{block}
+    \begin{block}{Einordnen}
+      warum HDFS und Object Store vor allem Speicherrollen tragen
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Vergleichen}
+      wie MapReduce und Spark auf derselben Speicherbasis unterschiedlich wirken
+    \end{block}
+    \begin{block}{Ableiten}
+      welche Ebene fuer ein Architekturproblem zustaendig ist
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Einstieg: Viele Bausteine, eine Architektur}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{Beobachtung}
+      Quellen, Speicher und Verarbeitung wurden bisher getrennt erklaert
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Problem}
+      In echten Architekturen muessen diese Rollen zusammenpassen
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Ziel}
+      Die Gesamtlogik eines End-to-End-Systems sichtbar machen
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+    \fill[BDSGold] (current page.south west) rectangle ([xshift=0.8cm]current page.north east);
+  \end{tikzpicture}
+  \vfill
+  \begin{center}
+    \begin{minipage}{0.82\textwidth}
+      \centering
+      {\fontsize{28}{32}\selectfont\bfseries\color{white}Eine Big-Data-Architektur wird erst verstaendlich, wenn jede Ebene eine klare Aufgabe hat.\par}
+    \end{minipage}
+  \end{center}
+  \vfill
+\end{frame}
+
+\begin{frame}{Vier Architekturrollen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.23\textwidth}
+    \begin{block}{Quellen}
+      Daten entstehen
+    \end{block}
+    \column{0.23\textwidth}
+    \begin{block}{Storage}
+      Daten liegen stabil
+    \end{block}
+    \column{0.23\textwidth}
+    \begin{block}{Processing}
+      Daten werden geordnet verarbeitet
+    \end{block}
+    \column{0.23\textwidth}
+    \begin{block}{Zugriff}
+      Ergebnisse werden genutzt
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: End-to-End Architektur}
+  \begin{center}
+    \begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+      \node[draw=black!85,line width=1.5pt,fill=blue!75!black,text=white,rounded corners=6pt,minimum width=2.5cm,minimum height=1.2cm,font=\bfseries,align=center] (sources) at (-5.9,0) {Quellen};
+
+      \node[draw=black!85,line width=1.5pt,fill=teal!70!black,text=white,rounded corners=6pt,minimum width=3.8cm,minimum height=1.2cm,font=\bfseries,align=center] (storage) at (-1.8,0) {Storage\\[-0.05cm]\small(HDFS / Object Store)};
+
+      \node[draw=black!85,line width=1.5pt,fill=orange!85!black,text=white,rounded corners=6pt,minimum width=3.8cm,minimum height=1.2cm,font=\bfseries,align=center] (processing) at (2.8,0) {Processing\\[-0.05cm]\small(MapReduce / Spark)};
+
+      \node[draw=black!85,line width=1.5pt,fill=black!80,text=white,rounded corners=6pt,minimum width=2.8cm,minimum height=1.2cm,font=\bfseries,align=center] (access) at (7.1,0) {Zugriff};
+
+      \draw[->,line width=1.8pt,black!85] (sources.east) -- (storage.west);
+      \draw[->,line width=1.8pt,black!85] (storage.east) -- (processing.west);
+      \draw[->,line width=1.8pt,black!85] (processing.east) -- (access.west);
+    \end{tikzpicture}
+  \end{center}
+  \begin{center}
+    {\large\bfseries\color{BDSInk}Daten durchlaufen klar getrennte Rollen, nicht nur Systeme.}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Quellen liefern keine Architektur}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Logs}
+      kontinuierliche Ereignisse
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Transaktionen}
+      strukturierte Fachdaten
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Dateien}
+      Medien, Exporte, Rohdaten
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Storage heisst: halten, nicht auswerten}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{HDFS}
+      stark fuer grosse Dateien, Batch-Naehe und verteilte Blockspeicherung
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Object Store}
+      stark fuer lose Kopplung, flexible Nutzung und gemeinsame Speicherbasis
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Speicherbasis, zwei Formen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{block body}
+      \centering
+      {\Large\bfseries HDFS}\par
+      \vspace{0.05cm}
+      {\large cluster-nahe Dateien}\par
+      \vspace{0.05cm}
+      {\normalsize blockorientiert}
+    \end{beamercolorbox}
+    \column{0.48\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{block body}
+      \centering
+      {\Large\bfseries Object Store}\par
+      \vspace{0.05cm}
+      {\large lose gekoppelte Objekte}\par
+      \vspace{0.05cm}
+      {\normalsize serviceartige Speicherbasis}
+    \end{beamercolorbox}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Processing ist mehr als Rechnen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{MapReduce}
+      klare Batch-Pipeline fuer geordnete, abgeschlossene Verarbeitungen
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Spark}
+      flexiblerer Arbeitsplan fuer reichere Folge von Verarbeitungsschritten
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Zugriff meint Nutzung, nicht Speicherung}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Analyse}
+      Kennzahlen, Berichte, Exploration
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Weitergabe}
+      Ergebnisse an andere Systeme oder Teams
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Nutzung}
+      Entscheidungen, Visualisierung, Kontrolle
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Mini-Case: CampusShop als Architektur}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Quellen}
+      Klicks, Bestellungen, Produktbilder
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Storage}
+      Rohdaten ablegen und stabil verteilbar halten
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Processing}
+      Kaufmuster und Nachfrage auswerten
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Walkthrough: Vom Ereignis zum Ergebnis}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.23\textwidth}
+    \begin{alertblock}{1}
+      Ereignisse entstehen in Quellen
+    \end{alertblock}
+    \column{0.23\textwidth}
+    \begin{alertblock}{2}
+      Speicherhaelt Daten dauerhaft bereit
+    \end{alertblock}
+    \column{0.23\textwidth}
+    \begin{alertblock}{3}
+      Verarbeitung formt Rohdaten zu Ergebnissen
+    \end{alertblock}
+    \column{0.23\textwidth}
+    \begin{alertblock}{4}
+      Analyse nutzt Ergebnisse fuer Entscheidungen
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Interaktion: Welche Rolle ist gemeint?}
+  \begin{block}{Aufgabe}
+    Ordnen Sie die Aussagen den vier Architekturrollen zu: `Daten entstehen`, `Daten liegen stabil`, `Daten werden umgeformt`, `Ergebnisse werden genutzt`.
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.23\textwidth}
+    \begin{alertblock}{A}
+      Quellen
+    \end{alertblock}
+    \column{0.23\textwidth}
+    \begin{alertblock}{B}
+      Storage
+    \end{alertblock}
+    \column{0.23\textwidth}
+    \begin{alertblock}{C}
+      Processing
+    \end{alertblock}
+    \column{0.23\textwidth}
+    \begin{alertblock}{D}
+      Zugriff
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Auswertung der Interaktion}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.23\textwidth}
+    \begin{exampleblock}{Quellen}
+      Daten entstehen
+    \end{exampleblock}
+    \column{0.23\textwidth}
+    \begin{exampleblock}{Storage}
+      Daten liegen stabil
+    \end{exampleblock}
+    \column{0.23\textwidth}
+    \begin{exampleblock}{Processing}
+      Daten werden umgeformt
+    \end{exampleblock}
+    \column{0.23\textwidth}
+    \begin{exampleblock}{Zugriff}
+      Ergebnisse werden genutzt
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Typischer Denkfehler: Alles ist ein Tool}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Falsch}
+      HDFS, Spark und Analyse werden als gleichartige Werkzeuge gelesen
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Richtig}
+      Jede Ebene loest ein anderes Architekturproblem
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Wo entstehen Uebergaenge und Reibung?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Quelle zu Storage}
+      Formate, Volumen, Aufnahme
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Storage zu Processing}
+      Zugriffspfade und Datenorganisation
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Processing zu Zugriff}
+      Ergebnisform und Nutzbarkeit
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Transfer: Wo wuerden Sie ansetzen?}
+  \begin{block}{Frage}
+    Ein Team klagt ueber langsame Berichte. Liegt das Problem eher in der Quelle, im Speicher, in der Verarbeitung oder in der Nutzung?
+  \end{block}
+  \begin{exampleblock}{Denkanstoss}
+    Gute Architekturdiagnosen beginnen mit der Frage nach der betroffenen Rolle.
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Wissenssicherung}
+  \begin{block}{Das sollten Sie jetzt koennen}
+    eine Big-Data-Architektur als Kette aus Quellen, Storage, Processing und Zugriff beschreiben
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{exampleblock}{HDFS / Object Store}
+      speichern
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{MapReduce / Spark}
+      verarbeiten
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Analyse}
+      nutzen
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\end{document}

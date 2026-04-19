@@ -1,0 +1,382 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../../templates/slides/beamer_preamble.tex}
+
+\title[UE17: Object Stores]{UE17: Object Stores}
+\subtitle[Block D]{Block D · Distributed File Systems und Object Stores}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Titel, Einordnung, Leitfrage}
+  \begin{block}{Leitfrage}
+    Was macht Object Stores so skalierbar und preiswert?
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{itemize}
+      \item UE17 verlagert den Blick von HDFS auf die heute dominante Speicherform vieler Datenplattformen.
+      \item Im Zentrum stehen Objektmodell, API-Logik, Skalierung und Begriffe wie Verfuegbarkeit und Durability.
+      \item Die UE fragt nicht nach Cloud-Produktnamen, sondern nach dem dahinterliegenden Speicherprinzip.
+    \end{itemize}
+    \column{0.38\textwidth}
+    \begin{exampleblock}{Klausurrelevanz}
+      Mittel: Objektmodell, API, Durability, typische Use Cases.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Lernziele}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Erklaeren}
+      Objekt, Bucket und Metadaten als Grundmodell
+    \end{block}
+    \begin{block}{Beschreiben}
+      PUT, GET, LIST und DELETE als API-Logik
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Einordnen}
+      Durability und Verfuegbarkeit als unterschiedliche Begriffe
+    \end{block}
+    \begin{block}{Benennen}
+      typische Speicher- und Plattform-Use-Cases
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Einstieg: Der Data Lake fuer Logdaten}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{Menge}
+      taeglich neue grosse Datenmengen
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Zugriff}
+      spaeteres Lesen, Listen und Auswerten
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Frage}
+      Braucht man dafuer wirklich ein Dateisystem?
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+    \fill[BDSGold] (current page.south west) rectangle ([xshift=0.8cm]current page.north east);
+  \end{tikzpicture}
+  \vfill
+  \begin{center}
+    \begin{minipage}{0.82\textwidth}
+      \centering
+      {\fontsize{28}{32}\selectfont\bfseries\color{white}Object Stores denken nicht in Ordnern und Dateien, sondern in Objekten mit Schluessel und Metadaten.\par}
+    \end{minipage}
+  \end{center}
+  \vfill
+\end{frame}
+
+\begin{frame}{Das Grundmodell eines Object Stores}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Bucket}
+      logischer Namensraum fuer viele Objekte
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Objekt}
+      Nutzdaten plus Schluessel
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Metadaten}
+      Zusatzinformationen fuer Verwaltung und Nutzung
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Objektmodell}
+  \begin{beamercolorbox}[wd=\textwidth,rounded=true,shadow=false,sep=0.12cm]{block body}
+    {\Large\bfseries\color{BDSBlue}Bucket: \texttt{analytics-raw}\par}
+    \vspace{0.1cm}
+    \begin{beamercolorbox}[wd=0.92\textwidth,rounded=true,shadow=false,sep=0.12cm]{background canvas}
+      {\Large\bfseries\color{BDSTeal}Objekt\par}
+      \vspace{0.08cm}
+      \begin{columns}[T,onlytextwidth]
+        \column{0.31\textwidth}
+        \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.09cm]{block body}
+          {\large\bfseries\color{BDSInk}Schluessel\par}
+          \vspace{0.05cm}
+          {\large logs/2026/04/17/app.json}
+        \end{beamercolorbox}
+        \column{0.31\textwidth}
+        \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.09cm]{block body}
+          {\large\bfseries\color{BDSInk}Inhalt\par}
+          \vspace{0.05cm}
+          {\large Nutzdaten als Byte-Folge}
+        \end{beamercolorbox}
+        \column{0.31\textwidth}
+        \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.09cm]{block body}
+          {\large\bfseries\color{BDSInk}Metadaten\par}
+          \vspace{0.05cm}
+          {\large Typ, Zeit, Tags, Version}
+        \end{beamercolorbox}
+      \end{columns}
+    \end{beamercolorbox}
+  \end{beamercolorbox}
+\end{frame}
+
+\begin{frame}{Flacher Namespace statt Verzeichnisbaum}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Dateisystem-Denken}
+      Ordnerstruktur ist ein Teil des Modells
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Object-Store-Denken}
+      Schluessel erzeugen nur eine logische Ordnung im flachen Namespace
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Warum diese Form gut skaliert}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Einfaches Modell}
+      Objekte sind voneinander weitgehend entkoppelt
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{API-Logik}
+      wenige, klare Operationen statt komplexem Dateisystemverhalten
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Plattformnaehe}
+      gut fuer Cloud-, Archiv- und Data-Lake-Szenarien
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{API und Zugriff: die Grundoperationen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.23\textwidth}
+    \begin{block}{PUT}
+      Objekt schreiben
+    \end{block}
+    \column{0.23\textwidth}
+    \begin{block}{GET}
+      Objekt lesen
+    \end{block}
+    \column{0.23\textwidth}
+    \begin{block}{LIST}
+      Objekte finden
+    \end{block}
+    \column{0.23\textwidth}
+    \begin{block}{DELETE}
+      Objekt entfernen
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: API-Logik}
+  \begin{beamercolorbox}[wd=\textwidth,rounded=true,shadow=false,sep=0.12cm]{block body}
+    \begin{columns}[T,onlytextwidth]
+      \column{0.22\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+        \centering
+        {\large\bfseries\color{BDSBlue}PUT}
+      \end{beamercolorbox}
+      \column{0.04\textwidth}
+      \centering
+      \vspace{0.28cm}
+      {\Huge$\rightarrow$}
+      \column{0.22\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+        \centering
+        {\large\bfseries\color{BDSTeal}GET}
+      \end{beamercolorbox}
+      \column{0.04\textwidth}
+      \centering
+      \vspace{0.28cm}
+      {\Huge$\rightarrow$}
+      \column{0.22\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+        \centering
+        {\large\bfseries\color{BDSGold!80!black}LIST}
+      \end{beamercolorbox}
+      \column{0.04\textwidth}
+      \centering
+      \vspace{0.28cm}
+      {\Huge$\rightarrow$}
+      \column{0.18\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+        \centering
+        {\large\bfseries\color{BDSInk}DELETE}
+      \end{beamercolorbox}
+    \end{columns}
+  \end{beamercolorbox}
+  \vspace{0.12cm}
+  \begin{exampleblock}{Leitidee}
+    Die API ist klein, aber fuer sehr viele Speicher- und Plattformaufgaben ausreichend.
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{LIST ist wichtig, aber nicht kostenlos}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Nutzung}
+      Anwendungen wollen Objekte finden, nicht nur einzelne Schluessel kennen
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Folge}
+      Auflistung ueber grosse Namensraeume ist oft teurer als einfacher GET
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Interaktion: Welche Operation passt?}
+  \begin{block}{Aufgabe}
+    Ordnen Sie jeder Aufgabe die passende Hauptoperation zu.
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{Aufgabe A}
+      neues Logpaket hochladen
+    \end{alertblock}
+    \begin{alertblock}{Aufgabe B}
+      Objekt per Schluessel lesen
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Aufgabe C}
+      alle Objekte mit Prefix finden
+    \end{alertblock}
+    \begin{alertblock}{Aufgabe D}
+      altes Objekt loeschen
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Optionen}
+      PUT, GET, LIST, DELETE
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Auswertung der Interaktion}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.23\textwidth}
+    \begin{exampleblock}{A}
+      PUT
+    \end{exampleblock}
+    \column{0.23\textwidth}
+    \begin{exampleblock}{B}
+      GET
+    \end{exampleblock}
+    \column{0.23\textwidth}
+    \begin{exampleblock}{C}
+      LIST
+    \end{exampleblock}
+    \column{0.23\textwidth}
+    \begin{exampleblock}{D}
+      DELETE
+    \end{exampleblock}
+  \end{columns}
+  \vspace{0.14cm}
+  \begin{alertblock}{Worauf es ankommt}
+    Object Stores sind stark, wenn Zugriff bewusst ueber Schluessel und wenige Operationen gedacht wird.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Durability und Verfuegbarkeit sind nicht dasselbe}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Durability}
+      Wie unwahrscheinlich ist Datenverlust?
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Verfuegbarkeit}
+      Wie oft ist der Dienst in nutzbarer Form erreichbar?
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: SLA und Durability}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.1cm]{block body}
+      {\Large\bfseries\color{BDSBlue}Kosten\par}
+      \vspace{0.06cm}
+      {\large guenstig fuer grosse Datenmengen}
+    \end{beamercolorbox}
+    \column{0.31\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.1cm]{block body}
+      {\Large\bfseries\color{BDSTeal}Durability\par}
+      \vspace{0.06cm}
+      {\large extrem hoher Schutz vor Datenverlust}
+    \end{beamercolorbox}
+    \column{0.31\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.1cm]{block body}
+      {\Large\bfseries\color{BDSGold!80!black}Verfuegbarkeit\par}
+      \vspace{0.06cm}
+      {\large Dienstqualitaet im Betrieb}
+    \end{beamercolorbox}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Typische Use Cases}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Archiv}
+      grosse, selten geaenderte Daten
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Data Lake}
+      Rohdaten fuer spaetere Verarbeitung
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Plattform}
+      Inhalte, Backups, Exportdaten
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Wo ein Object Store keine Dateiillusion liefern muss}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Stark}
+      grosse Objekte, Plattformspeicher, einfache API, hohe Skalierung
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Schwierig}
+      Dateiartige Erwartungen, komplexe Verzeichnislogik, sehr feingranulare POSIX-Semantik
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Transfer}
+  \begin{block}{Vergleichsfrage}
+    Ein Team will grosse Rohdaten fuer spaetere Analyse und lange Aufbewahrung speichern. Welche zwei Eigenschaften eines Object Stores sprechen dafuer?
+  \end{block}
+  \begin{alertblock}{Leitgedanke}
+    Einfache Skalierung, hohe Durability und klare API-Logik.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Wissenssicherung}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{exampleblock}{3}
+      Nenne drei Bausteine des Objektmodells.
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{2}
+      Welche zwei API-Operationen braucht man fast immer?
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{1}
+      Was unterscheidet Durability von Verfuegbarkeit?
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,104 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE22}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} Moderne Verarbeitungssysteme als flexiblen Datenfluss und Spark als Beispiel fuer eine DAG-Engine erklaeren, ohne in APIs oder Code abzudriften.\\
+\textbf{Leitfrage:} Warum sind DAG-basierte Engines wie Spark flexibler als das starre MapReduce-Modell?
+
+\section*{Einordnung in den Block}
+UE22 ist die konzeptionelle Fortsetzung von UE21. Dort wurde die Kraft und Grenze eines klaren Batch-Paradigmas sichtbar. Jetzt soll erklaert werden, warum spaetere Engines reichere Arbeitsplaene brauchen. Spark ist deshalb didaktisch kein \glqq neues Tool\grqq, sondern das anschauliche Beispiel fuer eine Denkfigur, die viele moderne Systeme praegt: Verarbeitung als Graph von Abhaengigkeiten.
+
+\section*{Roter Faden}
+Starten Sie mit einer Ueberforderung des MapReduce-Modells: mehrere aufeinanderfolgende Schritte, die in einer starren Zweiphasenlogik unhandlich werden. Von dort aus wird das DAG-Prinzip eingefuehrt. Danach folgen die beiden Kernbegriffe Transformation und Action. Im Anschluss wird Spark als Beispiel fuer dieses Modell eingeordnet. Die Interaktion vergleicht DAG und MapReduce. Im Schlussteil werden Batch und Streaming begrifflich getrennt und die Wissenssicherung gesetzt.
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item 0--5 Min: Problemaufriss aus UE21 heraus
+  \item 5--15 Min: DAG-Prinzip und Arbeitsgraph
+  \item 15--24 Min: Transformation, Action und Lazy Evaluation
+  \item 24--32 Min: Interaktion und Vergleich zu MapReduce
+  \item 32--40 Min: Spark-Einordnung, Batch vs Streaming
+  \item 40--45 Min: Transfer und Wissenssicherung
+\end{itemize}
+
+\section*{Was unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item Ein DAG beschreibt Abhaengigkeiten zwischen Verarbeitungsschritten.
+  \item Transformationen bauen den Plan auf, Actions loesen die Ausfuehrung aus.
+  \item Spark ist konzeptionell mehr als ein schnelleres MapReduce.
+  \item Flexiblere Arbeitsplaene loesen Grundprobleme verteilter Verarbeitung nicht auf.
+  \item Batch und Streaming muessen begrifflich sauber getrennt werden.
+\end{itemize}
+
+\section*{Didaktische Stolperstellen}
+\textbf{Stolperstelle 1:} DAG wird zu formal oder zu mathematisch erklaert.\\
+\textbf{Hinweis:} Bleiben Sie bei der Idee eines Arbeitsgraphs aus Abhaengigkeiten.
+
+\textbf{Stolperstelle 2:} Transformation und Action werden nur als API-Worte gelernt.\\
+\textbf{Hinweis:} Fragen Sie immer: Wird hier nur der Plan erweitert oder wirklich ein Ergebnis benoetigt?
+
+\textbf{Stolperstelle 3:} Spark wird als automatisch schneller und \glqq in memory = Echtzeit\grqq\ missverstanden.\\
+\textbf{Hinweis:} Betonen Sie, dass Flexibilitaet nicht dieselbe Frage wie garantierte Echtzeit ist.
+
+\section*{Erwartbare Rueckfragen}
+\textbf{Ist Spark immer besser als MapReduce?}\\
+Antwortlogik: Nein. Spark ist flexibler, aber die passende Wahl haengt weiter von Problemstruktur, Ressourcen und Anforderungen ab.
+
+\textbf{Was bedeutet lazy evaluation konkret?}\\
+Antwortlogik: Zuerst wird der Arbeitsplan aufgebaut, erst spaeter wird gerechnet, wenn ein Ergebnis wirklich gebraucht wird.
+
+\textbf{Heisst DAG automatisch Streaming?}\\
+Antwortlogik: Nein. DAG beschreibt den Verarbeitungsplan. Batch und Streaming bleiben eigene Einordnungsfragen.
+
+\section*{Interaktion: Erwartungshorizont}
+Die Studierenden sollen erkennen, dass Aussagen wie \glqq mehrere Operatoren optimieren\grqq\ oder \glqq erst bei Bedarf materialisieren\grqq\ deutlich besser zu einer DAG-Engine passen als eine starre Zweiphasenlogik. Bitten Sie bei der Auswertung immer um die Begruendung. Genau dort zeigt sich, ob wirklich das Konzept verstanden wurde.
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Hero-Folie:} \glqq Moderne Verarbeitung denkt nicht mehr nur in Jobs, sondern in ganzen Plaenen.\grqq
+
+\textbf{DAG-Visualisierung:} \glqq Die Knoten sind nicht einfach Schritte, sondern voneinander abhaengige Operationen in einem gemeinsamen Plan.\grqq
+
+\textbf{Transformation-vs-Action-Folie:} \glqq Die entscheidende Frage lautet: Wird hier schon gerechnet oder erst der Weg zur Berechnung beschrieben?\grqq
+
+\textbf{Spark-Einordnung:} \glqq Spark ist fuer diese UE kein Produkttraining, sondern das anschaulichste Beispiel fuer eine DAG-Engine.\grqq
+
+\section*{Hinweise fuer Uebergaenge}
+Der Uebergang aus UE21 kann lauten: \glqq Wir haben ein starkes Batch-Modell gesehen. Jetzt fragen wir, was passiert, wenn dieses Modell fuer reichere Verarbeitungswege zu starr wird.\grqq Der Uebergang zu UE23 kann andeuten, dass moderne Oekosysteme mehrere Verarbeitungsparadigmen parallel tragen und deshalb Architekturentscheidungen zunehmend vergleichend getroffen werden muessen.
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Verstaendnis zeigt sich daran, dass Studierende nicht nur \glqq Spark = schneller\grqq\ sagen, sondern den Unterschied zwischen fester Pipeline und Arbeitsgraph benennen. Ein Warnsignal ist, wenn Transformation und Action nur als Befehlsworte, nicht aber als unterschiedliche Rollen im Verarbeitungsmodell verstanden werden.
+
+\section*{Typische Fehlvorstellungen}
+\begin{itemize}[leftmargin=*]
+  \item DAG bedeute automatisch Echtzeit.
+  \item Spark sei nur ein moderner Markenname fuer MapReduce.
+  \item Transformationen wuerden immer sofort gerechnet.
+  \item In-Memory loese alle Probleme verteilter Verarbeitung.
+\end{itemize}
+
+\section*{Kuerzungsoptionen}
+Wenn Zeit fehlt, kuerzen Sie zuerst die ausfuehrlichere Batch-vs-Streaming-Diskussion und danach die vertiefte Einordnung zu alternativen Engines. Nicht kuerzen sollten Sie die DAG-Visualisierung, die Transformation-vs-Action-Folie, die Interaktion und die Wissenssicherung.
+
+\section*{Diskussionsmanagement}
+Wenn die Diskussion Richtung APIs, Klassen oder konkrete Spark-Statements kippt, holen Sie sie sofort auf die Konzeptebene zurueck: \glqq Was ist hier die Rolle im Verarbeitungsplan?\grqq Genau diese Rueckfrage schuetzt die UE vor Tooldrift.
+
+\end{document}

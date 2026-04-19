@@ -1,0 +1,318 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../../templates/slides/beamer_preamble.tex}
+
+\title[UE26: Klausurtraining]{UE26: Klausurtraining}
+\subtitle[Block F]{Block F · Einordnung, Praxis und Pruefung}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Titel, Einordnung, Leitfrage}
+  \begin{block}{Leitfrage}
+    Wie lassen sich klausurtypische Aufgaben so strukturieren, dass aus Wissen eine saubere Antwort wird?
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{itemize}
+      \item UE26 wiederholt keine Theorie, sondern trainiert Antwortformen.
+      \item Im Zentrum stehen die Operatoren Einordnen, Vergleichen und Begruenden.
+      \item Jede Aufgabe wird als Anwendung, nicht als Faktenabfrage gelesen.
+    \end{itemize}
+    \column{0.38\textwidth}
+    \begin{exampleblock}{Klausurrelevanz}
+      Sehr hoch: Antwortstruktur, Erwartungshorizont, typische Fehler.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Lernziele}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Strukturieren}
+      eine Antwort in nachvollziehbare Schritte zerlegen
+    \end{block}
+    \begin{block}{Anwenden}
+      Operatoren passend zum Aufgabentyp nutzen
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Pruefen}
+      ob eine Begruendung wirklich ein Kriterium nennt
+    \end{block}
+    \begin{block}{Verbessern}
+      typische schwache Antworten gezielt korrigieren
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Einstieg: Wissen reicht noch nicht fuer Punkte}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{Einordnen}
+      Wo gehoert ein System hin?
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Vergleichen}
+      Worin unterscheiden sich zwei Systeme?
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Begruenden}
+      Warum passt ein System besser?
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\setbeamertemplate{background}{
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSGold] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+}
+\begin{frame}[plain]
+  \begin{center}
+    \Huge\bfseries\color{BDSNavy}Gute Klausurantworten beginnen nicht mit dem Produktnamen, sondern mit einer klaren Aufgabenlogik.
+  \end{center}
+\end{frame}
+\setbeamertemplate{background}{}
+
+\begin{frame}{Drei Operatoren, drei Antwortmodi}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Einordnen}
+      Rolle, Ebene oder Kategorie nennen
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Vergleichen}
+      gemeinsames Kriterium sichtbar machen
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Begruenden}
+      Aufgabe und Kriterium zur Entscheidung verbinden
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Antwortstruktur}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.23\textwidth}
+    \begin{alertblock}{1}
+      Aufgabe verstehen
+    \end{alertblock}
+    \column{0.23\textwidth}
+    \begin{alertblock}{2}
+      Kriterium nennen
+    \end{alertblock}
+    \column{0.23\textwidth}
+    \begin{alertblock}{3}
+      System einordnen
+    \end{alertblock}
+    \column{0.23\textwidth}
+    \begin{alertblock}{4}
+      Begruendung formulieren
+    \end{alertblock}
+  \end{columns}
+  \vspace{0.2cm}
+  \begin{center}
+    {\large\bfseries\color{BDSInk}Struktur erzeugt Punkte, nicht bloss Erinnern.}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Operator 1: Einordnen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Was wird erwartet?}
+      Ein System, ein Problem oder ein Szenario in einen bekannten Rahmen setzen.
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Gute Form}
+      erst Kategorie nennen, dann kurze Begruendung anschliessen
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Mini-Klausur 1}
+  \begin{block}{Aufgabe}
+    Ordnen Sie HBase in die bisher behandelte Gesamtarchitektur ein.
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{A}
+      Speicherbasis fuer grosse Rohdaten
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{B}
+      zugriffsnahe Schicht fuer gezielte Datenabfragen
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{C}
+      allgemeine Analyse-Engine
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Loesung 1}
+  \begin{block}{Musterantwort}
+    HBase ist vor allem zugriffsnah einzuordnen, weil es gezielte Zugriffe auf grosse strukturierte Datenmengen unterstuetzt und nicht primaer als freie Analyse-Engine gedacht ist.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Operator 2: Vergleichen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Was wird erwartet?}
+      Zwei Systeme entlang desselben Kriteriums gegeneinander setzen.
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Gute Form}
+      erst Vergleichskriterium, dann Unterschied, dann Einordnung
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Vergleich in drei Schritten}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{exampleblock}{1}
+      gemeinsames Kriterium nennen
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{2}
+      Unterschied herausarbeiten
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{3}
+      fuer die Aufgabe einordnen
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Mini-Klausur 2}
+  \begin{block}{Aufgabe}
+    Vergleichen Sie MapReduce und Spark im Hinblick auf Flexibilitaet.
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{alertblock}{Schwache Antwort}
+      Spark ist moderner.
+    \end{alertblock}
+    \column{0.48\textwidth}
+    \begin{alertblock}{Bessere Richtung}
+      Welches Verarbeitungsmodell ist starrer, welches reicher?
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Loesung 2}
+  \begin{block}{Musterantwort}
+    Im Kriterium Flexibilitaet ist MapReduce staerker auf eine feste Pipeline zugeschnitten, waehrend Spark reichere Folgen von Verarbeitungsschritten erlaubt. Deshalb passt Spark besser zu Aufgaben, in denen mehrere Abhaengigkeiten oder Umwege gebraucht werden.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Operator 3: Begruenden}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Was wird erwartet?}
+      aus Aufgabe und Kriterium eine Entscheidung ableiten
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Gute Form}
+      nicht nur System nennen, sondern Passung sprachlich herstellen
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Mini-Klausur 3}
+  \begin{block}{Aufgabe}
+    Begruenden Sie, warum fuer gezielten Zugriff auf grosse strukturierte Datenmengen HBase naeherliegt als HDFS.
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{alertblock}{Fehler}
+      HBase ist schneller.
+    \end{alertblock}
+    \column{0.48\textwidth}
+    \begin{alertblock}{Bessere Richtung}
+      Welches Zugriffsmuster tragen die beiden Systeme?
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Loesung 3}
+  \begin{block}{Musterantwort}
+    HBase liegt naeher, weil die Aufgabe gezielten Zugriff auf strukturierte Daten verlangt. HDFS ist dagegen als verteilte Speicherbasis fuer grosse Dateien und Batch-nahe Nutzung gedacht und nicht fuer wiederholte feingranulare Abfragen.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Interaktion 4: Welche Antwort bekommt Punkte?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{alertblock}{Antwort A}
+      Spark ist besser, weil es moderner ist.
+    \end{alertblock}
+    \column{0.48\textwidth}
+    \begin{alertblock}{Antwort B}
+      Spark passt besser, wenn eine flexible Folge mehrerer Verarbeitungsschritte ueber grosse Datenmengen gefragt ist.
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Aufloesung 4}
+  \begin{exampleblock}{Warum B besser ist}
+    Antwort B nennt Aufgabe, Kriterium und Systempassung. Genau diese Struktur macht aus Meinung eine begruendete Antwort.
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Typische Klausurfehler}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Fehler 1}
+      Produktname ohne Aufgabe
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Fehler 2}
+      Vergleich ohne gemeinsames Kriterium
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Fehler 3}
+      Begruendung ohne Architekturrolle
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Transfer: Wie wuerden Sie beginnen?}
+  \begin{block}{Frage}
+    Eine Aufgabe fordert: `Ordnen Sie Object Store und HDFS ein und begruenden Sie, welches System besser zu einer lose gekoppelten Speicherbasis passt.` Mit welchem Satz wuerden Sie antworten?
+  \end{block}
+  \begin{exampleblock}{Denkanstoss}
+    Erst Rolle und Kriterium, dann Systemwahl.
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Wissenssicherung}
+  \begin{block}{Das sollten Sie jetzt koennen}
+    klausurtypische Aufgaben nicht nur loesen, sondern sprachlich sauber strukturieren
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.23\textwidth}
+    \begin{exampleblock}{1}
+      Aufgabe lesen
+    \end{exampleblock}
+    \column{0.23\textwidth}
+    \begin{exampleblock}{2}
+      Kriterium waehlen
+    \end{exampleblock}
+    \column{0.23\textwidth}
+    \begin{exampleblock}{3}
+      System einordnen
+    \end{exampleblock}
+    \column{0.23\textwidth}
+    \begin{exampleblock}{4}
+      Begruendung formulieren
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\end{document}

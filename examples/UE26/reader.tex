@@ -1,0 +1,113 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE26: Klausurtraining}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Wie lassen sich klausurtypische Aufgaben so strukturieren, dass aus Wissen eine saubere Antwort wird?\\
+\textbf{Einordnung:} UE26 ist eine Anwendungseinheit. Sie fuehrt keine neuen Konzepte ein, sondern trainiert die Form, in der vorhandenes Wissen in der Klausur gezeigt werden muss.
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen Aufgaben nach den Operatoren Einordnen, Vergleichen und Begruenden lesen. (Bloom: Einordnen)
+  \item Die Studierenden koennen Antworten in nachvollziehbare Schritte gliedern. (Bloom: Anwenden)
+  \item Die Studierenden koennen schwache von tragfaehigen Antworten unterscheiden. (Bloom: Beurteilen)
+\end{itemize}
+
+\section{Warum Wissen allein nicht reicht}
+\coretag\\
+Viele Klausurprobleme entstehen nicht deshalb, weil Inhalte voellig unbekannt waeren. Haefig scheitern Antworten daran, dass sie zu frueh mit Produktnamen beginnen, kein gemeinsames Vergleichskriterium haben oder eine Begruendung nur andeuten, aber nicht ausformulieren. Genau an diesem Punkt setzt UE26 an. Die Einheit trainiert nicht neues Fachwissen, sondern die Form, in der bekanntes Fachwissen in eine belastbare Antwort uebersetzt wird.
+
+Didaktisch ist das besonders wichtig, weil Studierende Vergleichs- und Architekturwissen oft eher wiedererkennen als selbst sprachlich produzieren koennen. Wer in der Vorlesung eine gute Gegenueberstellung verstanden hat, ist noch nicht automatisch in der Lage, diese in einer Klausur sauber zu formulieren. Klausurtraining bedeutet deshalb nicht bloss Wiederholung, sondern bewusste Uebung von Antwortlogik. Genau diese Antwortlogik wird in UE26 sichtbar gemacht.
+
+\section{Drei typische Operatoren}
+Die drei zentralen Operatoren in dieser UE sind \textbf{einordnen}, \textbf{vergleichen} und \textbf{begründen}. Jeder dieser Operatoren verlangt eine andere Art von Antwort. Beim Einordnen geht es darum, einen Begriff, ein System oder ein Problem in einen bekannten Rahmen zu setzen. Beim Vergleichen muessen mindestens zwei Gegenstaende entlang desselben Kriteriums nebeneinandergestellt werden. Beim Begruenden schliesslich reicht eine reine Einordnung nicht aus; hier muss eine Aufgabe oder Situation mit einem Kriterium und einer Systemwahl verbunden werden.
+
+Gerade diese Unterschiede werden in Klausuren leicht unterschaetzt. Wer auf eine Vergleichsaufgabe nur zwei isolierte Merkmallisten liefert, hat den Operator nicht erfuellt. Wer auf eine Begruendungsaufgabe bloss einen Produktnamen nennt, beantwortet die Frage noch nicht. UE26 trainiert daher nicht einzelne Fakten, sondern die Passung zwischen Operator und Antwortstruktur.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=black!85,line width=1.5pt,fill=blue!75!black,text=white,rounded corners=6pt,minimum width=3.0cm,minimum height=0.95cm,font=\bfseries] (a) at (-5.0,0) {1. Aufgabe};
+  \node[draw=black!85,line width=1.5pt,fill=teal!70!black,text=white,rounded corners=6pt,minimum width=3.0cm,minimum height=0.95cm,font=\bfseries] (b) at (-1.6,0) {2. Kriterium};
+  \node[draw=black!85,line width=1.5pt,fill=orange!85!black,text=white,rounded corners=6pt,minimum width=3.0cm,minimum height=0.95cm,font=\bfseries] (c) at (1.8,0) {3. Einordnung};
+  \node[draw=black!85,line width=1.5pt,fill=black!80,text=white,rounded corners=6pt,minimum width=3.0cm,minimum height=0.95cm,font=\bfseries] (d) at (5.2,0) {4. Begruendung};
+  \draw[->,line width=1.7pt,black!85] (a.east) -- (b.west);
+  \draw[->,line width=1.7pt,black!85] (b.east) -- (c.west);
+  \draw[->,line width=1.7pt,black!85] (c.east) -- (d.west);
+\end{tikzpicture}
+\caption{UE26 verdichtet Klausurantworten auf vier wiederholbare Schritte.}
+\end{figure*}
+
+\section{Die Antwortstruktur als Geruest}
+Die zentrale Verdichtung der UE lautet: Aufgabe verstehen, Kriterium nennen, System einordnen, Begruendung formulieren. Diese vier Schritte sind nicht fuer jede Aufgabe gleich gewichtet, bilden aber ein stabiles Geruest. Der erste Schritt verhindert, dass zu frueh auf Schlagwoerter reagiert wird. Der zweite Schritt zwingt dazu, einen fachlichen Massstab zu benennen. Der dritte Schritt verortet das System oder Problem im bekannten Kursmodell. Der vierte Schritt verbindet schliesslich die Entscheidung mit der Aufgabe.
+
+Didaktisch ist dieses Geruest stark, weil es gegen viele typische Schwaechen zugleich hilft. Produktnamen ohne Aufgabe verlieren ihren Reiz, wenn zuerst nach dem eigentlichen Problem gefragt wird. Vergleichsaufgaben werden sauberer, sobald ein gemeinsames Kriterium sichtbar bleibt. Und Begruendungen gewinnen an Qualitaet, wenn sie nicht bloss eine Behauptung bleiben, sondern die Passung zwischen Aufgabe und System explizit machen.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Operator} & \textbf{Was erwartet wird} & \textbf{Typische gute Antwortform} \\
+\midrule
+Einordnen & Rolle, Ebene oder Kategorie sichtbar machen & Kategorie nennen und kurz mit dem Aufgabenbezug absichern \\
+Vergleichen & zwei Gegenstaende entlang desselben Kriteriums gegenueberstellen & gemeinsames Kriterium, Unterschied, Einordnung \\
+Begruenden & Entscheidung aus Aufgabe und Kriterium ableiten & Aufgabe benennen, Kriterium nennen, Passung sprachlich herstellen \\
+\bottomrule
+\end{tabularx}
+\caption{Die Operatoren unterscheiden sich nicht nur im Wortlaut, sondern in ihrer Antwortlogik.}
+\end{table*}
+
+\section{Mini-Case: Drei kurze Klausuraufgaben}
+Eine typische Einordnungsaufgabe fragt nach der Rolle von HBase im Gesamtmodell. Hier reicht es nicht, HBase lediglich zu nennen. Die Antwort muss sichtbar machen, dass HBase eher in die zugriffsnahe Schicht gehoert und nicht als allgemeine Speicherbasis oder freie Analyse-Engine verstanden werden sollte. Eine Vergleichsaufgabe zu MapReduce und Spark verlangt dagegen ein gemeinsames Kriterium, etwa Flexibilitaet. Erst auf dieser Basis wird ein Unterschied beschrieben. Eine Begruendungsaufgabe zu HBase und HDFS wiederum braucht einen Aufgabenbezug: Warum passt HBase bei gezieltem Zugriff besser?
+
+Der gemeinsame Nenner dieser drei Aufgabentypen liegt in der sprachlichen Disziplin. Die Aufgabe bestimmt zuerst die Art der Antwort. Wer das einmal verstanden hat, kann dieselben Inhalte in unterschiedlichen Pruefungsformaten sicherer einsetzen. Genau deshalb ist UE26 keine Theorieeinheit, sondern eine Anwendungseinheit im engeren Sinne.
+
+\section{Typische Fehler und ihre Korrektur}
+\exttag\\
+Ein klassischer Fehler lautet: \glqq Spark ist besser, weil es moderner ist.\grqq\ Diese Formulierung klingt wie eine Entscheidung, enthaelt aber kein fachliches Kriterium. Eine tragfaehige Korrektur waere: \glqq Spark passt besser, wenn eine flexible Folge mehrerer Verarbeitungsschritte ueber grosse Datenmengen gefragt ist.\grqq\ Hier werden Aufgabe, Kriterium und Passung sichtbar. Ein zweiter Fehler besteht darin, Vergleichsaufgaben in zwei getrennte Listen aufzuspalten. Dann fehlt das verbindende Kriterium, und der Vergleich bleibt unscharf.
+
+Didaktisch ist deshalb wichtig, schwache Antworten nicht nur als falsch zu markieren, sondern sie umzuschreiben. Gerade diese Umschreibungen helfen bei der Klausurvorbereitung am meisten. Studierende lernen dadurch, was einer Antwort fehlt und wie man denselben Inhalt in eine belastbare Form bringt.
+
+\section{Wie argumentiere ich in der Klausur?}
+Eine gute Klausurantwort beginnt nicht mit einem Eindruck, sondern mit einer Struktur. Bei Einordnungsaufgaben sollte zunaechst die Rolle oder Ebene genannt werden. Bei Vergleichsaufgaben muss ein gemeinsames Kriterium frueh sichtbar werden. Bei Begruendungsaufgaben sollte aus Aufgabe und Kriterium eine klare Passung folgen. Diese Prinzipien lassen sich auf fast alle Themen des Kurses anwenden, gerade weil sie nicht an einzelne Systeme gebunden sind.
+
+Fuer die Vorbereitung bedeutet das: Nicht nur Inhalte wiederholen, sondern Antworten probeweise formulieren. Wer nur gedanklich nickt, trainiert die Klausurform nicht. Wer dagegen kurze Musterantworten uebt, merkt schnell, wo noch Begriffe fehlen oder wo ein Kriterium zu unklar bleibt. UE26 schafft fuer diese Uebung die sprachliche Grundlage.
+
+\section{Vom Rohwissen zur ausformulierten Antwort}
+Gerade in der Schlussphase der Vorbereitung zeigt sich ein typisches Problem: Das meiste Wissen ist irgendwo vorhanden, liegt aber noch nicht in einer abrufbaren Antwortform vor. Studierende erinnern sich dann zwar daran, dass HDFS eher in den Speicherraum und HBase eher in den Zugriffsraum gehoert, koennen diese Beobachtung aber nur schwer in zwei oder drei saubere Saetze uebersetzen. Genau hier hilft das in UE26 eingeuebte Antwortgeruest. Es verwandelt verteiltes Rohwissen in eine geordnete sprachliche Form.
+
+Didaktisch ist dieser Schritt bedeutsam, weil Klausuren nicht nur Begriffskenntnis pruefen, sondern Sichtbarkeit von Argumentation. Wer eine Aufgabe bloss wiedererkennt, hat noch keinen vollstaendigen Bearbeitungsschritt geleistet. Erst wenn aus Wiedererkennen eine ausdrueckliche Einordnung, ein benanntes Kriterium und eine begruendete Passung wird, entsteht eine belastbare Antwort. UE26 soll deshalb nicht vor allem beruhigen, sondern die Studierenden auf einen hoeheren Grad an Klarheit verpflichten.
+
+Fuer die Praxis der Vorbereitung bedeutet das: Antworten sollten nicht nur innerlich, sondern laut oder schriftlich geprobt werden. Besonders hilfreich ist es, schwache Formulierungen bewusst in staerkere umzuschreiben. Aus \glqq Spark ist besser\grqq\ wird dann etwa \glqq Spark passt besser, wenn die Aufgabe eine flexiblere Folge mehrerer Verarbeitungsschritte verlangt\grqq. Aus \glqq HBase ist fuer Zugriff\grqq\ wird \glqq HBase ist zugriffsnah einzuordnen, weil hier gezielte Datenabfragen und nicht freie Grossanalyse im Vordergrund stehen\grqq. Solche Umformulierungen sind kein rhetorischer Luxus, sondern der eigentliche Kern des Klausurtrainings.
+
+\section*{Zusammenfassung}
+UE26 trainiert die Form klausurtypischer Antworten entlang der Operatoren Einordnen, Vergleichen und Begruenden. Die Kernidee lautet: Aufgabe verstehen, Kriterium nennen, System einordnen, Begruendung formulieren. Aus genau dieser Struktur wird in der Klausur sichtbares Verstaendnis.
+
+\end{document}

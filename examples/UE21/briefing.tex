@@ -1,0 +1,104 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE21}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} MapReduce als sauberes Denkmodell fuer verteilte Batch-Verarbeitung verankern, ohne in Tool- oder Codingdetails abzugleiten.\\
+\textbf{Leitfrage:} Wie funktioniert die Zwei-Phasen-Verarbeitung von MapReduce und wann ist sie passend?
+
+\section*{Einordnung in den Block}
+UE21 setzt direkt an UE19 an. Nachdem die Studierenden dort das Hadoop-Oekosystem als Schichtenmodell gesehen haben, folgt nun das erste wirklich ausgearbeitete Verarbeitungsmodell. Diese UE ist wichtig, weil sie einen klaren Referenzpunkt schafft: Datenfluss, Datennaehe und Batch-Logik werden hier in einer besonders strengen Form sichtbar. Spaetere Themen wie Spark gewinnen didaktisch stark, wenn dieses Referenzmodell vorher sauber sitzt.
+
+\section*{Roter Faden}
+Starten Sie mit einem grossen, aber sehr vertrauten Problem wie Wortzaehlen oder Fehlercode-Aggregation. Von dort aus wird die Pipeline entwickelt: Map, Shuffle, Reduce. Im zweiten Schritt erklaeren Sie, warum die Mitte der Pipeline teuer ist und weshalb Datennaehe am Anfang ein Leistungsargument liefert. Danach folgt die Interaktion, in der der Ablauf rekonstruiert wird. Im letzten Teil werden Batch-Charakter und Grenzen klar eingeordnet.
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item 0--5 Min: Einstieg ueber grosses Log- oder Wortzaehlbeispiel
+  \item 5--15 Min: Map, Shuffle und Reduce als Kernphasen
+  \item 15--24 Min: Datennaehe und Kosten der Neuordnung
+  \item 24--32 Min: Interaktion zur Ablaufzuordnung
+  \item 32--40 Min: Batch-Charakter und Grenzen
+  \item 40--45 Min: Transfer und Wissenssicherung
+\end{itemize}
+
+\section*{Was unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item MapReduce ist eine geordnete Pipeline, kein loses Parallelrechnen.
+  \item Map erzeugt lokale Teilresultate, Shuffle fuehrt passende Daten zusammen, Reduce verdichtet Endergebnisse.
+  \item Datennaehe ist ein zentrales Leistungsargument.
+  \item Shuffle ist die kostenintensive Mitte.
+  \item MapReduce passt zu klaren Batch-Problemen, nicht zu jeder Verarbeitungssituation.
+\end{itemize}
+
+\section*{Didaktische Stolperstellen}
+\textbf{Stolperstelle 1:} Studierende hoeren bei \glqq Map\grqq\ nur \glqq parallel\grqq.\\
+\textbf{Hinweis:} Betonen Sie, dass Map zunaechst lokale Umformung bedeutet, nicht bereits das Endergebnis.
+
+\textbf{Stolperstelle 2:} Shuffle wirkt wie ein technischer Nebenschritt.\\
+\textbf{Hinweis:} Machen Sie klar, dass genau dort Kosten, Sortierung und Netzlast sichtbar werden.
+
+\textbf{Stolperstelle 3:} MapReduce wird mit allgemeiner Datenverarbeitung verwechselt.\\
+\textbf{Hinweis:} Fragen Sie immer, ob das Problem wirklich wie ein abgeschlossener Batch-Lauf aussieht.
+
+\section*{Erwartbare Rueckfragen}
+\textbf{Warum ist Shuffle teuer?}\\
+Antwortlogik: Weil Daten neu gruppiert, sortiert und ueber Knoten hinweg zusammengefuehrt werden.
+
+\textbf{Warum nicht immer MapReduce?}\\
+Antwortlogik: Weil das Modell sehr klar, aber auch starr ist. Iterative oder interaktive Probleme passen schlechter.
+
+\textbf{Ist MapReduce nur historisch interessant?}\\
+Antwortlogik: Nein. Als Denkmodell fuer Datenfluss und Batch ist es weiterhin sehr stark.
+
+\section*{Interaktion: Erwartungshorizont}
+Bei der Ablaufzuordnung muessen die Studierenden die drei Aussagen den Phasen korrekt zuordnen koennen. Wichtiger als die reine Zuordnung ist die Begruendung. Wenn jemand Shuffle und Reduce verwechselt, lohnt sich die Rueckfrage: \glqq Entsteht hier schon das Endergebnis oder werden Daten erst passend zusammengebracht?\grqq Genau diese Unterscheidung sollte sitzen.
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Hero-Folie:} \glqq MapReduce ist ein Verarbeitungstakt fuer grosse Datenmengen, kein frei formbares Rechenmenue.\grqq
+
+\textbf{Prozessvisualisierung:} \glqq Die drei Phasen loesen drei unterschiedliche Aufgaben. Wer sie vermischt, versteht den Kern des Modells nicht.\grqq
+
+\textbf{Datennaehe-Folie:} \glqq Rechnen wird zuerst zu den Daten gebracht. Genau deshalb beginnt die Verarbeitung lokal.\grqq
+
+\textbf{Grenzen-Folie:} \glqq Was fuer klare Batch-Laufe stark ist, wird bei Iterationen und niedriger Latenz schnell unhandlich.\grqq
+
+\section*{Hinweise fuer Uebergaenge}
+Der Uebergang aus UE19 kann lauten: \glqq Wir wissen jetzt, welche Rollen im Oekosystem existieren. Nun schauen wir uns an, wie ein konkretes Verarbeitungsmodell diesen Stack nutzt.\grqq Der Uebergang zu UE22 sollte die Spannung oeffnen: \glqq Wenn MapReduce so klar ist, warum brauchte man spaeter flexiblere Engines?\grqq
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Verstaendnis zeigt sich daran, dass Studierende den Shuffle nicht vergessen und Batch nicht mit allgemeinem Parallelrechnen gleichsetzen. Ein Warnsignal ist, wenn nur die Woerter \glqq Map, Reduce\grqq\ genannt werden, ohne ihre Funktion im Datenfluss zu erklaeren.
+
+\section*{Typische Fehlvorstellungen}
+\begin{itemize}[leftmargin=*]
+  \item MapReduce sei einfach nur \glqq viele Tasks gleichzeitig\grqq.
+  \item Shuffle sei ein technischer Randaspekt ohne fachliche Bedeutung.
+  \item Reduce bedeute immer nur summieren.
+  \item Batch heisse bloss \glqq langsam\grqq.
+\end{itemize}
+
+\section*{Kuerzungsoptionen}
+Wenn Zeit fehlt, kuerzen Sie zuerst den ausfuehrlichen Transferteil und danach die vertiefte Diskussion zu ungeeigneten Problemtypen. Nicht kuerzen sollten Sie die Prozessvisualisierung, die Interaktion, die Datennaehe-Folie und die abschliessende Einordnung der Batch-Logik.
+
+\section*{Diskussionsmanagement}
+Wenn die Diskussion Richtung APIs, Klassen oder Programmierschnittstellen geht, ziehen Sie sie sofort auf die Konzeptfrage zurueck: \glqq Welche Rolle spielt dieser Schritt im Datenfluss?\grqq Genau so bleibt die UE auf dem gewuenschten Niveau.
+
+\end{document}

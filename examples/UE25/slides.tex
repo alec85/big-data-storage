@@ -1,0 +1,376 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../../templates/slides/beamer_preamble.tex}
+
+\title[UE25: Architektur analysieren]{UE25: Architektur analysieren}
+\subtitle[Block F]{Block F · Einordnung, Praxis und Pruefung}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Titel, Einordnung, Leitfrage}
+  \begin{block}{Leitfrage}
+    Wie laesst sich erkennen, in welcher Ebene einer Architektur ein Problem eigentlich liegt?
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{itemize}
+      \item UE25 verschiebt den Blick von Systemnamen auf Problemdiagnosen.
+      \item Im Zentrum steht nicht mehr die Auswahl eines Systems, sondern die Zuordnung eines Symptoms.
+      \item Die UE trainiert damit einen typischen Klausur- und Praxisschritt: erst das Problem lokalisieren, dann argumentieren.
+    \end{itemize}
+    \column{0.38\textwidth}
+    \begin{exampleblock}{Klausurrelevanz}
+      Hoch: Probleme sauber einer Ebene zuordnen und Fehldiagnosen vermeiden.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Lernziele}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Erkennen}
+      ob ein Symptom eher Quelle, Storage, Processing oder Zugriff betrifft
+    \end{block}
+    \begin{block}{Begruenden}
+      warum langsame Berichte nicht dasselbe Problem sind wie langsamer Zugriff
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Unterscheiden}
+      zwischen eigentlicher Ursache und nur sichtbarer Auswirkung
+    \end{block}
+    \begin{block}{Anwenden}
+      die Ebenenlogik auf kurze Szenarien und Mini-Cases
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Einstieg: Das Symptom ist nicht die Diagnose}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{Langsame Berichte}
+      klingt nach Analyse, ist aber nicht automatisch ein Speicherproblem
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Langsamer Zugriff}
+      klingt nach Datenmenge, ist aber oft ein Zugriffsproblem
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Daten nicht nutzbar}
+      kann schon vor der Verarbeitung entstehen
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\setbeamertemplate{background}{
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSGold] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+}
+\begin{frame}[plain]
+  \begin{center}
+    \Huge\bfseries\color{BDSNavy}Architekturen werden besser, wenn Probleme erst lokalisiert und erst danach geloest werden.
+  \end{center}
+\end{frame}
+\setbeamertemplate{background}{}
+
+\begin{frame}{Vier Diagnoseebenen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.23\textwidth}
+    \begin{block}{Quelle}
+      Daten kommen unvollstaendig oder unbrauchbar an
+    \end{block}
+    \column{0.23\textwidth}
+    \begin{block}{Storage}
+      Daten liegen nicht passend oder nicht stabil bereit
+    \end{block}
+    \column{0.23\textwidth}
+    \begin{block}{Processing}
+      Verarbeitung ist zu langsam oder unpassend organisiert
+    \end{block}
+    \column{0.23\textwidth}
+    \begin{block}{Zugriff}
+      Ergebnisse sind schwer erreichbar oder schlecht nutzbar
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Problem zu Ebene}
+  \begin{center}
+    \begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+      \node[draw=black!85,line width=1.4pt,fill=blue!75!black,text=white,rounded corners=6pt,minimum width=3.5cm,minimum height=0.95cm,font=\bfseries,align=center] (p1) at (-4.8,1.4) {Langsame Berichte};
+      \node[draw=black!85,line width=1.4pt,fill=orange!85!black,text=white,rounded corners=6pt,minimum width=3.0cm,minimum height=0.95cm,font=\bfseries] (e1) at (3.8,1.4) {Processing};
+
+      \node[draw=black!85,line width=1.4pt,fill=blue!75!black,text=white,rounded corners=6pt,minimum width=3.5cm,minimum height=0.95cm,font=\bfseries,align=center] (p2) at (-4.8,0) {Langsamer Zugriff};
+      \node[draw=black!85,line width=1.4pt,fill=orange!85!black,text=white,rounded corners=6pt,minimum width=3.0cm,minimum height=0.95cm,font=\bfseries] (e2) at (3.8,0) {Zugriff};
+
+      \node[draw=black!85,line width=1.4pt,fill=blue!75!black,text=white,rounded corners=6pt,minimum width=3.5cm,minimum height=0.95cm,font=\bfseries,align=center] (p3) at (-4.8,-1.4) {Daten nicht nutzbar};
+      \node[draw=black!85,line width=1.4pt,fill=orange!85!black,text=white,rounded corners=6pt,minimum width=3.0cm,minimum height=0.95cm,font=\bfseries] (e3) at (3.8,-1.4) {Quelle};
+
+      \draw[->,line width=1.8pt,black!85] (p1.east) -- (e1.west);
+      \draw[->,line width=1.8pt,black!85] (p2.east) -- (e2.west);
+      \draw[->,line width=1.8pt,black!85] (p3.east) -- (e3.west);
+    \end{tikzpicture}
+  \end{center}
+  \begin{center}
+    {\normalsize\bfseries\color{BDSInk}Ein Symptom ist erst dann verstanden, wenn seine Ebene klar ist.}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Quellenprobleme erkennen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Symptom}
+      Daten fehlen oder sind uneinheitlich
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Frage}
+      Kommen die Daten ueberhaupt in nutzbarer Form an?
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Diagnose}
+      Problem liegt vor Storage und Processing
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Storage-Probleme erkennen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Typische Hinweise}
+      Daten liegen zwar vor, passen aber nicht zur spaeteren Nutzung oder sind schlecht bereitgestellt.
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Typische Frage}
+      Ist die Speicherbasis passend fuer Volumen, Form und spaetere Verarbeitung?
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Processing-Probleme erkennen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{Langsame Berichte}
+      Batch oder flexible Analyse laufen zu schwer
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Engstelle}
+      Verarbeitungsschritt passt nicht zur Aufgabe
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Frage}
+      Ist eher MapReduce oder eher Spark gemeint?
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Zugriffsprobleme erkennen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Typische Hinweise}
+      Ergebnisse existieren, aber einzelne Daten oder Antworten kommen zu spaet.
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Typische Frage}
+      Geht es um gezielten Zugriff statt um Grossanalyse?
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Interaktion 1: Welche Ebene ist betroffen?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{Szenario A}
+      Berichte brauchen jeden Morgen sehr lange.
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Szenario B}
+      Einzelne Kundenvorgaenge sind nur schwer erreichbar.
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Szenario C}
+      Zwei Quellsysteme liefern unterschiedliche Feldbedeutungen.
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Aufloesung 1}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{exampleblock}{A}
+      meist Processing
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{B}
+      meist Zugriff
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{C}
+      meist Quelle
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Mini-Case: CampusShop mit Stoerung}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Beobachtung}
+      Tagesberichte sind verspaetet
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Beobachtung}
+      Support findet Bestellungen nur langsam
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Beobachtung}
+      Produktdaten kommen in uneinheitlicher Form
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Diagnose statt Schnellschuss}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.23\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{block body}
+      \centering {\bfseries Quelle}
+    \end{beamercolorbox}
+    \column{0.23\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{block body}
+      \centering {\bfseries Storage}
+    \end{beamercolorbox}
+    \column{0.23\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{block body}
+      \centering {\bfseries Processing}
+    \end{beamercolorbox}
+    \column{0.23\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{block body}
+      \centering {\bfseries Zugriff}
+    \end{beamercolorbox}
+  \end{columns}
+  \vspace{0.25cm}
+  \begin{center}
+    {\large\bfseries\color{BDSInk}Diagnose heisst: erst Ebene finden, dann Systemfrage stellen.}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Interaktion 2: Was waere die erste Vermutung?}
+  \begin{block}{Aufgabe}
+    Ordnen Sie die vier Beobachtungen einer Ebene zu: langsame Reports, ungleichartige Rohdaten, Suchprobleme im Support, schlecht passende Speicherbasis.
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.23\textwidth}
+    \begin{alertblock}{Quelle}
+      ?
+    \end{alertblock}
+    \column{0.23\textwidth}
+    \begin{alertblock}{Storage}
+      ?
+    \end{alertblock}
+    \column{0.23\textwidth}
+    \begin{alertblock}{Processing}
+      ?
+    \end{alertblock}
+    \column{0.23\textwidth}
+    \begin{alertblock}{Zugriff}
+      ?
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Aufloesung 2}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.23\textwidth}
+    \begin{exampleblock}{Quelle}
+      ungleichartige Rohdaten
+    \end{exampleblock}
+    \column{0.23\textwidth}
+    \begin{exampleblock}{Storage}
+      schlecht passende Speicherbasis
+    \end{exampleblock}
+    \column{0.23\textwidth}
+    \begin{exampleblock}{Processing}
+      langsame Reports
+    \end{exampleblock}
+    \column{0.23\textwidth}
+    \begin{exampleblock}{Zugriff}
+      Suchprobleme im Support
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Typische Fehldiagnosen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Fehler 1}
+      jedes Problem vorschnell dem Storage zuordnen
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Fehler 2}
+      langsamen Zugriff als Analyseproblem lesen
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Fehler 3}
+      schlechte Quelldaten erst spaet in der Pipeline bemerken
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Klausurperspektive: Wie antworte ich?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.23\textwidth}
+    \begin{alertblock}{1}
+      Symptom benennen
+    \end{alertblock}
+    \column{0.23\textwidth}
+    \begin{alertblock}{2}
+      betroffene Ebene nennen
+    \end{alertblock}
+    \column{0.23\textwidth}
+    \begin{alertblock}{3}
+      Begruendung geben
+    \end{alertblock}
+    \column{0.23\textwidth}
+    \begin{alertblock}{4}
+      erst dann Systembezug herstellen
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Transfer: Wo wuerden Sie zuerst suchen?}
+  \begin{block}{Frage}
+    Eine Architektur liefert Daten puenktlich, Berichte bleiben aber langsam und der Support klagt zugleich ueber Suchprobleme. Reicht eine Ursache oder sprechen die Symptome fuer unterschiedliche Ebenen?
+  \end{block}
+  \begin{exampleblock}{Denkanstoss}
+    Mehrere Symptome koennen mehrere Ebenen betreffen. Nicht alles hat dieselbe Ursache.
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Wissenssicherung}
+  \begin{block}{Das sollten Sie jetzt koennen}
+    ein Symptom zuerst der richtigen Architekturrolle zuordnen, bevor ueber Systeme gesprochen wird
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.23\textwidth}
+    \begin{exampleblock}{Quelle}
+      Daten unklar
+    \end{exampleblock}
+    \column{0.23\textwidth}
+    \begin{exampleblock}{Storage}
+      Datenbasis passt nicht
+    \end{exampleblock}
+    \column{0.23\textwidth}
+    \begin{exampleblock}{Processing}
+      Berichte langsam
+    \end{exampleblock}
+    \column{0.23\textwidth}
+    \begin{exampleblock}{Zugriff}
+      Nutzung langsam
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,99 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE09}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} Die Schlichtheit von Key-Value Stores als bewusste Staerke lesbar machen und mit Verteilungslogik verbinden.\\
+\textbf{Leitfrage:} Warum sind Key-Value Stores so skalierbar, und wo liegen ihre Grenzen?
+
+\section*{Einordnung in den Block}
+UE09 ist die erste Familienvertiefung nach UE08. Studierende haben nun eine grobe Landkarte von NoSQL, kennen aber noch nicht die innere Logik einzelner Familien. UE09 soll zeigen, dass Key-Value Stores nicht \glqq primitiv\grqq\ sind, sondern fuer klar umrissene Zugriffsmuster sehr stark. Das ist didaktisch ein guter Auftakt, weil das Modell extrem klar ist und sich deshalb gut fuer die Verbindung von API, Partitionierung und Use Cases eignet.
+
+\section*{Roter Faden}
+Starten Sie mit einem Session- oder Cache-Szenario. Das schafft sofort eine klare Zugriffssituation: Der Schluessel ist bekannt, die Operationen sind klein und haeufig, und die eigentliche Anforderung ist nicht Analyse, sondern schneller Direktzugriff. Fuehren Sie danach die API als Denkmodell ein. Erst wenn diese Schlichtheit sitzt, sollte die Verteilungsfrage ueber Hashing und Ringmodell folgen. Im letzten Drittel kommen Konflikte, Versionierung und Grenzen hinzu. Die UE muss deutlich machen, dass Skalierung hier direkt aus dem Modell folgt.
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item 0--5 Min: Einstieg ueber Session Store
+  \item 5--15 Min: API und Modelllogik
+  \item 15--25 Min: Partitionierung und Ringmodell
+  \item 25--33 Min: Interaktion zur Key-Verteilung
+  \item 33--40 Min: Konflikte, Versionierung, Grenzen
+  \item 40--45 Min: Transfer und Wissenssicherung
+\end{itemize}
+
+\section*{Was unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item Key-Value Stores leben vom direkten Zugriff ueber einen Schluessel.
+  \item Hashing und Ringmodelle machen Verteilung gut beherrschbar.
+  \item Range Queries und freie Suche sind typische Grenzen.
+\end{itemize}
+
+\section*{Didaktische Stolperstellen}
+\textbf{Stolperstelle 1:} Studierende lesen das Modell als \glqq zu einfach fuer echte Systeme\grqq.\\
+\textbf{Hinweis:} Drehen Sie die Perspektive um: Gerade weil das Modell einfach ist, wird Verteilung sehr effizient.
+
+\textbf{Stolperstelle 2:} Hashing wird als reine Mathematikfolie wahrgenommen.\\
+\textbf{Hinweis:} Binden Sie jede Hashing-Erklaerung an die Frage \glqq Wie findet ein Key seinen Knoten?\grqq
+
+\textbf{Stolperstelle 3:} Key-Value wird automatisch mit eventual consistency gleichgesetzt.\\
+\textbf{Hinweis:} Trennen Sie erneut Datenmodell und Konsistenzmodell. UE09 eignet sich gut fuer diese Wiederholung.
+
+\section*{Erwartbare Rueckfragen}
+\textbf{Kann man Range Queries nicht einfach nachbauen?}\\
+Antwortlogik: Mit Zusatzstrukturen ja, aber dann verlaesst man die eigentliche Staerke des Grundmodells. Die Frage lautet daher, ob das noch derselbe Architekturfit ist.
+
+\textbf{Sind Redis oder DynamoDB beide Key-Value Stores, obwohl sie unterschiedlich wirken?}\\
+Antwortlogik: Ja, solange der grundlegende Zugriff ueber Keys organisiert ist. Die konkrete Zusatzfunktion aendert nichts an der Familienlogik.
+
+\textbf{Warum braucht man Versionierung?}\\
+Antwortlogik: Weil in verteilten Systemen mehrere Writes parallel entstehen koennen und nicht immer sofort klar ist, welche Version allein gelten soll.
+
+\section*{Interaktion: Erwartungshorizont}
+Bei der Key-Verteilungsaufgabe ist nicht entscheidend, dass Winkel mathematisch exakt gezeichnet werden. Wichtig ist das Prinzip \glqq naechster Knoten im Uhrzeigersinn\grqq. Wenn ein neuer Knoten hinzukommt, sollen Studierende erkennen, dass nur ein Teilbereich des Rings umzieht. Genau dieser Gedanke ist die eigentliche Lernernte.
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Folie \glqq API als Denkmodell\grqq:} \glqq Die Schlichtheit ist hier keine Schwäche, sondern der Grund fuer Geschwindigkeit und Verteilbarkeit.\grqq
+
+\textbf{Folie \glqq Consistent Hashing Ring\grqq:} \glqq Ein Key sucht nicht irgendeinen Server, sondern den zustaendigen Bereich im Ring.\grqq
+
+\textbf{Folie \glqq Versionen statt eindeutiger Linie\grqq:} \glqq In verteilten Systemen ist manchmal zuerst plural und erst spaeter wieder singular.\grqq
+
+\section*{Hinweise fuer Uebergaenge}
+Der Uebergang aus UE08 lautet: \glqq Wir verlassen jetzt die Landkarte und betrachten die erste Familie im Detail: schnell, schlicht und extrem schluesselorientiert.\grqq Der Uebergang zu UE10 kann lauten: \glqq Wenn der Schluessel allein nicht mehr reicht und das Objekt selbst wichtiger wird, kommen Dokumente ins Spiel.\grqq
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Die UE ist verstanden, wenn Studierende einen Key-Value Store nicht nur mit \glqq schnell\grqq\ beschreiben, sondern mit \glqq schnell fuer bekannte Schluessel\grqq. Ein Warnsignal ist, wenn freie Suchfragen oder Range Queries weiterhin als normaler Teil der Familie betrachtet werden.
+
+\section*{Kuerzungsoptionen}
+Wenn Zeit knapp wird, kuerzen Sie zuerst die Vertiefung zu Versionierung und dann die breitere Use-Case-Diskussion. Nicht gekuerzt werden sollten API, Ringmodell und Interaktion, weil dort die eigentliche Familienlogik sitzt.
+
+\section*{Typische Fehlvorstellungen}
+\begin{itemize}[leftmargin=*]
+  \item Key-Value heisse automatisch eventual consistency.
+  \item Hashing sei nur Implementierungsdetail und nicht Teil der Architekturidee.
+  \item Alle Daten liessen sich sinnvoll ueber einen Key erschliessen.
+\end{itemize}
+
+\section*{Diskussionsmanagement}
+Wenn Produktnamen fallen, fragen Sie immer nach dem dominanten Zugriffsmuster. Diese Rueckfrage bringt das Gespraech sofort von Oberflaechenwissen zur eigentlichen Architekturfrage zurueck.
+
+\end{document}

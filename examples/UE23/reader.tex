@@ -1,0 +1,140 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE23: End-to-End Architektur}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Wie greifen Quellen, Speicher, Verarbeitung und Nutzung in einer Big-Data-Architektur zusammen?\\
+\textbf{Einordnung:} UE23 schliesst den inhaltlichen Bogen von den bisherigen Einzeltechnologien zur Gesamtsicht einer Architektur.
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen eine Big-Data-Architektur in Quellen, Storage, Processing und Zugriff gliedern. (Bloom: Verstehen)
+  \item Die Studierenden koennen HDFS und Object Store als Speicherrollen einordnen. (Bloom: Einordnen)
+  \item Die Studierenden koennen MapReduce und Spark als Verarbeitungsschicht einordnen. (Bloom: Vergleichen)
+\end{itemize}
+
+\section{Warum eine End-to-End-Sicht noetig ist}
+\coretag\\
+Die bisherigen UEs haben einzelne Systeme bewusst getrennt betrachtet. Das war didaktisch sinnvoll, weil sich so Speicherlogiken, Verarbeitungsmodelle und Zugriffsideen sauber aufbauen liessen. In realen Architekturen tauchen diese Systeme aber nicht isoliert auf. Sie greifen ineinander. Genau deshalb braucht es nach HDFS, Object Store, MapReduce und Spark eine End-to-End-Perspektive. Erst in dieser Sicht wird deutlich, warum einzelne Systeme bestimmte Staerken haben und wo ihre Grenzen in einer Gesamtarchitektur liegen.
+
+Eine Architektur wird nicht durch Produktnamen verstaendlich, sondern durch Rollen. Eine Quelle erzeugt Daten, ein Speicher haelt sie verteilbar bereit, eine Verarbeitungsschicht formt sie zu Ergebnissen um und eine Zugriffsschicht macht Ergebnisse nutzbar. Wenn man diese Rollen durcheinanderbringt, entstehen typische Denkfehler. Dann erwartet man etwa von einem Speicher bereits Analysefaehigkeiten oder von einer Verarbeitungsschicht eine dauerhafte, stabile Datenhaltung. UE23 ordnet deshalb die bekannten Systeme entlang dieser Rollen neu.
+
+\section{Quellen sind der Anfang, aber nicht die Architektur}
+Quellen koennen Logs, Transaktionen, Messwerte, Dateien oder Ereignisstroeme sein. Sie geben vor, in welcher Form Daten anfallen, aber noch nicht, wie eine tragfaehige Architektur aussehen muss. Gerade dieser Unterschied ist wichtig. Ein Webshop kann Klickereignisse, Bestellungen und Produktbilder erzeugen. Aus diesen Quellformen folgt jedoch noch nicht automatisch, welcher Speicher oder welche Verarbeitung die beste Wahl ist. Quellen markieren also eher die Ausgangslage einer Architektur als ihre Loesung.
+
+Didaktisch hilfreich ist hier ein Perspektivwechsel: Quellen erzeugen Heterogenitaet, Speicher erzeugt Stabilitaet. Wer das einmal sauber trennt, kann spaeter besser argumentieren. Eine Quelle erklaert, warum Daten entstehen. Sie erklaert aber nicht, wie sie verteilbar gespeichert, wie sie verarbeitet und wie Ergebnisse schliesslich genutzt werden. Genau diese Anschlussfrage fuehrt zur naechsten Schicht.
+
+\section{Storage als stabile Zwischeninstanz}
+Storage ist in einer End-to-End-Architektur die Schicht, die Daten verteilbar und dauerhaft bereitstellt. HDFS und Object Store sind in UE23 deshalb keine Konkurrenten auf einer beliebigen Produktliste, sondern zwei moegliche Antworten auf dieselbe Grundfrage: Wie halte ich grosse Datenmengen stabil verfuegbar, sodass spaetere Verarbeitung auf ihnen aufbauen kann?
+
+HDFS ist stark, wenn eine clusternahe, datei- und blockorientierte Speicherbasis gebraucht wird. Die Kopplung zur Rechenwelt ist hier enger. Das passt gut zu klassischen Batch-Szenarien und zu einer Denkweise, in der Datenlokalitaet und verteilte Dateiablage wichtig sind. Ein Object Store setzt anders an. Er bietet eine lose gekoppelte Speicherbasis, die von mehreren Systemen gemeinsam genutzt werden kann. Das entkoppelt Speicher und spaetere Nutzung staerker. Die Kernrolle bleibt aber dieselbe: Daten halten, nicht schon interpretieren.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=black!85,line width=1.5pt,fill=blue!75!black,text=white,rounded corners=6pt,minimum width=2.7cm,minimum height=0.95cm,font=\bfseries] (a) at (0,0) {Quellen};
+  \node[draw=black!85,line width=1.5pt,fill=teal!70!black,text=white,rounded corners=6pt,minimum width=3.8cm,minimum height=1.15cm,font=\bfseries] (b) at (4.1,0) {Storage Layer};
+  \node[draw=black!85,line width=1.5pt,fill=orange!85!black,text=white,rounded corners=6pt,minimum width=3.8cm,minimum height=1.15cm,font=\bfseries] (c) at (8.6,0) {Processing};
+  \node[draw=black!85,line width=1.5pt,fill=black!80,text=white,rounded corners=6pt,minimum width=3.2cm,minimum height=0.95cm,font=\bfseries] (d) at (12.8,0) {Zugriff};
+  \node[font=\small\bfseries] at (4.1,-0.42) {HDFS / Object Store};
+  \node[font=\small\bfseries] at (8.6,-0.42) {MapReduce / Spark};
+  \draw[->,line width=1.6pt,black!85] (a) -- (b);
+  \draw[->,line width=1.6pt,black!85] (b) -- (c);
+  \draw[->,line width=1.6pt,black!85] (c) -- (d);
+\end{tikzpicture}
+\caption{Die End-to-End-Architektur wird verstaendlich, wenn jede Ebene eine klare Rolle traegt.}
+\end{figure*}
+
+\section{Processing formt Daten zu Ergebnissen}
+Auf der Speicherbasis setzt die Verarbeitungsschicht auf. MapReduce und Spark stehen in UE23 stellvertretend fuer zwei unterschiedliche Arten, grosse Datenmengen geordnet zu verarbeiten. MapReduce ist stark als klare Batch-Pipeline. Spark steht fuer einen flexibleren Arbeitsplan. Beide Systeme loesen aber nicht das Speicherproblem. Sie setzen vielmehr auf eine vorhandene Speicherbasis auf und transformieren Daten in analysierbare Resultate.
+
+Didaktisch ist das zentral: Verarbeitung ist nicht gleich Speicherung. Auch wenn Spark oder MapReduce mit Daten umgehen, halten sie nicht automatisch eine dauerhafte, stabile Datengrundlage bereit. Ihre Rolle ist die Umformung. Wer diese Trennung sauber beherrscht, kann auch hybride Architekturen besser lesen. Dann wird klar, warum dieselbe Speicherbasis von unterschiedlichen Verarbeitungssystemen genutzt werden kann.
+
+\section{Zugriff ist Nutzung, nicht Rohdatenhaltung}
+Am Ende einer End-to-End-Architektur steht der Zugriff. Diese Schicht beantwortet die Frage, wie Ergebnisse genutzt werden. Das kann Analyse, Visualisierung, Berichtswesen oder Weitergabe an andere Systeme bedeuten. Wichtig ist, dass Zugriff nicht wieder mit Speicherung verwechselt wird. Die Nutzungsschicht braucht verarbeitete, verstehbare Ergebnisse, nicht nur grosse Rohdatenmengen.
+
+Gerade hier wird deutlich, warum eine Architektur als Kette gelesen werden muss. Rohdaten sind fuer Nutzer selten direkt hilfreich. Erst ueber Speicherung und Verarbeitung werden daraus nutzbare Resultate. Der Zugriff bildet damit den Abschluss des End-to-End-Weges. Didaktisch kann man auch sagen: Hier entscheidet sich, ob die Architektur ihren Zweck erfuellt.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Ebene} & \textbf{Leitfrage} & \textbf{Typische Systeme} \\
+\midrule
+Quellen & Wo entstehen Daten und in welcher Form kommen sie an? & Logs, Dateien, Transaktionen, Events \\
+Storage & Wie werden Daten stabil und verteilt bereitgestellt? & HDFS, Object Store \\
+Processing & Wie werden Rohdaten geordnet zu Ergebnissen verarbeitet? & MapReduce, Spark \\
+Zugriff & Wie werden Ergebnisse genutzt oder weitergegeben? & Analyse, Reporting, Weiterverarbeitung \\
+\bottomrule
+\end{tabularx}
+\caption{Die End-to-End-Sicht ordnet Systeme entlang von Architekturrollen statt entlang blosser Produktnamen.}
+\end{table*}
+
+\section{Mini-Case: CampusShop}
+Der fiktive CampusShop verkauft Lernmaterialien und Merchandising-Artikel. Aus dem Shop fallen Klickdaten, Bestellungen und Produktbilder an. Die Klickdaten zeigen Nachfrage, die Bestellungen den tatsaechlichen Kauf und die Bilder bilden einen eher unstrukturierten Datenanteil. Fuer das Architekturverstaendnis ist nun nicht entscheidend, welches konkrete Produkt eingesetzt wird, sondern wie die Rollen verteilt werden.
+
+Die Daten aus dem Shop muessen zuerst stabil abgelegt werden. Dafuer kommt eine verteilte Speicherbasis infrage, etwa HDFS oder ein Object Store. Darauf setzt eine Verarbeitung auf, die etwa Nachfragecluster, Tagesberichte oder Sortimentsauswertungen erstellt. Je nach Problemtyp waere eine klassische Batch-Pipeline oder eine flexiblere DAG-Verarbeitung plausibel. Erst danach werden die Ergebnisse sichtbar genutzt, zum Beispiel in Berichten oder fuer Steuerungsentscheidungen. Das Mini-Case zeigt damit den gesamten Weg vom Rohdatum bis zur Nutzung, ohne die Architektur mit Produktdetails zu ueberladen.
+
+\section{Warum Rollen sauber getrennt bleiben muessen}
+Gerade in End-to-End-Architekturen entstehen Fehlentscheidungen oft nicht deshalb, weil einzelne Systeme unbekannt waeren, sondern weil Rollen vermischt werden. Ein haeufiges Muster lautet: Sobald ein System mit Daten arbeitet, wird ihm zu viel zugeschrieben. Dann erscheint Spark ploetzlich wie ein Speicher, HDFS wie eine Analysekomponente oder eine Zugriffsschicht wie ein neutraler Datenablageort. Solche Verwechslungen wirken im ersten Moment harmlos, fuehren aber zu schwachen Architekturbegruendungen. Wer nicht sauber zwischen Rollen trennt, kann auch Systemgrenzen nicht mehr erklaeren.
+
+Didaktisch ist deshalb eine zweite Perspektive hilfreich. Jede Schicht beantwortet genau eine Leitfrage. Quellen beantworten, wo und in welcher Form Daten entstehen. Storage beantwortet, wie Daten stabil und verteilt bereitgestellt werden. Processing beantwortet, wie aus Rohdaten geordnete Resultate werden. Zugriff beantwortet, wie diese Resultate verwendet, gelesen oder weitergegeben werden. Sobald man diese Leitfragen trennt, verliert die Architektur ihren Werkzeugcharakter als blosse Produktliste und wird als geordnete Arbeitsteilung lesbar.
+
+Diese Sicht ist auch fuer spaetere Architekturvergleiche wichtig. In modernen Umgebungen ist es normal, dass dieselbe Speicherbasis von mehreren Verarbeitungssystemen genutzt wird oder dass dieselben Ergebnisse an verschiedene Nutzungskanaele fliessen. Genau deshalb darf man End-to-End nicht als starre Einbahnstrasse lesen. Die Sequenz von links nach rechts bleibt fachlich richtig, aber die eigentliche Staerke der Architektur liegt in der klaren Kopplung ueber definierte Rollen hinweg. Systeme muessen nicht alles koennen. Sie muessen an der richtigen Stelle ihre Aufgabe gut erfuellen.
+
+\section{Architekturlesen statt Produktzaehlen}
+Fuer die Klausur und fuer spaetere Praxisfaelle ist noch ein zweiter Blick wichtig: Architekturen werden oft unnoetig kompliziert beschrieben, weil sofort viele Produktnamen auftauchen. Didaktisch hilfreicher ist es, zunaechst nur die Architekturbewegung zu lesen. Was kommt in das System hinein? Wo wird etwas dauerhaft gehalten? Wo wird etwas transformiert? Und an welcher Stelle entsteht fachlicher Nutzen? Wer diese vier Fragen beantworten kann, hat das Grundmodell bereits verstanden, auch wenn einzelne Produktnamen spaeter austauschbar bleiben.
+
+Diese Lesart verhindert zugleich ein typisches Big-Data-Missverstaendnis. Viele Einfuehrungen wirken so, als waere eine Architektur dann modern, wenn moeglichst viele Werkzeuge kombiniert werden. Fuer das Verstaendnis ist das jedoch die falsche Richtung. Eine gute End-to-End-Architektur ist nicht deshalb gut, weil sie viele Bausteine hat, sondern weil jede Schicht eine saubere Rolle traegt und die Uebergaenge zwischen den Schichten nachvollziehbar bleiben. UE23 verdichtet deshalb nicht Werkzeuge, sondern Rollenlogik.
+
+Gerade daraus ergibt sich ein stabiles Orientierungsmuster fuer die letzten UEs des Kurses. Wenn spaeter weitere Architekturmuster oder Entscheidungsfragen betrachtet werden, kann immer wieder auf dieselbe Grundidee zurueckgegriffen werden: Datenquellen erklaeren den Eingang, Speicher die dauerhafte Basis, Verarbeitung die Umformung und Zugriff den fachlichen Nutzen. Diese Wiederholung ist keine Redundanz, sondern bewusstes Strukturwissen. Sie macht aus Einzelthemen ein zusammenhaengendes Architekturverstaendnis.
+
+\section{Typische Missverstaendnisse}
+\exttag\\
+Ein haeufiger Fehler besteht darin, HDFS oder Object Store bereits fuer eine Analysemaschine zu halten. Speicher ist aber nicht gleich Auswertung. Umgekehrt wird Spark manchmal so gelesen, als loese es automatisch auch dauerhafte Datenhaltung. Auch das ist falsch. Ein zweites Missverstaendnis entsteht, wenn Quellen mit Architekturbausteinen verwechselt werden. Logs oder Transaktionen sind Datentypen, aber noch keine Architekturebene.
+
+Ein drittes Missverstaendnis betrifft die Zugriffsschicht. Manche Studierende lesen Berichte oder Visualisierung als technische Nebensache. Tatsachlich bildet diese Schicht aber den Zweck der gesamten Architektur ab. Erst dort wird aus einem System eine nutzbare Infrastruktur. UE23 muss deshalb konsequent zwischen Erzeugen, Speichern, Verarbeiten und Nutzen unterscheiden.
+
+\section{Wie argumentiere ich in der Klausur?}
+Bei klausurnahen Aufgaben zu UE23 ist eine Rollenargumentation besonders stark. Statt sofort mit Systemnamen zu antworten, sollte zuerst die Architekturfrage benannt werden: Geht es um Aufnahme von Daten, um verteilte Bereitstellung, um Verarbeitung oder um Nutzung? Erst im zweiten Schritt wird daraus eine Zuordnung zu HDFS, Object Store, MapReduce oder Spark. Diese Reihenfolge vermeidet Produktlisten und zeigt echtes Verstaendnis.
+
+Beim Operator \textbf{erklaeren} sollte die Kette von Quellen zu Zugriff beschrieben werden. Beim Operator \textbf{einordnen} ist wichtig, die Rolle eines Systems in dieser Kette zu bestimmen. Beim Operator \textbf{vergleichen} bietet sich an, HDFS und Object Store oder MapReduce und Spark innerhalb derselben Architekturebene gegeneinander abzugrenzen. Gute Antworten trennen immer sauber zwischen Rolle und Produkt.
+
+\section{End-to-End als Orientierungswissen}
+UE23 ist mehr als eine weitere Vergleichseinheit. Sie liefert ein Orientierungswissen, das die spaeteren Abschluss- und Pruefungseinheiten zusammenhaelt. Wer eine Big-Data-Architektur nur als Sammlung einzelner Systeme betrachtet, verliert schnell den roten Faden. End-to-End-Denken schafft genau diese Ordnung. Es macht sichtbar, an welcher Stelle einer Architektur ein Problem eigentlich liegt und welche Art von Antwort deshalb ueberhaupt passend sein kann. Damit wird nicht jede Architektur einfacher, aber sie wird lesbar.
+
+Gerade fuer Bachelor-Studierende ist diese Lesbarkeit zentral. In der Praxis werden Architekturdiagramme oft mit vielen Produktnamen, Logos und Schnittstellen praesentiert. Fuer das Verstehen ist das haeufig eher hinderlich als hilfreich. Die in UE23 eingefuehrte Rollensicht arbeitet bewusst gegen diese Ueberladung. Sie reduziert komplexe Systeme auf eine fachlich stabile Grundfrage: Welche Aufgabe soll an welcher Stelle der Architektur geloest werden? Diese Frage ist allgemein genug, um verschiedene Systeme einzuordnen, und konkret genug, um Fehlentscheidungen sichtbar zu machen.
+
+Genau darin liegt auch der Mehrwert fuer die Klausurvorbereitung. Wenn spaeter Vergleichs- oder Entscheidungsfragen gestellt werden, muss nicht jedes Detail erneut auswendig erinnert werden. Es reicht, die Architektur systematisch von links nach rechts oder von der Aufgabe zur Rolle zu lesen. Quellen erzeugen Heterogenitaet, Speicher schafft Stabilitaet, Verarbeitung schafft Umformung und Zugriff schafft Nutzung. Wer diese vier Schritte sicher trennen kann, hat nicht nur UE23 verstanden, sondern besitzt ein tragfaehiges Denkmodell fuer den gesamten Kursblock.
+
+\section*{Zusammenfassung}
+UE23 fuehrt die bisher behandelten Systeme zu einer End-to-End-Sicht zusammen. Quellen erzeugen Daten, Storage stellt sie stabil bereit, Processing formt sie zu Ergebnissen um und der Zugriff macht diese Ergebnisse nutzbar. HDFS und Object Store gehoeren deshalb in dieselbe Grundrolle, ebenso MapReduce und Spark. Erst diese Rollensicht macht Big-Data-Architekturen als Ganzes verstaendlich.
+
+\end{document}

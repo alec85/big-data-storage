@@ -1,0 +1,99 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE14}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} Distributed File Systems als Antwort auf Skalierungs-, Durchsatz- und Fehlertoleranzprobleme einordnen und HDFS als Grundmodell verankern.\\
+\textbf{Leitfrage:} Warum brauchen wir verteilte Dateisysteme?
+
+\section*{Einordnung in den Block}
+UE14 eroeffnet Block D. Didaktisch ist das ein wichtiger Wechsel: Von Datenmodellen und NoSQL-Typen geht es nun zu speicher- und dateisystemnahen Architekturen. Studierende sollen diesen Wechsel bewusst wahrnehmen. Ein Distributed File System ist kein weiteres Datenmodell, sondern eine Infrastrukturantwort auf grosse, verteilte Datenmengen. Gerade deshalb sollte die UE stark problemorientiert beginnen.
+
+\section*{Roter Faden}
+Starten Sie mit der Ueberforderung des lokalen File Systems durch Volumen, Durchsatz und Ausfallrisiko. Danach fuehren Sie die Anforderungen an ein DFS ein. Im Mittelteil der UE kommt das HDFS-Grundmodell mit Blocks, NameNode und DataNodes. Die Interaktion zur Priorisierung der Anforderungen sollte die Problemseite noch einmal schaerfen. Im Schlussdrittel folgt die Leistungslogik der Datenlokalitaet und die klare Abgrenzung gegen \glqq ein grosses NAS\grqq.
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item 0--5 Min: Einstieg ueber lokale Grenzen
+  \item 5--15 Min: Anforderungen an ein DFS
+  \item 15--25 Min: HDFS-Grundmodell
+  \item 25--33 Min: Interaktion zur Priorisierung
+  \item 33--40 Min: Datenlokalitaet
+  \item 40--45 Min: Wissenssicherung
+\end{itemize}
+
+\section*{Was unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item Ein DFS beantwortet Volumen-, Durchsatz- und Ausfallprobleme.
+  \item HDFS trennt Metadaten und Datenbloecke.
+  \item Datenlokalitaet verbessert die Effizienz spaeterer Verarbeitung.
+\end{itemize}
+
+\section*{Didaktische Stolperstellen}
+\textbf{Stolperstelle 1:} DFS wird als bloss groesseres Laufwerk verstanden.\\
+\textbf{Hinweis:} Betonen Sie Verteilung, Replikation und Blocklogik.
+
+\textbf{Stolperstelle 2:} Der NameNode wird als Speicherort aller Daten missverstanden.\\
+\textbf{Hinweis:} Halten Sie den Unterschied zwischen Metadaten und Datenbloecken klar.
+
+\textbf{Stolperstelle 3:} Datenlokalitaet wirkt wie ein spaeter Nebenaspekt.\\
+\textbf{Hinweis:} Zeigen Sie frueh, dass Speicherarchitektur und Verarbeitung zusammenhaengen.
+
+\section*{Erwartbare Rueckfragen}
+\textbf{Warum sind grosse Blockgroessen sinnvoll?}\\
+Antwortlogik: Weil das System auf grosse Datenstroeme, weniger Metadaten und hohe sequentielle Durchsaetze zielt.
+
+\textbf{Ist ein DFS nicht einfach ein NAS fuer mehr Daten?}\\
+Antwortlogik: Nein. Ein DFS ist staerker auf Verteilung, Replikation und parallele Verarbeitung ausgelegt.
+
+\textbf{Warum braucht man einen NameNode?}\\
+Antwortlogik: Weil verteilte Daten ohne saubere Metadatenorganisation schwer auffindbar und verwaltbar werden.
+
+\section*{Interaktion: Erwartungshorizont}
+Bei der Priorisierung sollten nicht nur \glqq richtige\grqq\ Plaetze gesammelt werden. Wichtiger ist, ob die Begruendung die Zielwelt eines DFS trifft. Wenn Gruppen geringe Latenz pro Einzeldatei sehr hoch gewichten, nutzen Sie das als produktiven Kontrast zur eigentlichen Zielrichtung von HDFS.
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Hero-Folie zum DFS:} \glqq Es geht nicht um ein grosses Laufwerk, sondern um eine andere Antwort auf grosse Daten.\grqq
+
+\textbf{HDFS-Grundarchitektur:} \glqq Der NameNode ordnet die Welt, die DataNodes tragen sie.\grqq
+
+\textbf{Datenlokalitaet:} \glqq In grossen Datenwelten wird es teuer, Daten dauernd durchs Netz zu bewegen. Darum bringt man Compute moeglichst zu den Daten.\grqq
+
+\section*{Hinweise fuer Uebergaenge}
+Der Uebergang aus Block C kann lauten: \glqq Bisher ging es um passende Modelle fuer Daten. Jetzt geht es darum, wie grosse Datenmengen ueberhaupt tragfaehig gespeichert und verarbeitet werden.\grqq Der Uebergang zu UE15 sollte andeuten, dass die heute eingefuehrte HDFS-Grundlogik spaeter architektonisch weiter ausgebaut wird.
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Verstaendnis zeigt sich daran, dass Studierende ein DFS nicht nur mit \glqq gross\grqq\ oder \glqq verteilt\grqq\ beschreiben, sondern NameNode, DataNodes, Blocklogik und Datenlokalitaet in Beziehung setzen koennen. Ein Warnsignal ist, wenn alles auf \glqq Speicherplatz\grqq\ zusammenschrumpft.
+
+\section*{Kuerzungsoptionen}
+Wenn Zeit fehlt, kuerzen Sie zuerst die explizite Gegenueberstellung zu lokalem File System und danach die Transferdiskussion. Nicht kuerzen sollten Sie die HDFS-Grundarchitektur, die Anforderungsinteraktion und die Wissenssicherung.
+
+\section*{Typische Fehlvorstellungen}
+\begin{itemize}[leftmargin=*]
+  \item DFS sei nur ein grosses NAS.
+  \item Der NameNode speichere die eigentlichen Daten.
+  \item Datenlokalitaet sei ein technisches Detail ohne Fachbedeutung.
+\end{itemize}
+
+\section*{Diskussionsmanagement}
+Wenn die Diskussion in Produkt- oder Clusterdetails abgleitet, holen Sie sie mit einer Rueckfrage zurueck: \glqq Welches Problem loest das in der Grundidee?\grqq Diese Rueckfrage haelt UE14 auf dem konzeptionellen Niveau, das fuer die weitere Vorlesung entscheidend ist.
+
+\end{document}

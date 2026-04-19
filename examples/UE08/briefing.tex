@@ -1,0 +1,101 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE08}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} NoSQL als Antwort auf konkrete Skalierungs- und Modellprobleme einführen, nicht als Produktkategorie oder Modewort.\\
+\textbf{Leitfrage:} Warum entstanden NoSQL-Systeme und was versprechen sie?
+
+\section*{Einordnung in den Block}
+UE08 startet Block C und hat damit eine Scharnierfunktion. Die Studierenden kennen aus Block A und B bereits Zugriffsmuster, Partitionierung, Replikation, Paradigmen, Modelle und Auswahlkriterien. Jetzt muss daraus verstanden werden, warum NoSQL-Familien ueberhaupt attraktiv wurden. Didaktisch ist das ein empfindlicher Punkt, weil NoSQL im Alltagswissen vieler Studierender entweder als \glqq moderner als SQL\grqq\ oder als unscharfer Sammelbegriff auftaucht. Die UE soll beide Kurzschluesse aufbrechen.
+
+\section*{Roter Faden}
+Starten Sie mit einem globalen Web-Szenario, nicht mit Begriffen. Die Studierenden sollen zuerst sehen, dass hohe Last, verteilte Nutzer und flexible Datenformen eine traditionelle Architektur unter Druck setzen koennen. Erst danach fuehren Sie NoSQL als Antwortfamilie ein. Der erste Mittelteil erklaert die Treiber. Der zweite Mittelteil trennt ACID und BASE sauber, ohne diese beiden Konzepte moralisch gegeneinander zu stellen. Der Schluss verschafft den Familienueberblick fuer die spaeteren Vertiefungs-UEs.
+
+Wichtig ist, dass UE08 keine Toolliste wird. Jede Familienfolie muss als Antwort auf ein Problem gelesen werden. Ebenso darf BASE nicht als Einladung zu \glqq inkonsistent ist egal\grqq\ verstanden werden. Die leitende Formulierung sollte eher sein: \glqq Hier werden andere Prioritaeten gesetzt.\grqq
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item 0--5 Min: Einstieg ueber globale Web-App
+  \item 5--15 Min: Treiber fuer NoSQL
+  \item 15--25 Min: ACID und BASE sauber gegeneinander aufbauen
+  \item 25--33 Min: Interaktion zu ACID/BASE-Aussagen
+  \item 33--40 Min: NoSQL-Familien im Ueberblick
+  \item 40--45 Min: Transfer und Wissenssicherung
+\end{itemize}
+
+\section*{Was unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item NoSQL entstand aus realen Skalierungs- und Modellproblemen.
+  \item ACID und BASE beschreiben unterschiedliche Prioritaetsrahmen.
+  \item NoSQL ist ein Familienname fuer verschiedene Systemrichtungen.
+\end{itemize}
+
+\section*{Didaktische Stolperstellen}
+\textbf{Stolperstelle 1:} NoSQL wird als \glqq besser als SQL\grqq\ gelesen.\\
+\textbf{Hinweis:} Betonen Sie konsequent, dass NoSQL nur fuer bestimmte Probleme attraktiv wird und relationale Systeme keineswegs pauschal ersetzt.
+
+\textbf{Stolperstelle 2:} BASE wird mit Regellosigkeit verwechselt.\\
+\textbf{Hinweis:} Formulieren Sie BASE als verteilte Priorisierung, nicht als Nachlaessigkeit.
+
+\textbf{Stolperstelle 3:} Familien werden zu frueh mit Produkten verwechselt.\\
+\textbf{Hinweis:} Halten Sie die Familien als Problemantworten sichtbar: Direktzugriff, flexible Einheit, verteilte Tabellensicht, Beziehungswelt.
+
+\section*{Erwartbare Rueckfragen}
+\textbf{Ist NoSQL immer schemafrei?}\\
+Antwortlogik: Nein. Haeufig verschiebt sich nur die Art oder der Ort, an dem Struktur und Validierung durchgesetzt werden.
+
+\textbf{Heisst NoSQL automatisch eventual consistency?}\\
+Antwortlogik: Nein. Viele Systeme erlauben unterschiedliche Konsistenzformen. NoSQL ist kein Synonym fuer beliebige Sichtbarkeitslogik.
+
+\textbf{Warum heisst es NoSQL, wenn manche Systeme trotzdem Abfragesprachen haben?}\\
+Antwortlogik: Der Begriff ist historisch und nicht besonders praezise. Entscheidend ist nicht der Name, sondern die Problemstellung, auf die reagiert wird.
+
+\section*{Interaktion: Erwartungshorizont}
+Bei der Zuordnung von Aussagen zu ACID oder BASE sollten Studierende Aussagen wie \glqq stale reads moeglich\grqq\ oder \glqq globale Verfuegbarkeit wichtig\grqq\ eher BASE zuordnen. Aussagen wie \glqq sofort eindeutiger Zustand\grqq\ oder \glqq Isolation zentral\grqq\ liegen eher auf der ACID-Seite. Grenzfaelle sind didaktisch nuetzlich. Wenn die Gruppe diskutiert, ob eine Aussage zwingend oder nur typischerweise passt, ist das kein Problem, solange die Begruendung sauber bleibt.
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Folie \glqq Drei Treiber fuer NoSQL\grqq:} \glqq NoSQL ist keine Erfindung aus Langeweile, sondern eine Reaktion auf Last, Verteilung und flexible Datenformen.\grqq
+
+\textbf{Folie \glqq ACID vs BASE\grqq:} \glqq Diese Gegenueberstellung ist kein Urteil ueber gut und schlecht, sondern ueber Prioritaeten und Preise.\grqq
+
+\textbf{Folie \glqq NoSQL-Familien-Landkarte\grqq:} \glqq Spätere UEs zoomen in diese vier Richtungen hinein. Heute geht es nur darum, die Landkarte sauber zu legen.\grqq
+
+\section*{Hinweise fuer Uebergaenge}
+Der Uebergang aus UE07 lautet: \glqq Mit dem Kriterienraster koennen wir jetzt nachvollziehen, warum klassische Standardmuster in manchen Faellen unter Druck geraten und andere Familien attraktiv werden.\grqq Der Uebergang zu UE09 sollte heissen: \glqq Als erstes zoomen wir in die schlichteste NoSQL-Familie hinein: Key-Value.\grqq
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Die UE ist verstanden, wenn Studierende NoSQL nicht als Schlagwort, sondern als Antwort auf eine Problemkonstellation formulieren koennen. Ein Warnsignal ist, wenn \glqq NoSQL\grqq\ nur mit \glqq schnell\grqq\ oder \glqq ohne Schema\grqq\ assoziiert wird. Ebenso kritisch ist, wenn BASE bloss mit \glqq inkonsistent\grqq\ gleichgesetzt wird.
+
+\section*{Kuerzungsoptionen}
+Wenn Zeit fehlt, kuerzen Sie zuerst die breitere Diskussion historischer Hintergruende und dann die Familienuebersicht. Die Treiberphase und die ACID/BASE-Interaktion sollten erhalten bleiben, weil dort das eigentliche Begriffsverstaendnis entsteht.
+
+\section*{Typische Fehlvorstellungen}
+\begin{itemize}[leftmargin=*]
+  \item NoSQL sei ein Ersatz fuer jede relationale Datenbank.
+  \item BASE bedeute keine Regeln oder keine Datenqualitaet.
+  \item Alle NoSQL-Systeme seien untereinander aehnlich.
+\end{itemize}
+
+\section*{Diskussionsmanagement}
+Wenn Studierende konkrete Produkte nennen, fragen Sie sofort nach dem Problem, das dieses Produkt loesen soll. Diese Rueckfrage ist in UE08 besonders effektiv, weil sie die UE auf ihrer eigentlichen Ebene haelt: Problem, Prioritaet, Antwortfamilie.
+
+\end{document}

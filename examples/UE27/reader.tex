@@ -1,0 +1,105 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE27: Wiederholung und Integration}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Wie haengen Storage, Processing und Zugriff als gemeinsames Kursmodell zusammen?\\
+\textbf{Einordnung:} UE27 ist die integrierende Abschlusseinheit des Kurses. Sie verdichtet die zentralen Unterscheidungen zu einem wiederholbaren Gesamtbild.
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen Systeme stabil den Rollen Storage, Processing und Zugriff zuordnen. (Bloom: Einordnen)
+  \item Die Studierenden koennen HDFS und Object Store sowie MapReduce und Spark sauber abgrenzen. (Bloom: Vergleichen)
+  \item Die Studierenden koennen typische Fehlzuordnungen im Gesamtbild erkennen und korrigieren. (Bloom: Beurteilen)
+\end{itemize}
+
+\section{Wiederholung als Modell, nicht als Liste}
+\coretag\\
+Die letzte UE des Kurses hat eine andere Aufgabe als die frueheren Einheiten. Es geht nicht mehr darum, ein neues Konzept aufzubauen, sondern darum, ein Gesamtmodell zu stabilisieren. Gerade hier liegt eine didaktische Gefahr: Wiederholung kann leicht in lose Merkmallisten oder in ein blosses Durchgehen alter Themen kippen. Das hilft selten. Wiederholung wird erst dann wirksam, wenn sie Strukturen sichtbar macht. Genau deshalb arbeitet UE27 nicht mit neuen Inhalten, sondern mit wenigen grossen Unterscheidungen.
+
+Die wichtigste Verdichtung des Kurses lautet: Storage ist nicht Processing, Processing ist nicht Zugriff. Diese drei Rollen ordnen fast alle behandelten Systeme ein. HDFS und Object Store gehoeren primaer in den Speicherraum. MapReduce und Spark gehoeren in die Verarbeitung. HBase liegt naeher am gezielten Zugriff. Dieses Gesamtbild ist didaktisch stark, weil es nicht nur einzelne Begriffe repraesentiert, sondern die innere Logik der Veranstaltung zusammenhaelt.
+
+\section{Storage, Processing, Zugriff als stabiles Geruest}
+Der Speicherraum beantwortet die Frage, wie Daten gehalten und bereitgestellt werden. In diesem Raum wurden HDFS und Object Store behandelt. Beide loesen Speicherfragen, aber mit unterschiedlicher Kopplungs- und Nutzungsidee. Der Verarbeitungsraum beantwortet die Frage, wie aus Daten geordnete Resultate entstehen. Hier stehen MapReduce und Spark. Der Zugriffsraum schliesslich betrifft die Frage, wie Ergebnisse oder einzelne Datensaetze gezielt genutzt werden. HBase ist genau deshalb im Kurs so wichtig, weil es diese dritte Rolle schaerft.
+
+Dieses Geruest ist nicht nur eine Merkhilfe, sondern ein Diagnose- und Pruefungsinstrument. Viele falsche Antworten in Klausuren entstehen, weil diese drei Rollen vermischt werden. Sobald ein System mit grossen Datenmengen arbeitet, wird es vorschnell fuer universell gehalten. Das fuehrt etwa dazu, Spark als Speicherbasis oder HBase als allgemeine Analyseplattform zu lesen. UE27 korrigiert solche Verwechslungen durch konsequente Rueckbindung an das gemeinsame Geruest.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=black!85,line width=1.5pt,fill=teal!70!black,text=white,rounded corners=6pt,minimum width=4.0cm,minimum height=1.1cm,font=\bfseries] (s) at (-4.3,0) {Storage};
+  \node[font=\small\bfseries,text=white] at (-4.3,-0.28) {HDFS / Object Store};
+  \node[draw=black!85,line width=1.5pt,fill=orange!85!black,text=white,rounded corners=6pt,minimum width=4.0cm,minimum height=1.1cm,font=\bfseries] (p) at (0,0) {Processing};
+  \node[font=\small\bfseries,text=white] at (0,-0.28) {MapReduce / Spark};
+  \node[draw=black!85,line width=1.5pt,fill=black!80,text=white,rounded corners=6pt,minimum width=4.0cm,minimum height=1.1cm,font=\bfseries] (z) at (4.3,0) {Zugriff};
+  \node[font=\small\bfseries,text=white] at (4.3,-0.28) {HBase / Nutzung};
+\end{tikzpicture}
+\caption{Das Gesamtmodell des Kurses verdichtet Systeme entlang ihrer Rolle statt entlang von Produktlisten.}
+\end{figure*}
+
+\section{Die grossen Vergleiche des Kurses}
+Zwei Vergleiche tragen den Stoff besonders stark. Der erste lautet HDFS gegen Object Store. Beide gehoeren in den Speicherraum, unterscheiden sich aber in ihrer Einbettung in Architekturen. HDFS steht naeher an clusternahem, verteiltem Dateidenken. Object Store steht fuer eine losere, serviceartige Speicherbasis. Der zweite Vergleich lautet MapReduce gegen Spark. Auch hier gehoeren beide Systeme in denselben Grundraum, unterscheiden sich aber im Verarbeitungsmodell. MapReduce ist staerker auf eine feste Pipeline zugeschnitten. Spark erlaubt reichere, flexiblere Folgen von Verarbeitungsschritten.
+
+Didaktisch ist wichtig, dass diese Vergleiche nicht in isolierte Paare zerfallen. Sie erhalten ihren Sinn erst im Gesamtbild. HDFS und Object Store loesen Speicherfragen, nicht Zugriffsfragen. MapReduce und Spark loesen Verarbeitungsfragen, nicht Speicherfragen. Wer diese Einbettung sauber mitdenkt, kann spaeter auch neue Szenarien besser lesen. Genau darin liegt der Mehrwert der integrierenden Wiederholung.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Rolle} & \textbf{Zentrale Systeme} & \textbf{Leitfrage} \\
+\midrule
+Storage & HDFS, Object Store & Wie werden Daten dauerhaft und verteilt bereitgestellt? \\
+Processing & MapReduce, Spark & Wie werden Daten geordnet verarbeitet und ausgewertet? \\
+Zugriff & HBase, Nutzungsschicht & Wie werden Datensaetze oder Ergebnisse gezielt genutzt? \\
+\bottomrule
+\end{tabularx}
+\caption{Die Wiederholung verdichtet den Kurs auf Rollen, Systeme und Leitfragen.}
+\end{table*}
+
+\section{Mini-Case: Der CampusShop als Gesamtbild}
+Im CampusShop lassen sich die drei Rollen noch einmal klar zeigen. Klicks, Bestellungen und Medien bilden den Datenanfall. HDFS oder Object Store koennen als Speicherbasis fuer grosse, heterogene Daten dienen. MapReduce oder Spark bilden daraus Berichte und Auswertungen. HBase liegt naeher, wenn einzelne Vorgaege schnell gefunden werden sollen. Dieser Mini-Case zeigt genau den Grund, warum die Schlusswiederholung nicht mit losen Einzelthemen endet: Erst das gemeinsame Bild macht die Unterschiede praktisch nutzbar.
+
+Zugleich zeigt dieses Beispiel, dass der Kurs keine isolierten Technologien behandeln wollte. Die Systeme ergeben erst im Zusammenspiel eine Architektur. UE27 macht deshalb sichtbar, wie Rollen, Systeme und Fragen zusammenhaengen. Diese Verdichtung ist fuer die Klausur wertvoll, weil sie viele Einzelthemen auf wenige stabile Muster zurueckfuehrt.
+
+\section{Typische Fehlzuordnungen}
+\exttag\\
+Die wohl haeufigste Fehlzuordnung lautet, Spark als universelle Loesung zu lesen. Das verkennt, dass Spark zwar eine starke Verarbeitungsschicht ist, aber keine allgemeine Speicherbasis und auch kein zugriffsnahes System ersetzt. Eine zweite Fehlzuordnung besteht darin, HBase in den Speicherraum zu ziehen, nur weil es grosse Datenmengen verwaltet. Fachlich sinnvoller ist die Einordnung ueber das Zugriffsmuster. Eine dritte Fehlzuordnung betrifft HDFS und Object Store: Beide sind nicht \glqq dasselbe in modern oder alt\grqq, sondern unterschiedliche Antworten im selben Speicherraum.
+
+Gerade solche Fehlzuordnungen sind fuer die Schlussphase des Kurses besonders lehrreich, weil sie sichtbar machen, wo das Gesamtmodell noch unscharf ist. Wiederholung ist daher nicht nur bestaetigend, sondern auch klaerend. Sie zeigt, welche Begriffe stabil sitzen und wo noch Mischbilder im Kopf bestehen.
+
+\section{Wie argumentiere ich in der Klausur?}
+Fuer die Klausur ist UE27 kein neues Stoffgebiet, sondern ein Integrationswerkzeug. Gute Antworten koennen sich hier stark auf die Rollenlogik stuetzen. Bei Einordnungsfragen sollte zuerst klar werden, ob ein System eher Storage, Processing oder Zugriff betrifft. Bei Vergleichsfragen hilft es, die beiden grossen Paare des Kurses entlang eines Kriteriums zu kontrastieren. Bei Begruendungsaufgaben ist das Gesamtbild besonders hilfreich, weil es verhindert, dass Systeme aus ihrer Rolle herausgeloest werden.
+
+Die praktischste Merkhilfe fuer die Pruefung lautet deshalb: Rolle vor Produkt, Kriterium vor Wertung, Passung vor Schlagwort. Wer diesen Dreischritt beherzigt, nutzt die Schlusswiederholung nicht als lose Erinnerung, sondern als Ordnungsmodell fuer Antworten.
+
+\section*{Zusammenfassung}
+UE27 verankert das Kursmodell entlang der drei grossen Rollen Storage, Processing und Zugriff. HDFS und Object Store gehoeren in den Speicherraum, MapReduce und Spark in die Verarbeitung, HBase in die zugriffsnahe Schicht. Genau diese Rollenlogik macht aus vielen Einzelthemen ein integriertes Verstaendnis.
+
+\end{document}

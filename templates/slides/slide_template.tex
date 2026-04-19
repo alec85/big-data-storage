@@ -1,0 +1,67 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../../templates/slides/beamer_preamble.tex}
+
+\title[Big Data Storage]{UEXX: Titel der Unterrichtseinheit}
+\subtitle[Block X]{Block X · Einordnung der Einheit}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Leitfrage und Lernziele}
+  \begin{block}{Leitfrage}
+    Welche fachliche Entscheidung oder welches Kernproblem trägt diese UE?
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \textbf{Die Studierenden können ...}
+    \begin{itemize}
+      \item ... Kernbegriff A erklären.
+      \item ... Begriff B vergleichen.
+    \end{itemize}
+    \column{0.48\textwidth}
+    \textbf{Didaktische Setzung}
+    \begin{itemize}
+      \item eine Hauptidee pro Folie
+      \item Visualisierung statt Textwand
+      \item Wissenssicherung am Schluss
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung}
+  \begin{center}
+    \begin{tikzpicture}[node distance=1.2cm,>=Latex]
+      \node[draw,rounded corners,fill=BDSSand,minimum width=2.8cm,minimum height=0.9cm] (a) {Ausgangslage};
+      \node[draw,rounded corners,fill=BDSSand,right=of a,minimum width=2.8cm,minimum height=0.9cm] (b) {Mechanik};
+      \node[draw,rounded corners,fill=BDSSand,right=of b,minimum width=2.8cm,minimum height=0.9cm] (c) {Konsequenz};
+      \draw[->,thick,BDSBlue] (a) -- (b);
+      \draw[->,thick,BDSBlue] (b) -- (c);
+    \end{tikzpicture}
+  \end{center}
+  \vspace{0.3cm}
+  \visualhint{einfache Ursache-Wirkung-Kette statt Fließtext}
+\end{frame}
+
+\begin{frame}{Interaktion}
+  \begin{exampleblock}{Kurzformat für 3 bis 5 Minuten}
+    Ordnen, vergleichen oder begründen lassen. Die Interaktion stützt ein Lernziel und endet mit
+    einer sichtbaren Auswertung.
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Wissenssicherung}
+  \begin{alertblock}{Das sollte jetzt sitzen}
+    \begin{itemize}
+      \item Kernbegriff
+      \item Transferregel
+      \item Abgrenzung zu einem Nachbarthema
+    \end{itemize}
+  \end{alertblock}
+\end{frame}
+
+\end{document}

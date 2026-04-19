@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE27}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} Den gesamten Kursstoff zu einem stabilen Gesamtmodell verdichten und letzte Verwechslungen gezielt aufloesen.\\
+\textbf{Leitfrage:} Wie haengen Storage, Processing und Zugriff als gemeinsames Kursmodell zusammen?
+
+\section*{Einordnung in den Block}
+UE27 ist die integrative Schlussuebung des Kurses. Sie fuehrt keine neuen Themen ein, sondern verdichtet die zentralen Rollen, Vergleiche und Systembeziehungen. Methodisch ist sie eine bewusste Mischung aus Wiederholung, Zuordnung und Fehlerkorrektur. Gerade dadurch eignet sie sich gut als Abschluss vor der eigentlichen Pruefungsvorbereitung oder als letzter grosser Ueberblick.
+
+\section*{Roter Faden}
+Starten Sie mit den grossen Unterscheidungen: Storage, Processing und Zugriff. Setzen Sie dann die Signaturfolie als Gesamtuebersicht. Anschliessend wiederholen Sie die beiden grossen Vergleichspaare HDFS vs Object Store und MapReduce vs Spark sowie die Rolle von HBase. Die Interaktionen sollen nicht nur aktivieren, sondern sichtbar machen, ob das Kursmodell wirklich sitzt. Im letzten Drittel geht es vor allem um Fehlererkennung, Mini-Case und kompakte Wissenssicherung.
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item 0--6 Min: Einstieg und grobe Kursstruktur
+  \item 6--14 Min: Signaturfolie Gesamtuebersicht
+  \item 14--24 Min: die grossen Vergleiche und HBase-Rolle
+  \item 24--35 Min: Zuordnungsspiel und Fehlererkennung
+  \item 35--41 Min: Mini-Case und Transfer
+  \item 41--45 Min: Wissenssicherung
+\end{itemize}
+
+\section*{Was unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item Storage ist nicht Processing, Processing ist nicht Zugriff.
+  \item HDFS und Object Store gehoeren in den Speicherraum.
+  \item MapReduce und Spark gehoeren in die Verarbeitung.
+  \item HBase ist zugriffsnah einzuordnen.
+  \item Rollen gehen fachlich vor Produktmythen.
+\end{itemize}
+
+\section*{Leitfragen fuer die Durchfuehrung}
+\begin{itemize}[leftmargin=*]
+  \item Welche Rolle loest dieses System primaer?
+  \item Welcher Vergleich gehoert in denselben Rollenraum?
+  \item Welche Fehlzuordnung liegt in dieser Aussage?
+  \item Was ist das minimale Gesamtmodell, das fuer die Klausur tragfaehig bleibt?
+\end{itemize}
+
+\section*{Didaktische Stolperstellen}
+\textbf{Stolperstelle 1:} Die UE wird zu einer losen Zusammenfassung ohne Struktur.\\
+\textbf{Gegenmittel:} Immer wieder auf die drei Rollen zurueckfuehren.
+
+\textbf{Stolperstelle 2:} Wiederholung wird zu passiv.\\
+\textbf{Gegenmittel:} Die Zuordnungsspiele wirklich als Diagnose nutzen und nicht nur abfragen.
+
+\textbf{Stolperstelle 3:} HBase bleibt als Sonderfall unscharf.\\
+\textbf{Gegenmittel:} Wiederholt klar sagen, dass HBase nicht allgemeine Speicherbasis und nicht freie Analyse-Engine ist.
+
+\section*{Interaktionen: Erwartungshorizont}
+Beim Zuordnungsspiel sollen die Studierenden Systeme zunaechst den drei Rollen zuordnen. Wichtig ist hier nicht Geschwindigkeit, sondern die Begruendung. Bei der Fehlererkennung sollen bewusst falsche Aussagen sprachlich korrigiert werden. Die beste Antwortform ist nicht bloss \glqq falsch\grqq, sondern eine kurze sachliche Korrektur mit Rollenbezug.
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Hero-Folie:} \glqq Der Kurs bleibt dann im Kopf, wenn wir ihn nicht als Sammlung einzelner Werkzeuge, sondern als Rollenmodell lesen.\grqq
+
+\textbf{Signaturfolie:} \glqq Diese drei Spalten sind kein Merkschema auswendig, sondern das Geruest, auf das fast alle Themen zurueckgefuehrt werden koennen.\grqq
+
+\textbf{Fehlerfolien:} \glqq Falsche Aussagen sind didaktisch wertvoll, weil sie zeigen, wo Rollen noch durcheinandergehen.\grqq
+
+\section*{Typische Missverstaendnisse}
+\begin{itemize}[leftmargin=*]
+  \item Spark sei zugleich Speicherbasis, Verarbeitung und Zugriffswerkzeug.
+  \item HBase sei einfach eine schnellere Variante allgemeiner Datenspeicherung.
+  \item Object Store und HDFS unterschieden sich nur in Modernitaet, nicht in Architekturlogik.
+  \item MapReduce und Spark seien bloss Varianten desselben Werkzeugs ohne inhaltliche Differenz.
+\end{itemize}
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Verstaendnis zeigt sich daran, dass Studierende Systeme sicher ihrer Rolle zuordnen und Fehlaussagen sprachlich korrigieren koennen. Ein Warnsignal waere, wenn Begriffe wie \glqq schneller\grqq\ oder \glqq moderner\grqq\ staerker auftreten als Begriffe wie Storage, Processing, Zugriff, Zugriffsmuster oder Flexibilitaet.
+
+\section*{Musterloesungen fuer die UE}
+\textbf{Storage:} HDFS und Object Store.\\
+\textbf{Processing:} MapReduce und Spark.\\
+\textbf{Zugriff:} HBase als zugriffsnahe Schicht.\\
+\textbf{Fehlerkorrektur:} Spark ist nicht die Speicherbasis, sondern die Verarbeitungsschicht.
+
+\section*{Kuerzungsoptionen}
+Wenn Zeit knapp wird, kuerzen Sie zuerst die zusaetzliche Leitfragenfolie und den Mini-Case. Nicht kuerzen sollten Sie die Gesamtuebersicht, mindestens eine Zuordnungsinteraktion und die Fehlererkennung. Dort zeigt sich, ob das Kursmodell wirklich sitzt.
+
+\section*{Pruefungshinweis}
+UE27 ist ein guter Ort, um den Studierenden eine letzte einfache Ordnung fuer die Klausur mitzugeben: Rolle vor Produkt, Vergleich nur mit Kriterium, HBase nicht falsch einhaengen. Diese wenigen Sätze tragen viele Aufgaben besser als jede lange Auswendiglernliste.
+
+\end{document}

@@ -1,0 +1,420 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../../templates/slides/beamer_preamble.tex}
+
+\title[UE11: Wide Column Stores]{UE11: Wide Column Stores}
+\subtitle[Block C]{Block C · NoSQL im Detail}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Titel, Einordnung, Leitfrage}
+  \begin{block}{Leitfrage}
+    Wie funktionieren Column Families und wofuer sind sie optimiert?
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{itemize}
+      \item UE11 vertieft NoSQL jenseits von Key-Value und Dokumenten.
+      \item Im Zentrum stehen Row Key, Column Family und Zugriffspfad.
+      \item Die Leitfrage lautet nicht \glqq Wie sieht HBase aus?\grqq, sondern \glqq Welche Datenlogik braucht ein Wide Column Store?\grqq
+    \end{itemize}
+    \column{0.38\textwidth}
+    \begin{exampleblock}{Klausurrelevanz}
+      Mittel: Row Key, Wide Rows, Sparse Columns, Systemeinordnung.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Lernziele}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Beschreiben}
+      Column Families, Row Key und Cell als Modellbausteine einordnen
+    \end{block}
+    \begin{block}{Erklaeren}
+      Wide Rows und Sparse Columns als Zugriffsidee verstehen
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Vergleichen}
+      HBase und Cassandra grob gegeneinander abgrenzen
+    \end{block}
+    \begin{block}{Nennen}
+      die LSM-Idee als Hintergrund fuer den Write Path erklaeren
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Einstieg: Sensorzeitreihen mit vielen Messpunkten}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Dichte}
+      ein Sensor liefert laufend Werte ueber Zeit
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Luecken}
+      nicht jedes Attribut ist zu jedem Zeitpunkt vorhanden
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Frage}
+      Welches Modell bleibt schnell, wenn viele Zeilen breit und ungleichmaessig gefuellt sind?
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSInk] (current page.south west) rectangle (current page.north east);
+    \fill[BDSGold] (current page.south west) rectangle ([xshift=0.9cm]current page.north east);
+  \end{tikzpicture}
+  \vspace*{1.8cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.76\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}Wide Column Stores\par}
+    \vspace{0.35cm}
+    {\Large\color{white!82}Nicht jede Zelle ist gleich wichtig. Entscheidend ist, wie der Row Key den Zugriff fuehrt.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \vspace*{2.2cm}
+  \begin{center}
+    {\fontsize{30}{34}\selectfont\bfseries\color{white}Die Schluesselfrage lautet nicht nur \glqq welche Daten?\grqq, sondern \glqq in welcher Reihenfolge werden sie gelesen?\grqq\par}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Das Grundmodell}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Row Key}
+      ordnet Daten in einer lesbaren Reihenfolge
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Column Family}
+      fasst logisch verwandte Spalten zusammen
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Cell}
+      speichert einen konkreten Wert in Zeile und Family
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Wide Row fuer einen Sensor}
+  \begin{center}
+    \begin{beamercolorbox}[wd=0.9\textwidth,rounded=true,shadow=false,sep=0.14cm]{block body}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.1cm]{background canvas}
+        {\Large\bfseries\color{BDSNavy}Row Key\par}
+        \vspace{0.04cm}
+        {\large\bfseries\color{BDSBlue}sensor-17\#2026-04-16\par}
+      \end{beamercolorbox}
+      \vspace{0.12cm}
+      \begin{columns}[T,onlytextwidth]
+        \column{0.31\textwidth}
+        \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+          {\Large\bfseries\color{BDSBlue}meta\par}
+          \vspace{0.06cm}
+          \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.06cm]{block body}
+            {\large typ\par}
+          \end{beamercolorbox}
+          \vspace{0.05cm}
+          \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.06cm]{block body}
+            {\large standort\par}
+          \end{beamercolorbox}
+        \end{beamercolorbox}
+        \column{0.31\textwidth}
+        \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+          {\Large\bfseries\color{BDSTeal}values\par}
+          \vspace{0.06cm}
+          \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.06cm]{block body}
+            \centering
+            {\large\bfseries 08:00 \hspace{0.2cm}$\rightarrow$\hspace{0.2cm} 08:05 \hspace{0.2cm}$\rightarrow$\hspace{0.2cm} 08:10\par}
+          \end{beamercolorbox}
+          \vspace{0.06cm}
+          \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.06cm]{block body}
+            \centering
+            {\large 21.4 \hspace{0.5cm} 21.7 \hspace{0.5cm} 21.5\par}
+          \end{beamercolorbox}
+        \end{beamercolorbox}
+        \column{0.31\textwidth}
+        \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+          {\Large\bfseries\color{BDSGold!80!black}flags\par}
+          \vspace{0.06cm}
+          \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.06cm]{block body}
+            {\large alarm\par}
+          \end{beamercolorbox}
+          \vspace{0.05cm}
+          \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.06cm]{block body}
+            {\large wartung\par}
+          \end{beamercolorbox}
+        \end{beamercolorbox}
+      \end{columns}
+    \end{beamercolorbox}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Was Wide Rows leisten}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Zeitnah}
+      viele Werte eines Objekts liegen nah beieinander
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Gezielt}
+      Range-Zugriffe entlang des Row Key werden guenstig
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Unregelmaessig}
+      leere Felder muessen nicht wie volle Tabellen aussehen
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Zugriffspfad ueber den Row Key}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.24\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,ht=1.8cm,dp=0.08cm,rounded=true,shadow=false,sep=0.08cm]{block body}
+      {\large\bfseries\color{BDSBlue}Anfrage\par}
+      \vspace{0.08cm}
+      {\small\bfseries sensor-17, heute}
+    \end{beamercolorbox}
+    \column{0.1\textwidth}
+    \begin{center}
+      \vspace{0.48cm}
+      {\Huge\bfseries\color{BDSInk}$\Rightarrow$}
+    \end{center}
+    \column{0.24\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,ht=1.8cm,dp=0.08cm,rounded=true,shadow=false,sep=0.08cm]{block body}
+      {\large\bfseries\color{BDSTeal}Row Key\par}
+      \vspace{0.08cm}
+      {\small\bfseries fuehrt zur passenden Zeile}
+    \end{beamercolorbox}
+    \column{0.1\textwidth}
+    \begin{center}
+      \vspace{0.48cm}
+      {\Huge\bfseries\color{BDSInk}$\Rightarrow$}
+    \end{center}
+    \column{0.24\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,ht=1.8cm,dp=0.08cm,rounded=true,shadow=false,sep=0.08cm]{block body}
+      {\large\bfseries\color{BDSGold!80!black}Family\par}
+      \vspace{0.08cm}
+      {\small\bfseries nur relevante Spalten lesen}
+    \end{beamercolorbox}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Sparse Columns sind kein Defekt}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Relationale Intuition}
+      jede Zeile soll moeglichst dieselbe Form haben
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Wide-Column-Logik}
+      ungleich gefuellte Zeilen sind normal, wenn der Zugriff davon profitiert
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+    \fill[BDSBlue] (current page.west) rectangle ([xshift=1.0cm]current page.east);
+  \end{tikzpicture}
+  \vspace*{1.85cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.76\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}Der Row Key ist die eigentliche Modellentscheidung\par}
+    \vspace{0.35cm}
+    {\Large\color{white!84}Wenn der Schluessel falsch gewaehlt ist, kann das ganze Modell langsam werden.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{Interaktion: Column-Family-Design fuer Sensoren}
+  \begin{block}{Aufgabe}
+    Sie modellieren Sensordaten fuer Temperatur, Standort, Alarmstatus und Messwerte ueber Zeit.
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{1}
+      Welcher Row Key stuetzt den Hauptzugriff?
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{2}
+      Welche Daten liegen in welcher Family?
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{3}
+      Was wuerde ein unguenstiger Row Key kosten?
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Auswertung der Interaktion}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Plausibel}
+      sensor-id plus Zeitfenster als lesenahe Ordnung
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Sinnvoll}
+      Metadaten und Messwerte in getrennten Families
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Riskant}
+      zufaellige oder fachlich irrelevante Reihenfolge im Key
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Write Path: Warum die LSM-Idee hilft}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Schreiben}
+      neue Werte werden zunaechst schnell aufgenommen
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Ordnen}
+      spaeter werden Daten organisiert zusammengefuehrt
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Effekt}
+      write-intensive Last wird beherrschbarer
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Systeme im Ueberblick}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{HBase}
+      eher mastergesteuerte Architektur auf HDFS-Naehe
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Cassandra}
+      peer-to-peer orientiert, stark auf Verteilung und Replikation ausgelegt
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: HBase vs Cassandra}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{block body}
+      {\Large\bfseries\color{BDSBlue}HBase\par}
+      \vspace{0.1cm}
+      \begin{beamercolorbox}[wd=0.72\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+        \centering
+        {\large\bfseries Master\par}
+      \end{beamercolorbox}
+      \vspace{0.08cm}
+      \begin{columns}[T,onlytextwidth]
+        \column{0.48\textwidth}
+        \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+          \centering
+          {\large RegionServer\par}
+        \end{beamercolorbox}
+        \column{0.48\textwidth}
+        \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+          \centering
+          {\large RegionServer\par}
+        \end{beamercolorbox}
+      \end{columns}
+      \vspace{0.12cm}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+        {\large\bfseries\color{BDSNavy}Master steuert, RegionServer tragen Datenbereiche\par}
+      \end{beamercolorbox}
+    \end{beamercolorbox}
+    \column{0.48\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{block body}
+      {\Large\bfseries\color{BDSTeal}Cassandra\par}
+      \vspace{0.1cm}
+      \begin{columns}[T,onlytextwidth]
+        \column{0.31\textwidth}
+        \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+          \centering
+          {\large Node\par}
+        \end{beamercolorbox}
+        \column{0.31\textwidth}
+        \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+          \centering
+          {\large Node\par}
+        \end{beamercolorbox}
+        \column{0.31\textwidth}
+        \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+          \centering
+          {\large Node\par}
+        \end{beamercolorbox}
+      \end{columns}
+      \vspace{0.12cm}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+        {\large\bfseries\color{BDSNavy}Gleichartige Knoten teilen Verteilung und Replikation\par}
+      \end{beamercolorbox}
+    \end{beamercolorbox}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Was Wide Column Stores gut koennen}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Zeitreihen}
+      lesenahe Reihenfolge ueber Schluessel
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Skalierung}
+      viele Schreib- und Lesevorgaenge ueber grosse Tabellen
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Flexible Breite}
+      ungleich gefuellte Zeilen bleiben natuerlich
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Wo Grenzen sichtbar werden}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Schwierig}
+      spontane relationale Abfragen ueber viele nicht vorbereitete Pfade
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Wichtig}
+      der falsche Row Key ist schwer spaeter zu reparieren
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Transfer}
+  \begin{block}{Was waere eine gute Wahl?}
+    Ein Logistiksystem liest meist \glqq alle Ereignisse zu einem Paket in zeitlicher Reihenfolge\grqq. Passt hier eher ein relationales Schema, ein Dokument oder ein Wide Column Store?
+  \end{block}
+  \begin{alertblock}{Leitgedanke}
+    Begruenden Sie ueber Zugriffspfad, nicht ueber Modebegriffe.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Wissenssicherung}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Merksatz 1}
+      Column Families ordnen Spalten logisch, nicht nur optisch.
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Merksatz 2}
+      Wide Rows leben vom passenden Row Key.
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Check}
+      Warum ist der Row Key die kritische Designentscheidung?
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE15}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} Die HDFS-Architektur aus UE14 in konkrete Lese- und Schreibablaeufe ueberfuehren, ohne in Implementierungsdetails abzurutschen.\\
+\textbf{Leitfrage:} Wie arbeitet HDFS beim Lesen und Schreiben?
+
+\section*{Einordnung in den Block}
+UE15 ist die operative Vertiefung zu UE14. Die Studierenden kennen bereits das Grundbild mit NameNode, DataNodes und Bloecken. Jetzt muessen sie erkennen, dass Architektur in HDFS immer als Zusammenspiel von Rollen und Pfaden zu lesen ist. Die UE bereitet damit direkt auf UE16 vor, in der Eigenschaften, Fehlertoleranz und Grenzen sauber eingeordnet werden.
+
+\section*{Roter Faden}
+Starten Sie mit der Frage, was bei einem simplen \texttt{write()} ueberhaupt passiert. Das erzeugt sofort einen Bedarf nach Rollen- und Pfadverstaendnis. Danach fuehren Sie die drei Rollen ein und betonen die Trennung von Metadatenpfad und Datenpfad. Im Zentrum der UE stehen anschliessend Write Path und Read Path. Die Interaktion zur Ablaufrekonstruktion sollte nicht als Rateaufgabe, sondern als Strukturierungsaufgabe genutzt werden. Im letzten Drittel folgen Replikation, Rack Awareness und typische Failure-Szenarien.
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item 0--5 Min: Einstieg ueber \texttt{write()} und Leitfrage
+  \item 5--15 Min: Rollen und Architekturgliederung
+  \item 15--25 Min: Write Path und Read Path
+  \item 25--33 Min: Interaktion zur Ablaufrekonstruktion
+  \item 33--40 Min: Replikation, Rack Awareness, Failure-Szenarien
+  \item 40--45 Min: Transfer und Wissenssicherung
+\end{itemize}
+
+\section*{Was unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item Client, NameNode und DataNode haben klar unterschiedliche Rollen.
+  \item Der NameNode koordiniert Metadaten, die DataNodes tragen den Datenstrom.
+  \item Write Path und Read Path sind nicht identisch, sondern funktional asymmetrisch.
+  \item Replikation und Rack Awareness gehoeren zur Fehlertoleranzlogik.
+\end{itemize}
+
+\section*{Didaktische Stolperstellen}
+\textbf{Stolperstelle 1:} Der NameNode wird wieder als Datenspeicher gelesen.\\
+\textbf{Hinweis:} Lassen Sie die Studierenden immer explizit sagen, welche Seite Metadaten und welche Seite Blockdaten traegt.
+
+\textbf{Stolperstelle 2:} Der Write Path wird als eine Reihe loser Kopiervorgaenge missverstanden.\\
+\textbf{Hinweis:} Sprechen Sie von einer Replikationskette und nicht nur von \glqq mehreren Kopien\grqq.
+
+\textbf{Stolperstelle 3:} Der Read Path wird fuer gleich komplex wie der Write Path gehalten.\\
+\textbf{Hinweis:} Betonen Sie die Asymmetrie: Metadaten beim NameNode, Lesen direkt vom DataNode.
+
+\section*{Erwartbare Rueckfragen}
+\textbf{Warum schreibt der Client nicht jede Replik direkt selbst?}\\
+Antwortlogik: Weil HDFS den Replikationsstrom organisiert und damit einen kontrollierten, fehlertoleranten Ablauf erzeugt.
+
+\textbf{Warum ist der NameNode beim Lesen ueberhaupt noch beteiligt?}\\
+Antwortlogik: Weil der Client zuerst wissen muss, auf welchen DataNodes die benoetigten Bloecke liegen.
+
+\textbf{Wozu dient Rack Awareness?}\\
+Antwortlogik: Damit Replikate nicht am selben Ausfallpunkt haengen.
+
+\section*{Interaktion: Erwartungshorizont}
+Bei der Ablaufrekonstruktion ist nicht nur die Reihenfolge selbst wichtig. Bestehen Sie auf Begruendungen. Wenn Gruppen Karten nur numerisch sortieren, fragen Sie nach dem Rollenwechsel zwischen Metadatenpfad und Datenpfad. Genau diese Begruendung ist der eigentliche Lerngewinn.
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Hero-Folie:} \glqq Der Client startet den Vorgang, aber er plant nicht die gesamte Speicherwelt. Der NameNode plant, die DataNodes transportieren.\grqq
+
+\textbf{Write Path:} \glqq Erst wird entschieden, wohin geschrieben werden soll. Erst dann fliesst der Block.\grqq
+
+\textbf{Read Path:} \glqq Der NameNode zeigt den Weg, gelesen wird aber direkt vom Speicher.\grqq
+
+\textbf{Replikation und Racks:} \glqq Mehrere Kopien helfen erst dann wirklich, wenn sie nicht am selben Ausfallpunkt haengen.\grqq
+
+\section*{Hinweise fuer Uebergaenge}
+Der Uebergang aus UE14 kann lauten: \glqq Letzte Woche haben wir HDFS als Grundmodell gesehen. Heute schauen wir nicht nur auf die Bauteile, sondern darauf, wie sie konkret zusammenarbeiten.\grqq Der Uebergang zu UE16 sollte anklingen lassen, dass aus diesen Pfaden nun die Staerken und Grenzen des Systems ableitbar werden.
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Verstaendnis zeigt sich daran, dass Studierende bei einer Ablaufbeschreibung nicht sofort in Produktsprache oder unverbundene Teilschritte verfallen, sondern Rollen, Metadatenpfad und Datenpfad sauber zusammenbringen. Ein Warnsignal ist, wenn Read Path und Write Path als beinahe identisch beschrieben werden oder wenn der NameNode als Speicherort aller Bloecke erscheint.
+
+\section*{Kuerzungsoptionen}
+Wenn Zeit fehlt, kuerzen Sie zuerst die Failure-Szenarien und danach die Transferdiskussion. Nicht kuerzen sollten Sie die Rollenfolie, die beiden Pfadvisualisierungen, die Interaktion und die Wissenssicherung.
+
+\section*{Typische Fehlvorstellungen}
+\begin{itemize}[leftmargin=*]
+  \item Der NameNode speichere die eigentlichen Daten.
+  \item Schreiben bedeute nur, denselben Block mehrfach zu kopieren.
+  \item Lesen laufe ebenfalls ueber eine komplette Replikationskette.
+  \item Rack Awareness sei nur eine optionale Komfortfunktion.
+\end{itemize}
+
+\section*{Diskussionsmanagement}
+Wenn Studierende zu schnell in historische Sonderfaelle oder Implementierungsdetails gehen, holen Sie die Diskussion mit einer Rueckfrage zurueck: \glqq Welche Rolle spielt diese Komponente im Ablauf?\grqq So bleibt die UE auf dem konzeptionellen Niveau, das fuer den Kurs und die Klausur tragfaehig ist.
+
+\end{document}

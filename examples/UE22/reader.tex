@@ -1,0 +1,140 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE22: Spark und DAG-basierte Verarbeitung}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Warum sind DAG-basierte Engines wie Spark flexibler als das starre MapReduce-Modell?\\
+\textbf{Einordnung:} UE22 schliesst direkt an UE21 an und erklaert moderne Verarbeitungssysteme als Arbeitsgraphen aus Operationen.
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen das DAG-Prinzip als Verarbeitungsmodell erklaeren. (Bloom: Verstehen)
+  \item Die Studierenden koennen Transformation und Action unterscheiden. (Bloom: Verstehen)
+  \item Die Studierenden koennen Spark konzeptionell gegen MapReduce einordnen. (Bloom: Vergleichen)
+\end{itemize}
+
+\section{Warum nach MapReduce ein neuer Schritt noetig ist}
+\coretag\\
+UE21 hat gezeigt, wie stark die feste Pipeline aus Map, Shuffle und Reduce fuer klare Batch-Probleme sein kann. Gleichzeitig wurde dort sichtbar, dass genau diese Festigkeit auch begrenzt. Sobald eine Aufgabe aus mehreren aufeinanderfolgenden Operatoren, Zwischenschritten oder Rueckkopplungen besteht, wird das Modell sperrig. UE22 setzt genau an dieser Stelle an. Spark dient hier nicht als Werkzeugtraining, sondern als Beispiel dafuer, wie moderne Engines dieselbe Grundidee verteilter Verarbeitung flexibler organisieren.
+
+Die didaktische Hauptleistung dieser UE besteht darin, Spark als Denkmodell fuer Datenfluss zu lesen. Studierende sollen nicht Programmierschnittstellen lernen, sondern verstehen, dass Verarbeitung nun als Graph aus Abhaengigkeiten geplant werden kann. Das ist der eigentliche Unterschied: Statt eine Aufgabe in eine feste Zweiphasen-Struktur zu pressen, wird ein Netz aus Operationen beschrieben, das spaeter optimiert und ausgefuehrt werden kann.
+
+\section{DAG als Modell fuer Verarbeitungsablaeufe}
+Ein DAG ist ein gerichteter azyklischer Graph. Fuer die Vorlesung muss diese Definition nicht mathematisch vertieft werden. Wichtiger ist ihre funktionale Bedeutung: Die Verarbeitung wird als Folge von Schritten mit klaren Abhaengigkeiten dargestellt. Ein spaeterer Schritt kann auf dem Ergebnis frueherer Schritte aufbauen, aber es gibt keine Rueckschleife im konkreten Ausfuehrungsplan. Damit wird ein Verarbeitungsablauf sichtbar, der reicher ist als eine starre Dreiteilung.
+
+Didaktisch ist das sehr wertvoll, weil hier der Blick von einzelnen Jobs auf ganze Arbeitsplaene wechselt. Ein Datenbestand kann gelesen, gefiltert, transformiert, gruppiert und schliesslich materialisiert werden, ohne dass jede dieser Stufen als eigene harte Jobgrenze verstanden werden muss. Genau darin liegt die Flexibilitaet des Modells. Es denkt in Abhaengigkeiten zwischen Operationen statt nur in einer fixen Folge von Phasen.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=black!85,line width=1.4pt,fill=blue!75!black,text=white,rounded corners=6pt,minimum width=2.6cm,minimum height=0.95cm,font=\bfseries] (a) at (1.6,0) {lesen};
+  \node[draw=black!85,line width=1.4pt,fill=teal!70!black,text=white,rounded corners=6pt,minimum width=2.6cm,minimum height=0.95cm,font=\bfseries] (b) at (5.0,0.8) {filtern};
+  \node[draw=black!85,line width=1.4pt,fill=teal!70!black,text=white,rounded corners=6pt,minimum width=2.6cm,minimum height=0.95cm,font=\bfseries] (c) at (5.0,-0.8) {transformieren};
+  \node[draw=black!85,line width=1.4pt,fill=orange!85!black,text=white,rounded corners=6pt,minimum width=2.9cm,minimum height=0.95cm,font=\bfseries] (d) at (8.6,0) {gruppieren};
+  \node[draw=black!85,line width=1.4pt,fill=black!80,text=white,rounded corners=6pt,minimum width=2.8cm,minimum height=0.95cm,font=\bfseries] (e) at (12.0,0) {Ergebnis};
+  \draw[->,line width=1.4pt,black!85] (a) -- (b);
+  \draw[->,line width=1.4pt,black!85] (a) -- (c);
+  \draw[->,line width=1.4pt,black!85] (b) -- (d);
+  \draw[->,line width=1.4pt,black!85] (c) -- (d);
+  \draw[->,line width=1.4pt,black!85] (d) -- (e);
+\end{tikzpicture}
+\caption{Ein DAG beschreibt nicht nur Schritte, sondern ihre Abhaengigkeiten im gesamten Verarbeitungsplan.}
+\end{figure*}
+
+\section{Transformation und Action}
+Ein zentrales Spark-Konzept der UE ist die Unterscheidung zwischen Transformation und Action. Diese Begriffe sind didaktisch besonders stark, weil sie den Blick weg von APIs hin zur Arbeitslogik lenken. Transformationen veraendern oder erweitern den geplanten Verarbeitungsweg. Sie sagen gewissermassen: Aus diesen Daten soll spaeter noch etwas Bestimmtes gemacht werden. Actions markieren dagegen den Punkt, an dem ein Resultat wirklich gebraucht wird, etwa weil gezaehlt, gespeichert oder ausgegeben werden soll.
+
+Diese Unterscheidung ist wichtig, weil sie erklaert, warum moderne Engines einen Plan zunaechst aufbauen koennen, bevor sie ihn ausfuehren. Gerade dieses spaetere Ausloesen ist der Kern der \glqq lazy evaluation\grqq. Das System haelt also nicht jeden Zwischenschritt sofort physisch fest, sondern merkt sich zunaechst, was auf den Daten geschehen soll. Erst wenn ein Ergebnis benoetigt wird, wird daraus ein konkreter Ausfuehrungsplan.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Begriff} & \textbf{Bedeutung} & \textbf{Didaktische Kernaussage} \\
+\midrule
+Transformation & baut den Arbeitsplan weiter auf & noch kein finales Ergebnis, sondern geplanter Datenfluss \\
+Action & loest Ausfuehrung oder Materialisierung aus & jetzt wird der Plan konkret gebraucht \\
+Lazy Evaluation & plant zuerst, rechnet spaeter & Optimierung wird vor der Ausfuehrung moeglich \\
+\bottomrule
+\end{tabularx}
+\caption{Spark wird besser verstanden, wenn die Begriffe als Verarbeitungslogik statt als API-Vokabeln gelesen werden.}
+\end{table*}
+
+\section{Warum Spark flexibler wirkt}
+Spark ist nicht einfach \glqq MapReduce, nur schneller\grqq. Diese Fehlvorstellung sollte in UE22 explizit korrigiert werden. Der tiefere Unterschied liegt darin, dass Spark ein reichhaltigeres Planungsmodell fuer Abhaengigkeiten traegt. Mehrere aufeinanderfolgende Operationen koennen als zusammenhaengender Graph gelesen und optimiert werden. Dadurch lassen sich mehr Verarbeitungsmuster ausdruecken, ohne jeden Schritt in eine neue starre Jobgrenze zu pressen.
+
+Didaktisch sollte dieser Punkt deutlich von blosser Performance-Rhetorik getrennt werden. Es reicht nicht zu sagen, Spark sei \glqq moderner\grqq\ oder \glqq schneller\grqq. Entscheidend ist, dass das System anders denkt. Nicht die einzelne Zwei-Phasen-Pipeline steht im Mittelpunkt, sondern der gesamte Arbeitsplan. Diese Verschiebung ist fuer das Verstaendnis moderner Verarbeitungssysteme wesentlich wichtiger als einzelne Produktmerkmale.
+
+\section{Verteilte Verarbeitung bleibt trotzdem Verteilung}
+UE22 darf nicht den Eindruck erzeugen, moderne Engines haetten die Probleme verteilter Verarbeitung verschwinden lassen. Auch ein DAG-basiertes System muss Daten partitionieren, Arbeit im Cluster verteilen, Zwischenergebnisse koordinieren und Ressourcen sinnvoll nutzen. Gerade deshalb ist die Verbindung zu UE19 und UE21 so wichtig. Spark ersetzt nicht die Grundlogik verteilter Systeme, sondern organisiert sie anders.
+
+Das heisst fuer die Lehre: Flexibilitaet ist nicht Magie. Sie entsteht aus einem reicheren Arbeitsplan, einer spaeteren Ausloeselogik und der Moeglichkeit, Verarbeitungswege besser aufeinander abzustimmen. Aber auch Spark bleibt von Datenmengen, Netzlast, Partitionen und Ressourcenabstimmung abhaengig. Diese Einordnung schuetzt vor der Fehlvorstellung, DAG-basierte Engines seien automatisch Echtzeitsysteme oder immer ohne Reibung effizient.
+
+\section{Warum Transformation und Action so lehrreich sind}
+Die Unterscheidung zwischen Transformation und Action ist fuer die Vorlesung besonders ergiebig, weil sie den Blick auf moderne Engines ordnet. Viele Studierende erwarten bei Verarbeitungssystemen, dass jede Operation sofort etwas \glqq tut\grqq. Gerade Spark zeigt jedoch, dass Planung und Ausfuehrung bewusst auseinandergezogen werden koennen. Dadurch wird es moeglich, mehrere Verarbeitungsschritte erst als gemeinsamen Arbeitsweg zu verstehen und spaeter auszufuehren.
+
+Didaktisch ist das ein grosser Fortschritt gegenueber rein schrittweiser Denke. Statt jede einzelne Operation isoliert zu lesen, koennen Studierende nun fragen: Welche Teile beschreiben nur den Weg, und an welcher Stelle wird wirklich ein Resultat benoetigt? Wer diese Frage sauber beantworten kann, hat das Grundprinzip moderner Datenfluss-Engines verstanden, auch ohne eine einzige API auswendig zu kennen.
+
+\section{Batch und Streaming begrifflich sauber halten}
+UE22 fuehrt auch in die Unterscheidung zwischen Batch und Streaming ein. Diese Unterscheidung sollte bewusst einfach und begrifflich sauber bleiben. Batch meint die Verarbeitung einer abgeschlossenen Datenmenge. Streaming meint die Verarbeitung eines fortlaufenden Stroms von Ereignissen oder Datenpunkten. Beide koennen prinzipiell in modernen Engines organisiert werden, aber ihre Zeithorizonte und Erwartungshaltungen unterscheiden sich.
+
+Wichtig ist, dass Spark hier nicht als Versprechen auf automatische Echtzeit gelesen wird. Auch bei Streaming bleibt die Frage nach Latenz, Ressourceneinsatz und Arbeitsplan wichtig. Die UE soll deshalb nur das Grundverstaendnis herstellen: Dieselbe Engine-Familie kann verschiedene Verarbeitungsarten tragen, aber diese sind nicht begrifflich dasselbe.
+
+\section{Typische Fehlvorstellungen}
+\exttag\\
+Eine erste Fehlvorstellung lautet, DAG-basierte Engines seien lediglich \glqq schnellere MapReduce-Systeme\grqq. Damit wird der eigentliche Unterschied im Arbeitsplan verfehlt. Eine zweite Fehlvorstellung ist, dass \glqq lazy evaluation\grqq\ bloss bedeute, etwas spaeter zu rechnen. Fuer die Einordnung ist aber wichtiger, dass dadurch Optimierung und Gesamtplanung moeglich werden. Eine dritte Fehlvorstellung besteht darin, Streaming automatisch mit Echtzeit oder garantierter Sofortigkeit gleichzusetzen. Auch hier bleibt die Architekturfrage komplexer.
+
+Diese Fehlvorstellungen sollten bewusst angesprochen werden, weil sie die Kernideen der UE schaerfen. Spark ist fuer diesen Kurs kein API-Paket, sondern ein Denkmodell fuer flexible Arbeitsgraphen. Wer diesen Punkt verstanden hat, kann spaeter auch andere moderne Engines deutlich sicherer einordnen.
+
+\section{Mini-Case: Mehrstufige Analyse eines Klickstroms}
+Nehmen wir eine Analyse von Web-Klickdaten. Zunaechst sollen nur Ereignisse eines bestimmten Typs betrachtet werden. Danach werden diese Ereignisse auf Nutzergruppen abgebildet. Anschliessend sollen Kennzahlen pro Gruppe zusammengefasst und schliesslich gespeichert werden. Dieser Fall eignet sich gut, um das DAG-Modell zu erklaeren. Die Verarbeitung besteht aus mehreren aufeinander aufbauenden Operationen. Sie ist weder bloss eine einfache Zweiphasen-Aggregation noch eine rein interaktive Einzelabfrage.
+
+Der Fall hilft auch bei der Unterscheidung von Transformation und Action. Filtern, Zuordnen und Gruppieren sind zunaechst Bestandteile des geplanten Arbeitswegs. Erst das Speichern oder Zaehlen am Ende macht aus diesem Plan eine konkret auszufuehrende Verarbeitung. Genau diese Logik soll in UE22 verstanden werden.
+
+\section{Warum Spark im Kurs kein Tooltraining ist}
+\exttag\\
+Es ist didaktisch wichtig, Spark nicht als Sammlung von Bibliotheken oder Befehlen einzufuehren. Die Lehrveranstaltung will nicht zeigen, wie man konkrete Jobs programmiert, sondern wie moderne Verarbeitungssysteme denken. Spark ist deshalb in UE22 in erster Linie ein Name fuer eine Idee: Verarbeitung als flexibler Graph aus Operationen, der erst spaeter materialisiert wird.
+
+Diese Perspektive entlastet die Studierenden zugleich. Sie muessen keine APIs behalten, um die Kernlogik zu verstehen. Stattdessen reicht es, die Rollen von Transformation, Action, Plan und Ausfuehrung sicher auseinanderzuhalten. Genau das macht die UE anschlussfaehig fuer spaetere Architekturfragen.
+
+\section{Pruefungsorientierte Einordnung}
+In Klausuraufgaben zu UE22 wird es meist nicht darum gehen, Spark-Details zu reproduzieren. Wichtiger ist die Einordnung des Verarbeitungsmodells. Gute Antworten beschreiben, dass ein DAG reichere Abhaengigkeiten traegt als eine feste Batch-Pipeline, dass Transformationen den Plan aufbauen und dass Actions die Ausfuehrung ausloesen. Danach wird begruendet, warum ein bestimmter Problemtyp von dieser Flexibilitaet profitiert.
+
+Gerade im Vergleich zu MapReduce sollte die Antwort nicht in vagen Fortschrittsformeln enden. \glqq moderner\grqq\ oder \glqq schneller\grqq\ reicht fachlich nicht. Besser ist eine Begruendung ueber den Arbeitsplan: Mehrstufige Verarbeitung, gemeinsame Optimierung mehrerer Operatoren und spaetere Materialisierung sind die tragfaehigen Argumente.
+
+\section{Wie argumentiere ich in der Klausur?}
+Bei Klausurfragen zu UE22 ist eine klare Begriffskette sinnvoll. Zuerst sollte das DAG-Prinzip als Arbeitsgraph mit Abhaengigkeiten erklaert werden. Danach folgt die Unterscheidung zwischen Transformation und Action. Erst im dritten Schritt wird Spark gegen MapReduce eingeordnet. Diese Reihenfolge hilft, das Konzept sauber und ohne Toolsprache zu formulieren.
+
+Beim Operator \textbf{erklaeren} lohnt sich eine Beschreibung des geplanten Datenflusses. Beim Operator \textbf{vergleichen} sollte der Unterschied zwischen fester Pipeline und flexiblem Graphen im Zentrum stehen. Beim Operator \textbf{einordnen} ist wichtig, Spark als Beispiel fuer eine moderne DAG-Engine zu lesen, nicht als Sammlung einzelner APIs.
+
+\section*{Zusammenfassung}
+UE22 erklaert moderne Verarbeitungssysteme als Graphen aus abhaengigen Operationen. Spark dient dabei als Beispiel fuer ein Modell, in dem Transformationen den Plan aufbauen, Actions die Ausfuehrung ausloesen und Lazy Evaluation Optimierung vor der Berechnung moeglich macht. Damit wird sichtbar, warum DAG-Engines flexibler als starre MapReduce-Pipelines sind, ohne die Grundprobleme verteilter Verarbeitung aufzuheben.
+
+\end{document}

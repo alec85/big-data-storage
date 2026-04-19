@@ -1,0 +1,141 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE08: Motivation und Konzept von NoSQL}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Warum entstanden NoSQL-Systeme und was versprechen sie?\\
+\textbf{Einordnung:} Start von Block C, begriffliche und motivationale Grundlage fuer die spaeteren Familien
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen zentrale Treiber fuer NoSQL erklaeren. (Bloom: Verstehen)
+  \item Die Studierenden koennen ACID und BASE als unterschiedliche Denkrahmen beschreiben. (Bloom: Verstehen)
+  \item Die Studierenden koennen NoSQL-Familien im Ueberblick benennen. (Bloom: Verstehen)
+\end{itemize}
+
+\section{NoSQL als Antwort, nicht als Modewort}
+\coretag\\
+NoSQL wird in Einfuehrungen haeufig zu schnell als Gegenbegriff zu relationalen Datenbanken behandelt. Didaktisch fuehrt das in die Irre. NoSQL ist nicht in erster Linie eine ideologische Abkehr von SQL, sondern eine Reaktion auf konkrete Probleme: stark steigende Datenmengen, globale Verteilung, hohe Last, flexible Datenformen und unguenstige Kosten klassischer Muster unter Web-Scale-Bedingungen. Genau diese Perspektive ist der eigentliche Einstieg in UE08.
+
+Der Begriff selbst ist deshalb nur begrenzt praezise. Er bezeichnet keine einzelne Technik, kein einheitliches Konsistenzmodell und auch kein gemeinsames Datenschema. Vielmehr versammelt er verschiedene Familien von Systemen, die auf je eigene Weise versuchen, bestimmte Skalierungs- und Modellprobleme zu entschärfen. Wer das nicht sauber trennt, liest NoSQL spaeter entweder als Wundermittel oder als unscharfen Restbegriff. Beide Lesarten sind fuer die Vorlesung unbrauchbar.
+
+\section{Drei zentrale Treiber}
+\subsection{Skalierungsdruck}
+Ein wichtiger Treiber fuer NoSQL war die Erfahrung, dass klassische Einzelknoten- oder stark zentralisierte Architekturen unter grossen Datenmengen und weltweit verteilten Zugriffen an Grenzen stossen. Diese Grenzen zeigen sich nicht nur im Speicherplatz, sondern vor allem in Lastspitzen, Verteilungsproblemen und Koordinationskosten. Sobald ein Dienst fuer Millionen Nutzer gleichzeitig arbeitet, werden horizontale Skalierung und verteilte Lastverarbeitung zu Architekturtreibern.
+
+\subsection{Latenz und globale Naehe}
+Ein zweiter Treiber war die Forderung nach schnellen Antworten aus grossen, geografisch verteilten Systemen. Wenn Nutzer ueber verschiedene Regionen verteilt sind, wirken strenge zentrale Koordinationsmuster schnell als Bremse. Viele NoSQL-Ansätze versuchen deshalb, Lese- oder Schreibpfade lokaler, einfacher oder robuster gegen Verteilung zu machen. Die Frage ist dann nicht mehr nur, ob Daten korrekt gespeichert werden, sondern wie diese Korrektheit unter Verteilung sichtbar bleibt.
+
+\subsection{Flexible Datenformen}
+Ein dritter Treiber liegt in Datenformen selbst. Produktkataloge, Ereignisstroeme, Nutzerprofile oder halbstrukturierte Dokumentwelten veraendern sich oft schneller, als klassische starre Tabellenstrukturen bequem nachgezogen werden koennen. Das bedeutet nicht, dass relationale Modellierung falsch waere. Es bedeutet nur, dass fuer manche Use Cases flexiblere oder anders modellierte Datenwelten guenstiger werden.
+
+\section{Warum relationale Muster unter Druck geraten koennen}
+Relationale Datenbanken bleiben fuer viele operative und transaktionale Faelle stark. NoSQL entstand daher nicht, weil relationale Systeme ploetzlich unbrauchbar wurden. Problematisch wurden vielmehr bestimmte Kombinationen aus globaler Verteilung, hohen Lastmengen, aufwendigen Joins und flexiblen Daten. Wenn viele Anfragen in sehr kurzer Zeit beantwortet werden muessen und dabei ueber verteilte Strukturen hinweg starke Koordination benoetigen, steigen Latenz und Komplexitaet. Ebenso kann eine stark normalisierte Struktur unter verteilten Bedingungen teure Folgezugriffe erzeugen.
+
+Die richtige Folgerung lautet deshalb nicht \glqq relational ist schlecht\grqq, sondern \glqq bestimmte Lastprofile und Modellformen verlangen andere Antworten\grqq. UE08 soll genau diese Argumentationsweise einueben.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Aspekt} & \textbf{ACID} & \textbf{BASE} \\
+\midrule
+Grundidee & lokale Transaktionskorrektheit und klare Eigenschaften von Operationen & verteilte Verfuegbarkeit und spaetere Angleichung von Zustaenden \\
+Sichtbarkeit & eher sofort und eindeutig innerhalb des gewaehlten Rahmens & darf zeitversetzt und zwischenzeitlich unterschiedlich sein \\
+Passung & kritische Buchungen, eindeutige Zustandsaenderungen & webnahe Last, globale Verteilung, tolerierbare zeitliche Abweichungen \\
+Preis & starke Koordination kann teuer werden & mehr Komplexitaet bei Sichtbarkeit und Dateninterpretation \\
+\bottomrule
+\end{tabularx}
+\caption{ACID und BASE sind keine moralischen Gegensaetze, sondern zwei unterschiedliche Prioritaetsrahmen.}
+\end{table*}
+
+\section{ACID sauber auffrischen}
+\coretag\\
+Bevor BASE eingefuehrt wird, muss ACID begrifflich stabil sitzen. ACID beschreibt Eigenschaften lokaler Transaktionen: Atomaritaet, Konsistenz, Isolation und Dauerhaftigkeit. Diese Eigenschaften beantworten die Frage, wie eine Transaktion korrekt ablaufen soll. ACID ist also zunaechst kein Skalierungsmodell, sondern ein Qualitaetsrahmen fuer Datenoperationen. Genau deshalb ist der Begriff in UE08 wichtig: Erst wenn ACID korrekt verstanden wird, kann BASE sinnvoll davon abgegrenzt werden.
+
+Ein didaktisch haeufiger Fehler ist, ACID mit \glqq alt\grqq\ oder \glqq nicht skalierbar\grqq\ gleichzusetzen. Treffender ist: ACID setzt dort an, wo eindeutige Zustandsaenderungen fachlich zentral sind. Je nach Architektur und Verteilung kann diese Form von Eindeutigkeit teuer werden, aber sie bleibt in vielen Faellen fachlich unverzichtbar.
+
+\section{BASE als verteilte Perspektive}
+BASE steht fuer \emph{Basically Available}, \emph{Soft State} und \emph{Eventually Consistent}. Auch hier ist die begriffliche Einordnung entscheidend. BASE beschreibt keinen einzelnen Algorithmus, sondern eine verteilte Denkweise. Systeme koennen Verfuegbarkeit priorisieren, dabei zwischenzeitlich weichere Zustandsbilder akzeptieren und auf spaetere Angleichung setzen. Das ist keine technische Nachlaessigkeit, sondern eine bewusste Reaktion auf Verteilung, Last und Fehlertoleranz.
+
+Wer BASE richtig versteht, erkennt zwei Punkte. Erstens: Zwischenzeitlich unterschiedliche Sichtstaende sind nicht automatisch ein Fehler, sondern koennen Teil des gewaehlten Modells sein. Zweitens: Der Preis dafuer verschiebt sich in Anwendung, Dateninterpretation und Konsistenzverstaendnis. BASE bedeutet also nicht \glqq weniger Regeln\grqq, sondern \glqq andere Regeln und andere Prioritaeten\grqq.
+
+\section{Denormalisierung als typische Reaktion}
+NoSQL-Kontexte gehen oft mit Denormalisierung einher. Der Grund ist nicht, dass Normalisierung fachlich ploetzlich unsinnig waere. Vielmehr werden verteilte Joins oder viele Folgezugriffe in grossen Lastumgebungen teuer. Wenn Informationen haeufig gemeinsam gelesen werden, kann es sinnvoll sein, sie naeher zusammenzulegen. Genau hier verbindet UE08 die Inhalte von UE06 mit dem NoSQL-Einstieg: Denormalisierung ist eine Reaktion auf Zugriffskosten und Verteilung, nicht bloss ein formaler Stilwechsel.
+
+\section{Fallbild: Globale Handelsplattform}
+Eine globale Handelsplattform betreibt Produktkatalog, Warenkorb, Ereignisprotokolle und Empfehlungskomponenten ueber mehrere Regionen hinweg. Dieses Beispiel eignet sich fuer UE08 besonders gut, weil daran sichtbar wird, warum ein einzelnes Standardmuster schnell unter Druck geraet. Produktdaten aendern sich laufend, Nutzer greifen weltweit zu, Lastspitzen entstehen saisonal und nicht alle Teilbereiche brauchen dieselbe Form von Transaktionsstrenge.
+
+Im Katalogbereich stehen flexible Datenformen und globale Leselast im Vordergrund. Hier wird nachvollziehbar, warum Dokumentorientierung oder andere denormalisierende Muster attraktiv wirken koennen: Attribute aendern sich, Einheiten werden oft gemeinsam gelesen, und verteilte Join-Ketten sind teuer. Im Warenkorb oder Bezahlprozess bleibt die Lage anders. Dort koennen Eindeutigkeit und klare Zustandswechsel fachlich dominieren. NoSQL ist deshalb nicht die pauschale Antwort fuer alles, sondern eine Antwort auf bestimmte Teilprobleme innerhalb einer groesseren Architektur.
+
+Gerade diese Differenzierung ist klausurrelevant. Eine gute Argumentation zeigt, welcher Teil eines Systems unter welchem Druck steht. Studierende sollen verstehen, dass NoSQL typischerweise dort plausibel wird, wo Verteilung, Last und Datenform klassische Muster unguenstig machen. Sie sollen aber ebenso erkennen, dass daraus keine pauschale Ablösung relationaler Logik folgt.
+
+\section{Vier Familien im Ueberblick}
+Der Begriff NoSQL wird erst dann didaktisch brauchbar, wenn seine Familien getrennt werden. Key-Value-Systeme konzentrieren sich auf schnelle Direktzugriffe ueber Schluessel. Dokumentensysteme arbeiten mit flexibel strukturierten Einheiten, in denen zusammengehoerige Informationen gebuendelt werden. Wide-Column-Systeme denken in grossen verteilten Tabellenwelten mit starker Last- und Verteilungsorientierung. Graphsysteme setzen Beziehungen und Pfade in den Mittelpunkt.
+
+Diese Familien sind nicht austauschbar. Ihre Gemeinsamkeit liegt nicht in identischen Eigenschaften, sondern darin, dass sie andere Antworten auf Skalierungs-, Modell- und Verteilungsfragen geben als klassische Standardmuster. Genau deshalb ist UE08 bewusst ein Ueberblickskapitel und noch keine Familienvertiefung.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=black!85,line width=1.7pt,fill=blue!75!black,text=white,rounded corners=7pt,minimum width=2.1cm,minimum height=1.0cm,font=\bfseries] at (1.7,2.0) {Key-Value};
+  \node[draw=black!85,line width=1.7pt,fill=teal!70!black,text=white,rounded corners=7pt,minimum width=2.1cm,minimum height=1.0cm,font=\bfseries] at (4.4,2.0) {Document};
+  \node[draw=black!85,line width=1.7pt,fill=orange!85!black,text=white,rounded corners=7pt,minimum width=2.1cm,minimum height=1.0cm,font=\bfseries] at (7.1,2.0) {Wide Column};
+  \node[draw=black!85,line width=1.7pt,fill=blue!90!black,text=white,rounded corners=7pt,minimum width=2.1cm,minimum height=1.0cm,font=\bfseries] at (9.8,2.0) {Graph};
+\end{tikzpicture}
+\caption{NoSQL ist kein Einzelsystem, sondern ein Sammelbegriff fuer mehrere Familien mit unterschiedlichen Staerken.}
+\end{figure*}
+
+\section{Was NoSQL ausdruecklich nicht bedeutet}
+Eine verbreitete Fehlvorstellung lautet, NoSQL heisse automatisch \glqq ohne Schema\grqq\ oder \glqq ohne Konsistenz\grqq. Beides ist zu grob. Viele NoSQL-Systeme besitzen durchaus Regeln, Validierungsmechanismen oder klar definierte Konsistenzformen. Der Unterschied liegt haeufig darin, wie stark diese Regeln verteilt, flexibel oder workloadbezogen gestaltet werden. Wer NoSQL mit Regellosigkeit verwechselt, uebersieht den eigentlichen Architekturgedanken.
+
+\section{Welche Denkbewegung die UE trainiert}
+Didaktisch soll UE08 eine bestimmte Denkbewegung einueben. Ausgangspunkt ist nicht die Frage, welche Familie \glqq modern\grqq\ wirkt, sondern welches Problem ein System loesen muss. Von dort wird auf die Modellform, die Verteilungslogik und die Art der Konsistenz geschlossen. Diese Reihenfolge verhindert, dass NoSQL als Schlagwort behandelt wird. Sie zwingt dazu, Architekturentscheidungen vom Workload und von fachlichen Anforderungen her zu lesen.
+
+Besonders wichtig ist dabei die begriffliche Sauberkeit zwischen Datenmodell, Konsistenzmodell und Systemfamilie. Ein Dokumentenmodell beantwortet nicht automatisch dieselben Fragen wie BASE, und ein Graphsystem ist nicht deshalb sinnvoll, weil es unter den Begriff NoSQL faellt. Erst wenn Problem, Modell und Prioritaet zusammen gelesen werden, wird die Kategorie didaktisch tragfaehig.
+
+\section{Typische Fehlurteile im Einstieg}
+Im Einstieg in NoSQL treten drei Fehlurteile regelmaessig auf. Das erste lautet: NoSQL sei grundsaetzlich schneller. Das ist zu grob, weil Geschwindigkeit immer vom Zugriffsmuster und von der Architektur abhaengt. Das zweite lautet: NoSQL sei schemafrei. Treffender ist, dass viele Systeme flexibler mit Schema umgehen oder Validierung anders organisieren. Das dritte lautet: NoSQL loese Konsistenzprobleme, indem es sie ignoriere. Tatsaechlich verschiebt sich die Frage eher dahin, wie Konsistenz unter Verteilung interpretiert und technisch umgesetzt wird.
+
+Diese Fehlurteile sind nicht nur in der Lehre, sondern auch in der Klausur relevant. Wer sie erkennt, kann bessere Antworten formulieren, weil die Begriffe sauberer eingeordnet werden. Gute Antworten erklaeren daher immer, welches Problem adressiert wird, welche Prioritaet gesetzt wird und warum daraus eine bestimmte Familie oder Denkweise plausibel wird.
+
+\section{Wie argumentiere ich in der Klausur?}
+Bei Fragen zu NoSQL sollte die Antwort mit dem Problem beginnen, nicht mit dem Namen der Familie. Zuerst ist zu erklaeren, welcher Druck besteht: hohe Last, globale Verteilung, flexible Datenformen oder teure verteilte Joins. Danach wird beschrieben, welche Art von Reaktion typisch ist, etwa Denormalisierung, andere Datenmodelle oder lockerere Sichtbarkeitsannahmen. Erst dann wird der Begriff NoSQL oder eine Familie eingeordnet.
+
+Beim Operator \textbf{erklaeren} muss klar werden, warum NoSQL entstand. Beim Operator \textbf{vergleichen} sollten ACID und BASE entlang derselben Aspekte gegeneinandergestellt werden. Beim Operator \textbf{einordnen} oder \textbf{benennen} ist die Familienperspektive hilfreich: Key-Value fuer Direktzugriff, Document fuer flexible Einheiten, Wide Column fuer verteilte Tabellenwelten, Graph fuer Beziehungen.
+
+\section{Vertiefung: Historische Web-Scale-Perspektive}
+\exttag\\
+Historisch spielten sehr grosse Web-Plattformen eine wichtige Rolle fuer die Popularisierung von NoSQL. Diese Perspektive hilft beim Verstehen, ist fuer die Klausur aber nur Hintergrund. Wichtiger als einzelne historische Produkte ist die Einsicht, dass Last, Verteilung und Modellprobleme reale Treiber waren. Genau daraus entwickelte sich die Vielfalt der spaeteren NoSQL-Familien.
+
+\section*{Zusammenfassung}
+NoSQL entstand als Antwort auf bestimmte Skalierungs-, Latenz- und Modellprobleme. Es ist weder eine pauschale Ablehnung relationaler Systeme noch ein einzelnes technisches Verfahren. ACID und BASE beschreiben unterschiedliche Prioritaetsrahmen, nicht schlicht \glqq gut\grqq\ gegen \glqq schlecht\grqq. Denormalisierung und andere Datenmodelle sind typische Reaktionen auf verteilte Zugriffskosten. Unter dem Begriff NoSQL sammeln sich mehrere Familien, die in den folgenden UEs getrennt betrachtet werden.
+
+\end{document}

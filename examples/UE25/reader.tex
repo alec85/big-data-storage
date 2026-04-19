@@ -1,0 +1,109 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE25: Architektur analysieren}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Wie laesst sich erkennen, in welcher Ebene einer Architektur ein Problem eigentlich liegt?\\
+\textbf{Einordnung:} UE25 baut auf der End-to-End-Sicht und der Entscheidungslogik auf. Statt Systeme auszuwaehlen, lernen die Studierenden nun, Symptome zuerst einer Architekturrolle zuzuordnen.
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen Symptome einer Architektur den Ebenen Quelle, Storage, Processing und Zugriff zuordnen. (Bloom: Einordnen)
+  \item Die Studierenden koennen begruenden, warum eine sichtbare Stoerung nicht automatisch die eigentliche Ursache zeigt. (Bloom: Begruenden)
+  \item Die Studierenden koennen kurze Szenarien diagnostisch lesen und erste Vermutungen sauber strukturieren. (Bloom: Anwenden)
+\end{itemize}
+
+\section{Warum Diagnose vor Loesung kommt}
+\coretag\\
+In den vorherigen UEs stand vor allem die Frage im Vordergrund, welches System fuer welche Aufgabe passt. Diese Perspektive ist wichtig, reicht aber in Praxis und Klausur nicht immer aus. Haeufig liegt zuerst nur ein Symptom vor: Berichte sind langsam, Daten koennen nicht sinnvoll ausgewertet werden oder einzelne Datensaetze sind nur schwer erreichbar. Aus solchen Beobachtungen laesst sich noch nicht direkt eine Loesung ableiten. Davor steht die Diagnose. Genau hier setzt UE25 an.
+
+Didaktisch ist dieser Schritt zentral, weil Studierende dazu neigen, sichtbare Symptome sofort mit vertrauten Systemen zu verbinden. Langsame Berichte werden dann etwa pauschal als Speicherproblem gelesen, langsamer Zugriff als allgemeines Big-Data-Problem und unklare Daten als Auswertungsfehler. Diese Verkürzungen wirken auf den ersten Blick plausibel, führen aber zu schwachen Begruendungen. Eine gute Architekturdiagnose trennt deshalb zwei Fragen: Was sieht man? Und in welcher Ebene entsteht dieses Problem wahrscheinlich?
+
+\section{Vier Ebenen als Diagnosegeruest}
+Die bekannte Gesamtarchitektur liefert fuer diese Diagnose ein einfaches, aber tragfaehiges Raster. Quellen beantworten die Frage, ob Daten ueberhaupt in brauchbarer Form ankommen. Storage beantwortet, ob Daten stabil und passend bereitgestellt werden. Processing betrifft die Umformung zu Ergebnissen, also etwa Berichte oder Auswertungen. Zugriff betrifft schliesslich die Nutzung: Lassen sich Ergebnisse oder einzelne Datensaetze in sinnvoller Form erreichen? Dieses Raster ist deshalb so stark, weil es Architekturprobleme nicht an Produkten, sondern an Rollen festmacht.
+
+Ein typischer Nutzen dieses Rasters zeigt sich bei gemischten Symptomen. Wenn Berichte zu spaet kommen, ist das zunaechst ein Hinweis auf die Verarbeitung. Wenn aber gleichzeitig Datenfelder aus verschiedenen Quellsystemen uneinheitlich belegt sind, kann die eigentliche Stoerung auch frueher liegen. Die Diagnose darf also nicht an der ersten sichtbaren Wirkung stehenbleiben. Genau deshalb ist UE25 keine Wiederholung von UE23, sondern deren Anwendung auf Problemanalyse.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=black!85,line width=1.5pt,fill=blue!75!black,text=white,rounded corners=6pt,minimum width=3.7cm,minimum height=0.95cm,font=\bfseries] (p1) at (-4.7,1.3) {Langsame Berichte};
+  \node[draw=black!85,line width=1.5pt,fill=orange!85!black,text=white,rounded corners=6pt,minimum width=2.8cm,minimum height=0.95cm,font=\bfseries] (e1) at (3.6,1.3) {Processing};
+  \node[draw=black!85,line width=1.5pt,fill=blue!75!black,text=white,rounded corners=6pt,minimum width=3.7cm,minimum height=0.95cm,font=\bfseries] (p2) at (-4.7,0) {Langsamer Zugriff};
+  \node[draw=black!85,line width=1.5pt,fill=orange!85!black,text=white,rounded corners=6pt,minimum width=2.8cm,minimum height=0.95cm,font=\bfseries] (e2) at (3.6,0) {Zugriff};
+  \node[draw=black!85,line width=1.5pt,fill=blue!75!black,text=white,rounded corners=6pt,minimum width=3.7cm,minimum height=0.95cm,font=\bfseries] (p3) at (-4.7,-1.3) {Daten nicht nutzbar};
+  \node[draw=black!85,line width=1.5pt,fill=orange!85!black,text=white,rounded corners=6pt,minimum width=2.8cm,minimum height=0.95cm,font=\bfseries] (e3) at (3.6,-1.3) {Quelle};
+  \draw[->,line width=1.7pt,black!85] (p1.east) -- (e1.west);
+  \draw[->,line width=1.7pt,black!85] (p2.east) -- (e2.west);
+  \draw[->,line width=1.7pt,black!85] (p3.east) -- (e3.west);
+\end{tikzpicture}
+\caption{Die erste Diagnosefrage lautet nicht \glqq welches System?\grqq, sondern \glqq welche Ebene?\grqq}
+\end{figure*}
+
+\section{Langsame Berichte, langsamer Zugriff, unbrauchbare Daten}
+Die drei typischen Problemsorten der UE wirken aehnlich alltagsnah, unterscheiden sich aber strukturell deutlich. Langsame Berichte weisen meist auf die Verarbeitung hin. Hier geht es darum, wie Ergebnisse aus grossen Datenmengen gebildet werden. Ein langsamer Zugriff auf einzelne Datensaetze gehoert dagegen eher in die zugriffsnahe Schicht. Die dominierende Frage lautet hier nicht, wie grosse Mengen verarbeitet werden, sondern wie gezielt auf bestimmte Daten zugegriffen wird. Wenn Daten schliesslich gar nicht nutzbar sind, liegt die Ursache oft noch frueher: Die Daten kommen bereits unklar, uneinheitlich oder in widerspruechlicher Form an.
+
+Didaktisch wichtig ist, dass diese drei Problemsorten nicht beliebig gegeneinander austauschbar sind. Wer langsame Berichte wie langsamen Zugriff behandelt, verwechselt Analyse und Nutzung. Wer unklare Rohdaten erst als spaetes Processing-Problem deutet, ignoriert die Rolle der Quelle. Genau deshalb ist die Ebenenlogik fuer UE25 das entscheidende Werkzeug. Sie ersetzt nicht jede Detailanalyse, schafft aber eine belastbare erste Ordnung.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Symptom} & \textbf{Naheliegende Ebene} & \textbf{Leitfrage der Diagnose} \\
+\midrule
+Langsame Berichte & Processing & Ist die Verarbeitung passend zur Analyseaufgabe organisiert? \\
+Langsamer Zugriff & Zugriff & Geht es um gezielte Datenabfragen statt um freie Grossanalyse? \\
+Daten nicht nutzbar & Quelle & Kommen die Daten ueberhaupt in klarer, anschlussfaehiger Form an? \\
+Schlecht passende Datenbasis & Storage & Wird die Datenhaltung so bereitgestellt, dass spaetere Nutzung sinnvoll moeglich ist? \\
+\bottomrule
+\end{tabularx}
+\caption{UE25 trainiert die erste Zuordnung von Symptomen zu Architekturrollen.}
+\end{table*}
+
+\section{Mini-Case: CampusShop mit Stoerungen}
+Im CampusShop treten drei Probleme gleichzeitig auf. Erstens sind die taeglichen Verkaufsberichte spaet fertig. Zweitens braucht der Support lange, um einzelne Bestellungen zu finden. Drittens liefern verschiedene Quellsysteme Produktattribute in unterschiedlicher Form. Gerade dieses Mini-Case ist didaktisch hilfreich, weil es zeigt, dass reale Architekturen mehrere Symptome gleichzeitig tragen koennen. Die richtige Reaktion ist deshalb nicht, sofort ein einzelnes System als Ursache zu nennen.
+
+Der erste Befund lautet vielmehr: Es gibt wahrscheinlich nicht nur eine Ebene. Die verspaeteten Berichte sprechen fuer ein Processing-Problem. Der langsame Supportzugriff deutet auf die zugriffsnahe Schicht. Die uneinheitlichen Produktattribute sind ein Quellenproblem. Damit ist noch keine konkrete technische Reparatur beschrieben, aber die eigentliche Denkleistung ist bereits erbracht: Das Problemfeld wurde in Architekturrollen zerlegt. Genau diese Zerlegung ist fuer Klausurfragen besonders wichtig, weil sie zeigt, dass nicht Symptome, sondern Strukturen verstanden wurden.
+
+\section{Typische Fehldiagnosen}
+\exttag\\
+Eine haeufige Fehldiagnose besteht darin, jedes sichtbare Problem vorschnell dem Storage zuzuschreiben. Das wirkt zunaechst plausibel, weil Storage in vielen Architekturbildern zentral sitzt. Fachlich ist es aber meist zu grob. Langsame Reports muessen nicht von der Datenhaltung kommen, und langsamer Zugriff ist nicht automatisch ein Speicherfehler. Ein zweiter Fehler besteht darin, Quellprobleme zu spaet zu bemerken. Wenn Daten bereits uneinheitlich ankommen, kann spaetere Verarbeitung nur begrenzt helfen.
+
+Ein dritter Fehler ist die Suche nach einer einzigen Ursache. In verteilten Architekturen koennen verschiedene Symptome durchaus verschiedene Ebenen betreffen. UE25 trainiert daher keine monokausale Fehlersuche, sondern ein geordnetes Diagnosegeruest. Wer dieses Geruest sicher beherrscht, kann auch komplexere Architekturfaelle besser lesen.
+
+\section{Wie argumentiere ich in der Klausur?}
+Eine gute Klausurantwort zu UE25 beginnt mit dem Symptom, nennt dann die wahrscheinliche Ebene und liefert anschliessend eine kurze Begruendung. Erst danach folgt, wenn die Aufgabe das verlangt, ein Bezug zu Systemen oder zu moeglichen Alternativen. Die Reihenfolge lautet also: Beobachtung, Ebene, Begruendung, erst danach Systemlogik. Diese Struktur verhindert vorschnelle Produktnennungen und macht die Antwort deutlich belastbarer.
+
+Beim Operator \textbf{einordnen} sollte vor allem die betroffene Ebene genannt werden. Beim Operator \textbf{begruenden} muss deutlich werden, warum genau diese Ebene naheliegt. Beim Operator \textbf{analysieren} ist die Trennung zwischen Symptom und Ursache besonders wichtig. Gute Antworten zeigen also nicht nur, dass ein Problem bekannt klingt, sondern dass die zugrunde liegende Rollenlogik verstanden wurde.
+
+\section*{Zusammenfassung}
+UE25 uebt die Analyse von Architekturproblemen entlang der bekannten Rollen Quelle, Storage, Processing und Zugriff. Langsame Berichte, langsamer Zugriff und unbrauchbare Daten sind nicht nur Stoerungen, sondern Hinweise auf unterschiedliche Ebenen. Wer diese Hinweise sauber lesen kann, argumentiert in Praxis und Klausur deutlich sicherer.
+
+\end{document}

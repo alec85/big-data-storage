@@ -1,0 +1,134 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE20: HBase als storage-nahes System}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Wie funktioniert HBase als Wide-Column-Store auf HDFS?\\
+\textbf{Einordnung:} HBase verbindet das Wide-Column-Denken aus Block C mit der Plattformebene aus Block E
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen HBase als storage-nahes System auf HDFS einordnen. (Bloom: Verstehen)
+  \item Die Studierenden koennen Table, RowKey und Column Family erklaeren. (Bloom: Verstehen)
+  \item Die Studierenden koennen Einsatzszenarien und Grenzen von HBase begruenden. (Bloom: Anwenden)
+\end{itemize}
+
+\section{Warum HBase im Kurs an dieser Stelle kommt}
+\coretag\\
+HBase erscheint in UE20 nicht zufaellig nach dem Hadoop-Oekosystem. Didaktisch ist die UE genau an dieser Stelle sinnvoll, weil nun sichtbar wird, wie ein storage-nahes System auf einer bereits verteilten Plattformbasis aufbauen kann. Studierende kennen aus UE11 bereits die Logik von Wide-Column-Stores. Aus UE19 kennen sie die Einbettung von HDFS, Ressourcensteuerung und Verarbeitung. Jetzt werden diese beiden Perspektiven zusammengefuehrt.
+
+Das macht HBase zu einem besonders lehrreichen Beispiel. Es ist weder nur ein Dateisystem noch einfach eine relationale Datenbank. Stattdessen zeigt es, wie ein schluesselgetragenes, spaltenfamilienorientiertes Modell auf einem verteilten Speicherunterbau sinnvoll eingesetzt werden kann. Genau diese Zwischenstellung macht UE20 didaktisch wertvoll.
+
+\section{HBase auf HDFS einordnen}
+HBase sitzt konzeptionell auf HDFS und nutzt die verteilte Speicherbasis fuer seine eigene Datenorganisation. Anwendungen greifen nicht direkt auf HDFS-Dateien zu, sondern auf das HBase-Modell aus Tabellen, RowKeys und Column Families. Dadurch entsteht eine zusaetzliche Zugriffsschicht, die deutlich naeher an einem datenbankartigen Nutzungsmuster liegt als das reine Dateisystem.
+
+Wichtig ist, dass Studierende diese Schichtung sauber lesen. HDFS liefert die Speicherbasis und Robustheit des Clusters. HBase liefert das zugriffsorientierte Modell fuer Zeilen und Familien. Daraus ergibt sich eine Speicherform, die schluesselnahe und bereichsorientierte Zugriffe gut traegt, ohne damit automatisch alle analytischen Freiheitsgrade einer SQL-Welt nachzubauen.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Ebene} & \textbf{Rolle} & \textbf{Didaktischer Fokus} \\
+\midrule
+HDFS & verteilte Speicherbasis & HBase steht nicht ohne Plattform da \\
+HBase & schluessel- und familiennahes Datenmodell & Zugriff folgt RowKey und Column Family \\
+Anwendung & liest und schreibt ueber HBase-Logik & kein direkter Dateizugriff als Hauptmodell \\
+\bottomrule
+\end{tabularx}
+\caption{HBase ist nur dann gut verstanden, wenn die Schichtung ueber HDFS sichtbar bleibt.}
+\end{table*}
+
+\section{Table, RowKey und Column Family}
+Das Datenmodell von HBase wirkt auf den ersten Blick tabellarisch, darf aber nicht zu schnell relational gelesen werden. Eine Tabelle ist zunaechst ein logischer Container fuer viele Zeilen. Der RowKey ist der zentrale Zugriffstraeger. Er entscheidet, welche Zeilen schnell erreichbar sind, wie Bereiche geordnet werden und wie Daten im Zugriff gedacht werden muessen. Column Families gruppieren Werte, die aus Speicher- und Zugriffssicht zusammenpassen.
+
+Didaktisch ist besonders der RowKey wichtig. In HBase ist er nicht nur ein technischer Identifier, sondern traegt einen grossen Teil der Modellierungsentscheidung. Wer den RowKey unpassend waehlt, bekommt keine wirklich natuerlichen Zugriffe. Wer ihn passend waehlt, kann sehr schnelle und robuste Lese- und Schreibpfade aufbauen. Genau deshalb wird in UE20 bewusst eine Interaktion zum RowKey-Entwurf eingeplant.
+
+\section{Warum der RowKey die Zugriffswelt formt}
+Im Kern bestimmt der RowKey drei Dinge. Erstens entscheidet er, welche Entitaeten oder Zeitbereiche direkt adressierbar werden. Zweitens beeinflusst er die Ordnung von Zeilen und damit Bereichszugriffe. Drittens wirkt er sich auf die Lastverteilung im System aus. Ein unguenstig gewaehlter RowKey kann Hotspots und unpassende Zugriffsmuster erzeugen. Ein gut gewaehter RowKey passt dagegen zur eigentlichen Frage, die an die Daten gestellt wird.
+
+Gerade fuer den Reader ist dieser Punkt zentral, weil er an fruehere UEs anschliesst. Schon bei Wide-Column-Stores war deutlich geworden, dass der Schluessel nicht nur ein Identifier, sondern ein Modellurteil ist. HBase fuehrt diese Einsicht nun in einer storage-nahen Plattformwelt weiter. Damit bleibt die didaktische Linie des Kurses konsistent: Speicherformen werden immer ueber Zugriff und Modellierung verstanden.
+
+\section{Von der Fachfrage zum Zugriffspfad}
+Didaktisch wird HBase erst dann wirklich greifbar, wenn die Modellierungsentscheidung aus einer Fachfrage abgeleitet wird. Eine Monitoring-Anwendung fragt typischerweise nicht beliebig nach allen moeglichen Kombinationen von Attributen. Sie fragt eher nach einem konkreten Sensor, einem Zeitfenster und auffaelligen Zustandsaenderungen. Genau daraus laesst sich ein Zugriffspfad formen, der zum RowKey passt. Die Speicherstruktur antwortet also nicht auf eine abstrakte Technikvorliebe, sondern auf ein erwartbares Fragemuster.
+
+Dieser Gedanke ist fuer die Klausur zentral. Wer HBase nur als \glqq grosse NoSQL-Tabelle\grqq\ beschreibt, bleibt zu oberflaechlich. Besser ist eine argumentierende Antwort: Die Fachfrage bestimmt den RowKey, der RowKey bestimmt Ordnung und Zugriffsweg, und daraus ergibt sich, ob HBase fuer den Fall natuerlich oder unnatuerlich ist. Diese Kette verbindet Fachwelt, Datenmodell und Speicherlogik in einer Weise, die zum Gesamtanspruch des Kurses passt.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=black!85,line width=1.5pt,fill=blue!75!black,text=white,rounded corners=7pt,minimum width=4.8cm,minimum height=0.9cm,font=\bfseries] at (4.8,2.1) {RowKey: sensor42\#2026-04-17T10};
+  \node[draw=black!85,line width=1.3pt,fill=teal!12,rounded corners=6pt,minimum width=2.4cm,minimum height=1.4cm,align=left] at (1.8,0) {\textbf{meta}\\standort\\typ};
+  \node[draw=black!85,line width=1.3pt,fill=teal!12,rounded corners=6pt,minimum width=2.4cm,minimum height=1.4cm,align=left] at (4.8,0) {\textbf{values}\\temperatur\\druck};
+  \node[draw=black!85,line width=1.3pt,fill=teal!12,rounded corners=6pt,minimum width=2.4cm,minimum height=1.4cm,align=left] at (7.8,0) {\textbf{flags}\\alarm\\qualitaet};
+\end{tikzpicture}
+\caption{Eine HBase-Zeile kombiniert Zugriff ueber den RowKey mit logisch getrennten Column Families.}
+\end{figure*}
+
+\section{Zeitreihen als natuerlicher Fall}
+Zeitreihen gehoeren zu den besonders anschaulichen Einsatzfeldern von HBase. Wenn Werte regelmaessig pro Sensor, Geraet, Kunde oder Region anfallen und spaeter entlang dieser Entitaeten plus Zeit gelesen werden sollen, entsteht eine natuerliche Passung zum RowKey-Denken. Die Anwendung fragt dann nicht nach komplexen, frei kombinierbaren Relationen, sondern nach einem klaren Schluessel- und Bereichsmuster.
+
+Didaktisch ist das wertvoll, weil hier die Verbindung zwischen Fachwelt und Speichermodell direkt sichtbar wird. Ein Sensor plus Zeit oder ein Kunde plus Zeit bildet nicht nur Daten ab, sondern strukturiert zugleich den spaeteren Zugriff. Genau dadurch wird HBase plausibel. Das System ist nicht fuer jede Abfrage stark, aber dort sehr stark, wo ein sauberer Schluessel die Hauptarbeit traegt.
+
+\section{Column Families sind eine Speicherentscheidung}
+Column Families wirken fuer Einsteigerinnen und Einsteiger oft wie eine harmlose Gruppierung von Attributen. Fuer die Einordnung von HBase ist es didaktisch hilfreicher, sie als Speicher- und Zugriffsurteil zu lesen. Werte, die haeufig gemeinsam gelesen, geschrieben oder versioniert werden, koennen in einer Family zusammengefuehrt werden. Werte mit deutlich anderer Zugriffsdynamik sollten eher getrennt bleiben. Damit sind Families kein blosses Kosmetikmerkmal, sondern Teil der Modelllogik.
+
+Diese Perspektive ist fuer den Kurs wichtig, weil sie das Thema aus UE10 wieder aufgreift: Modellierung folgt Zugriff. In HBase gilt diese Regel besonders deutlich. Ein schlechtes Family-Design kann unnueze Daten mitziehen, waehrend ein passendes Design den Zugriff klarer und effizienter macht. Studierende muessen deshalb nicht nur wissen, dass es Column Families gibt, sondern warum ihre Bildung zur Arbeitsweise der Anwendung passen muss.
+
+\section{Starken und Grenzen sauber trennen}
+HBase ist besonders stark bei schluessel- und bereichsnahen Zugriffen, bei grossen Tabellen und bei Szenarien, in denen Random Reads und Writes ueber einen klaren RowKey sinnvoll sind. Die Grenzen beginnen dort, wo freie analytische Abfragen, komplexe Joins oder eine SQL-nahe Ad-hoc-Welt dominieren. HBase ersetzt deshalb nicht jede analytische Datenplattform und sollte auch nicht so gelesen werden.
+
+Gerade diese Trennung ist fuer die Klausur wichtig. Gute Antworten sagen nicht nur, dass HBase \glqq schnell\grqq\ oder \glqq skalierbar\grqq\ sei. Sie benoetigen eine Begruendung, warum die konkrete Zugriffswelt zum RowKey- und Familienmodell passt. Ebenso sollte bei der Einordnung unpassender Faelle sichtbar werden, dass die Schwierigkeit nicht aus einer allgemeinen Schwaeche, sondern aus einer unnatuerlichen Modellpassung entsteht.
+
+\section{Warum HBase nicht einfach eine SQL-Datenbank ersetzt}
+\exttag\\
+Weil HBase Tabellenbegriffe verwendet, entsteht leicht die Fehlvorstellung, man koenne das System wie eine verteilte relationale Standarddatenbank lesen. Genau das fuehrt didaktisch oft in die Irre. Die Tabellenform ist hier kein Versprechen auf relationale Flexibilitaet, sondern ein Ordnungsrahmen fuer RowKeys und Column Families. Abfragen muessen wesentlich staerker entlang des vorbereiteten Zugriffspfads gedacht werden.
+
+Diese Einordnung hilft, UE20 korrekt mit frueheren und spaeteren UEs zu verbinden. Relationale Systeme optimieren viele unterschiedliche Anfragen ueber allgemeine Schemata, Indizes und Operatoren. HBase optimiert eine engere, aber oft sehr leistungsfaehige Zugriffswelt. Wer das sauber trennt, versteht nicht nur HBase besser, sondern auch den Grundgedanken des gesamten NoSQL- und Plattformblocks.
+
+\section{Mini-Case: Sensordaten fuer Betriebsmonitoring}
+Nehmen wir ein Monitoring-System, das fortlaufend Sensordaten aus Maschinen sammelt. Die hauptsaechliche Frage lautet: Welche Werte liegen fuer Sensor X im Zeitfenster Y vor, und welche Alarme sind in diesem Zeitraum aufgetreten? Dieser Fall ist fuer HBase recht natuerlich. Der RowKey kann Sensor und Zeit tragen, Column Families koennen Messwerte, Metadaten und Statussignale trennen, und das Zugriffsmuster bleibt in klaren Bereichen.
+
+Der Mini-Case hilft, UE20 gegen andere Speicherformen abzugrenzen. Wenn dagegen freie SQL-Analysen ueber sehr viele Dimensionen oder spontane Ad-hoc-Joins im Vordergrund stuenden, wuerde derselbe Datenbestand moeglicherweise in einer anderen Speicher- oder Verarbeitungsschicht natuerlicher wirken. Genau diese Form der begruendeten Einordnung ist das eigentliche Ziel der UE.
+
+\section{Typische Fehlvorstellungen zu HBase}
+\exttag\\
+Eine erste Fehlvorstellung lautet, HBase sei einfach eine relationale Datenbank in sehr gross. Diese Lesart uebersieht, dass Tabellenform und relationale Abfragefreiheit nicht dasselbe sind. Eine zweite Fehlvorstellung besteht darin, den RowKey nur als technische ID zu behandeln. In Wirklichkeit bestimmt er oft den gesamten natuerlichen Zugriffspfad. Eine dritte Fehlvorstellung entsteht, wenn HBase pauschal als schnell oder skalierbar beschrieben wird, ohne die Passung zum Workload zu erklaeren.
+
+Didaktisch lohnt es sich, diese Irrtuemer offen anzusprechen. Sie zeigen naemlich sehr genau, worauf der Kurs hinauswill: Systeme sollen nicht ueber Werbeadjektive verstanden werden, sondern ueber Modell, Zugriff und Einsatzlogik. Wer HBase in dieser Weise begruendet einordnet, kann spaeter auch verwandte Systeme oder alternative Plattformen sauberer vergleichen.
+
+\section{Wie argumentiere ich in der Klausur?}
+Bei Klausurfragen zu HBase sollte die Antwort mit der Einordnung im Stack beginnen: HBase baut auf HDFS auf, liefert aber ein eigenes zugriffsnahes Modell. Danach folgt das Datenmodell mit Table, RowKey und Column Family. Erst im dritten Schritt sollte der konkrete Use Case oder die Grenze begruendet werden. Diese Reihenfolge verhindert, dass nur Tabellenbegriffe aufgezahlt werden, ohne die Plattformlogik sichtbar zu machen.
+
+Beim Operator \textbf{erklaeren} lohnt sich besonders die Rolle des RowKey. Beim Operator \textbf{einordnen} hilft die Aussage, dass HBase storage-nah und schluesselorientiert arbeitet. Beim Operator \textbf{anwenden} sollte immer sichtbar werden, welche Art von Zugriff HBase natuerlich traegt und welche Abfragen weniger gut passen.
+
+\section*{Zusammenfassung}
+UE20 zeigt HBase als storage-nahes System auf HDFS. Verstanden werden muessen die Schichtung ueber die verteilte Speicherbasis, das Datenmodell aus Table, RowKey und Column Family sowie die starke Rolle des RowKey fuer Zugriff und Ordnung. HBase passt besonders gut zu schluessel- und bereichsgetragenen Workloads wie Zeitreihen, zeigt aber Grenzen bei freier analytischer Abfragewelt und komplexen Joins.
+
+\end{document}

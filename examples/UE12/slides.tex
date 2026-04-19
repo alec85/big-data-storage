@@ -1,0 +1,385 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../../templates/slides/beamer_preamble.tex}
+
+\title[UE12: Konsistenzmodelle]{UE12: Konsistenzmodelle in NoSQL-Systemen}
+\subtitle[Block C]{Block C · NoSQL im Detail}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Titel, Einordnung, Leitfrage}
+  \begin{block}{Leitfrage}
+    Wie lassen sich Konsistenz und Verfuegbarkeit konkret austarieren?
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{itemize}
+      \item UE12 fuehrt die CAP-Idee aus UE04 in betriebliche Regeln ueber.
+      \item Fokus liegt auf Konsistenzmodellen, Quorum und Konfliktbehandlung.
+      \item Die UE fragt nicht \glqq Welche Datenbank ist richtig?\grqq, sondern \glqq Welche Garantien braucht ein Anwendungsszenario?\grqq
+    \end{itemize}
+    \column{0.38\textwidth}
+    \begin{exampleblock}{Klausurrelevanz}
+      Hoch: Strong vs Eventual, R/W/N, Read Repair, Last-Write-Wins.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Lernziele}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Unterscheiden}
+      wichtige Konsistenzmodelle klar gegeneinander abgrenzen
+    \end{block}
+    \begin{block}{Anwenden}
+      Quorum-Regeln auf einfache Beispiele rechnen
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Erklaeren}
+      Read Repair, Write Repair und Konfliktlogik einordnen
+    \end{block}
+    \begin{block}{Analysieren}
+      Auswirkungen auf Nutzererlebnis und Fachprozess beschreiben
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Einstieg: Doppelbuchung im Ticket-System}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Fall}
+      zwei Nutzer kaufen fast gleichzeitig denselben Platz
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Spannung}
+      schnell antworten oder sicher synchronisieren
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Frage}
+      Welche Form von Konsistenz ist hier fachlich noetig?
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSInk] (current page.south west) rectangle (current page.north east);
+    \fill[BDSGold] (current page.south west) rectangle ([xshift=0.9cm]current page.north east);
+  \end{tikzpicture}
+  \vspace*{1.8cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.76\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}Konsistenz ist kein Schalter, sondern eine Gestaltung der Antwortzeit und Sicherheit.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{Konsistenzmodelle im ersten Zugriff}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.24\textwidth}
+    \begin{block}{Strong}
+      alle sehen denselben aktuellen Stand
+    \end{block}
+    \column{0.24\textwidth}
+    \begin{block}{Eventual}
+      Unterschiede duerfen voruebergehend bestehen
+    \end{block}
+    \column{0.24\textwidth}
+    \begin{block}{Read-Your-Writes}
+      der eigene Write ist danach sichtbar
+    \end{block}
+    \column{0.24\textwidth}
+    \begin{block}{Monotonic Reads}
+      Rueckspruenge bei aufeinanderfolgenden Reads werden vermieden
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Strong vs Eventual}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{block body}
+      {\Large\bfseries\color{BDSBlue}Strong\par}
+      \vspace{0.1cm}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{background canvas}
+        {\large t0: Write\par}
+        \vspace{0.08cm}
+        {\large t1: Replica A = neu\par}
+        {\large t1: Replica B = neu\par}
+        {\large t1: Replica C = neu\par}
+      \end{beamercolorbox}
+    \end{beamercolorbox}
+    \column{0.48\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{block body}
+      {\Large\bfseries\color{BDSTeal}Eventual\par}
+      \vspace{0.1cm}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{background canvas}
+        {\large t0: Write\par}
+        \vspace{0.08cm}
+        {\large t1: Replica A = neu\par}
+        {\large t1: Replica B = alt\par}
+        {\large t2: Replica C = spaeter neu\par}
+      \end{beamercolorbox}
+    \end{beamercolorbox}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Warum Eventual nicht \glqq beliebig\grqq\ heisst}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Nicht gemeint}
+      Daten seien dauerhaft widerspruechlich oder chaotisch
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Gemeint}
+      Unterschiede duerfen zeitweise bestehen und werden spaeter angeglichen
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \vspace*{2.1cm}
+  \begin{center}
+    {\fontsize{31}{35}\selectfont\bfseries\color{white}Quorum macht aus dem Trade-off eine einstellbare Regel.\par}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Die Quorum-Parameter}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{N}
+      Zahl der Replikate
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{W}
+      wie viele Replikate einen Write bestaetigen muessen
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{R}
+      wie viele Replikate fuer einen Read befragt werden
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Quorum-Schema}
+  \begin{center}
+    \begin{beamercolorbox}[wd=0.86\textwidth,rounded=true,shadow=false,sep=0.14cm]{block body}
+      \begin{tikzpicture}[x=1cm,y=1cm]
+        \fill[BDSBlue!24] (2.8,1.9) circle (1.55);
+        \fill[BDSTeal!26] (5.1,1.9) circle (1.55);
+        \draw[BDSBlue!85!black,line width=1.8pt] (2.8,1.9) circle (1.55);
+        \draw[BDSTeal!85!black,line width=1.8pt] (5.1,1.9) circle (1.55);
+        \node[font=\Large\bfseries\color{BDSBlue!85!black}] at (1.55,3.45) {Read-Menge};
+        \node[font=\Large\bfseries\color{BDSTeal!85!black}] at (6.35,3.45) {Write-Menge};
+        \node[font=\large\bfseries\color{BDSInk}] at (2.0,1.9) {R = 2};
+        \node[font=\large\bfseries\color{BDSInk}] at (5.9,1.9) {W = 2};
+        \node[font=\large\bfseries\color{BDSInk}] at (3.95,1.9) {1 Replikat};
+        \node[font=\normalsize\bfseries\color{BDSNavy}] at (3.95,1.35) {Schnittmenge};
+      \end{tikzpicture}
+      \vspace{0.08cm}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.1cm]{background canvas}
+        {\Large\bfseries\color{BDSNavy}N = 3 \hspace{0.8cm} R = 2 \hspace{0.8cm} W = 2 \hspace{0.8cm} R + W > N\par}
+      \end{beamercolorbox}
+    \end{beamercolorbox}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Was R + W > N leistet}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Sichtbar}
+      ein Read trifft mit hoher Sicherheit auf einen aktuellen Write
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Preis}
+      mehr Bestaetigungen koennen Latenz und Ausfalltoleranz belasten
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Interaktion: Quorum-Rechnung}
+  \begin{block}{Aufgabe}
+    Pruefen Sie fuer drei Settings, ob ein Quorum im Sinne von \texttt{R + W > N} vorliegt.
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{Fall A}
+      N = 3, R = 2, W = 2
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Fall B}
+      N = 5, R = 1, W = 3
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Fall C}
+      N = 5, R = 2, W = 2
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Aufloesung der Quorum-Rechnung}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{exampleblock}{A}
+      2 + 2 > 3: ja
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{B}
+      1 + 3 > 5: nein
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{C}
+      2 + 2 > 5: nein
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Konflikte verschwinden nicht von selbst}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Read Repair}
+      ein Read erkennt Abweichungen und gleicht sie an
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Write Repair}
+      ein Write hilft beim spaeteren Angleichen
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Last-Write-Wins}
+      eine einfache, aber nicht immer fachlich gute Konfliktregel
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Von Konflikt zu Reparatur}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.24\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,ht=1.8cm,dp=0.08cm,rounded=true,shadow=false,sep=0.08cm]{block body}
+      {\large\bfseries\color{BDSBlue}Write\par}
+      \vspace{0.08cm}
+      {\small\bfseries nicht alle Replikate gleich aktuell}
+    \end{beamercolorbox}
+    \column{0.1\textwidth}
+    \begin{center}
+      \vspace{0.48cm}
+      {\Huge\bfseries\color{BDSInk}$\Rightarrow$}
+    \end{center}
+    \column{0.24\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,ht=1.8cm,dp=0.08cm,rounded=true,shadow=false,sep=0.08cm]{block body}
+      {\large\bfseries\color{BDSTeal}Read\par}
+      \vspace{0.08cm}
+      {\small\bfseries Unterschiede werden sichtbar}
+    \end{beamercolorbox}
+    \column{0.1\textwidth}
+    \begin{center}
+      \vspace{0.48cm}
+      {\Huge\bfseries\color{BDSInk}$\Rightarrow$}
+    \end{center}
+    \column{0.24\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,ht=1.8cm,dp=0.08cm,rounded=true,shadow=false,sep=0.08cm]{block body}
+      {\large\bfseries\color{BDSGold!80!black}Repair\par}
+      \vspace{0.08cm}
+      {\small\bfseries Replikate werden angeglichen}
+    \end{beamercolorbox}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Nutzerperspektive}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{block body}
+      {\Large\bfseries\color{BDSBlue}Akzeptabel\par}
+      \vspace{0.1cm}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+        {\large Likes\par}
+      \end{beamercolorbox}
+      \vspace{0.08cm}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+        {\large Zaehler\par}
+      \end{beamercolorbox}
+      \vspace{0.08cm}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+        {\large Feed-Ereignisse\par}
+      \end{beamercolorbox}
+    \end{beamercolorbox}
+    \column{0.48\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.12cm]{block body}
+      {\Large\bfseries\color{BDSTeal}Kritisch\par}
+      \vspace{0.1cm}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+        {\large Sitzplatz\par}
+      \end{beamercolorbox}
+      \vspace{0.08cm}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+        {\large Zahlung\par}
+      \end{beamercolorbox}
+      \vspace{0.08cm}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,shadow=false,sep=0.08cm]{background canvas}
+        {\large Doppelbuchung\par}
+      \end{beamercolorbox}
+    \end{beamercolorbox}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+    \fill[BDSBlue] (current page.west) rectangle ([xshift=1.0cm]current page.east);
+  \end{tikzpicture}
+  \vfill
+  \begin{center}
+    \begin{minipage}{0.78\textwidth}
+      \centering
+      {\fontsize{26}{31}\selectfont\bfseries\color{white}Konsistenz ist eine Fachentscheidung\par}
+      \vspace{0.32cm}
+      {\Large\color{white!84}Ob Eventual reicht, entscheidet nicht die Datenbank allein, sondern der Schaden eines alten Reads.\par}
+    \end{minipage}
+  \end{center}
+  \vfill
+\end{frame}
+
+\begin{frame}{Transfer}
+  \begin{block}{Was waere angemessen?}
+    Ordnen Sie drei Faelle ein: Social-Media-Like, Warenkorb, Sitzplatzbuchung.
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{alertblock}{1}
+      Wo reicht Eventual?
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{2}
+      Wo hilft Read-Your-Writes?
+    \end{alertblock}
+    \column{0.31\textwidth}
+    \begin{alertblock}{3}
+      Wo ist starke Konsistenz naheliegend?
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Wissenssicherung}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Merksatz 1}
+      Eventual heisst verzoegert, nicht regellos.
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Merksatz 2}
+      Quorum entsteht aus der Beziehung zwischen N, R und W.
+    \end{exampleblock}
+    \column{0.31\textwidth}
+    \begin{exampleblock}{Check}
+      Was garantiert \texttt{R + W > N}?
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\end{document}

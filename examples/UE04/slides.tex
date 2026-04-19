@@ -1,0 +1,351 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../../templates/slides/beamer_preamble.tex}
+
+\title[UE04: Replikation und CAP]{UE04: Replikation, Konsistenz und CAP}
+\subtitle[Block A]{Block A · Orientierung und Fundament}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Titel, Einordnung, Leitfrage}
+  \begin{block}{Leitfrage}
+    Wie balancieren verteilte Systeme Konsistenz und Verfügbarkeit?
+  \end{block}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{itemize}
+      \item UE04 ergänzt UE03 um Replikation und Ausfallsicht.
+      \item Fokus: Trade-offs, nicht Protokolldetails.
+      \item ACID, Konsistenz und CAP werden sauber getrennt.
+    \end{itemize}
+    \column{0.38\textwidth}
+    \begin{exampleblock}{Klausurrelevanz}
+      Hoch: strong vs eventual, CAP, Einordnung.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Lernziele}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Erklären}
+      Ziele der Replikation benennen
+    \end{block}
+    \begin{block}{Unterscheiden}
+      strong und eventual consistency gegeneinander abgrenzen
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Anwenden}
+      CAP auf einfache Szenarien übertragen
+    \end{block}
+    \begin{block}{Abgrenzen}
+      ACID und CAP konzeptionell trennen
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Einstieg: Multi-Region-Shop unter Netzstörung}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Region A}
+      Bestellungen laufen weiter
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Region B}
+      Lagerbestand wird lokal geändert
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{alertblock}{Problem}
+      Verbindung zwischen beiden Regionen reißt ab
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSInk] (current page.south west) rectangle (current page.north east);
+    \fill[BDSGold] (current page.south west) rectangle ([xshift=0.9cm]current page.north east);
+  \end{tikzpicture}
+  \vspace*{1.75cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.74\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}Replikation\par}
+    \vspace{0.35cm}
+    {\Large\color{white!82}Mehr Kopien schaffen Optionen und Konflikte.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \vspace*{1.9cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.70\textwidth}
+    {\fontsize{31}{35}\selectfont\bfseries\color{white}Jede zusätzliche Kopie verschiebt einen Trade-off.\par}
+    \vspace{0.65cm}
+    {\Large\color{white!78}Verfügbarkeit, Latenz und Konsistenz ziehen nicht immer in dieselbe Richtung.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{Warum replizieren?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{block}{Ausfallschutz}
+      ein Knotenverlust darf nicht alles stoppen
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Leseentlastung}
+      mehrere Kopien beantworten Reads parallel
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{Nähe}
+      regionale Kopien senken Antwortzeiten
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Synchron vs. asynchron replizieren}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Synchron}
+      Write gilt erst als erfolgreich, wenn mehrere Kopien bestätigt haben.
+    \end{block}
+    \begin{alertblock}{Preis}
+      höhere Latenz, empfindlicher bei Störungen
+    \end{alertblock}
+    \column{0.48\textwidth}
+    \begin{block}{Asynchron}
+      Primärkopie bestätigt früh, andere Kopien folgen später.
+    \end{block}
+    \begin{exampleblock}{Preis}
+      vorübergehend uneinheitliche Sicht
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Schreibpfade bei Replikation}
+  \begin{center}
+    \begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+      \node[draw=BDSInk,line width=1.6pt,fill=BDSBlue,text=white,rounded corners=7pt,minimum width=1.8cm,minimum height=0.9cm] (c) at (1.2,2.0) {Client};
+      \node[draw=BDSInk,line width=1.6pt,fill=BDSNavy,text=white,rounded corners=7pt,minimum width=2.0cm,minimum height=0.9cm] (p) at (4.3,2.0) {Primary};
+      \node[draw=BDSInk,line width=1.6pt,fill=BDSTeal,text=white,rounded corners=7pt,minimum width=1.7cm,minimum height=0.9cm] (r1) at (7.4,2.7) {Replica A};
+      \node[draw=BDSInk,line width=1.6pt,fill=BDSGold,text=white,rounded corners=7pt,minimum width=1.7cm,minimum height=0.9cm] (r2) at (7.4,1.3) {Replica B};
+      \draw[->,line width=2.5pt,BDSInk] (2.2,2.0) -- (3.2,2.0);
+      \draw[->,line width=2.5pt,BDSInk] (5.3,2.2) -- (6.45,2.55);
+      \draw[->,line width=2.5pt,BDSInk] (5.3,1.8) -- (6.45,1.45);
+      \node[font=\small\bfseries\color{BDSMute},align=center] at (4.3,0.55) {Synchron = vor Bestätigung warten\\Asynchron = später nachziehen};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+    \fill[BDSBlue] (current page.west) rectangle ([xshift=1.0cm]current page.east);
+  \end{tikzpicture}
+  \vspace*{1.8cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.72\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{white}Konsistenzmodelle\par}
+    \vspace{0.35cm}
+    {\Large\color{white!84}Wann sehen verschiedene Clients dasselbe?\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{Strong Consistency}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Intuition}
+      Nach einem erfolgreichen Write sehen alle folgenden Reads denselben neuen Stand.
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{alertblock}{Preis}
+      Koordination kostet Zeit und macht Störungen sichtbarer.
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Eventual Consistency}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Intuition}
+      Ohne neue Writes gleichen sich Kopien irgendwann an.
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{exampleblock}{Konsequenz}
+      Zwischenzeitlich sind stale reads oder unterschiedliche Sichten möglich.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Visualisierung: Strong vs Eventual auf der Zeitachse}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{center}
+      \begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+        \node[font=\Large\bfseries\color{BDSNavy}] at (2.6,3.05) {Strong};
+        \node[anchor=east,font=\small\bfseries\color{BDSMute}] at (0.35,2.15) {Replica A};
+        \node[anchor=east,font=\small\bfseries\color{BDSMute}] at (0.35,1.1) {Replica B};
+        \draw[->,line width=2.8pt,BDSInk] (0.55,2.15) -- (4.85,2.15);
+        \draw[->,line width=2.8pt,BDSInk] (0.55,1.1) -- (4.85,1.1);
+        \foreach \x in {1.2,2.2,3.2,4.2}{
+          \draw[line width=1.2pt,BDSInk!55] (\x,0.8) -- (\x,2.45);
+        }
+        \draw[fill=BDSBlue,draw=BDSInk,line width=1.3pt] (1.75,2.15) circle (0.12);
+        \draw[fill=BDSBlue,draw=BDSInk,line width=1.3pt] (1.75,1.1) circle (0.12);
+        \draw[line width=2.6pt,BDSBlue] (1.75,2.15) -- (1.75,1.1);
+        \node[font=\small\bfseries\color{BDSBlue}] at (3.25,1.62) {gleicher Stand sofort};
+      \end{tikzpicture}
+    \end{center}
+    \column{0.48\textwidth}
+    \begin{center}
+      \begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+        \node[font=\Large\bfseries\color{BDSNavy}] at (2.6,3.05) {Eventual};
+        \node[anchor=east,font=\small\bfseries\color{BDSMute}] at (0.35,2.15) {Replica A};
+        \node[anchor=east,font=\small\bfseries\color{BDSMute}] at (0.35,1.1) {Replica B};
+        \draw[->,line width=2.8pt,BDSInk] (0.55,2.15) -- (4.85,2.15);
+        \draw[->,line width=2.8pt,BDSInk] (0.55,1.1) -- (4.85,1.1);
+        \foreach \x in {1.2,2.2,3.2,4.2}{
+          \draw[line width=1.2pt,BDSInk!55] (\x,0.8) -- (\x,2.45);
+        }
+        \draw[fill=BDSGold,draw=BDSInk,line width=1.3pt] (1.45,2.15) circle (0.12);
+        \draw[fill=BDSWarn,draw=BDSInk,line width=1.3pt] (3.2,1.1) circle (0.12);
+        \draw[line width=2.6pt,BDSWarn,dashed] (1.45,2.15) -- (3.2,1.1);
+        \node[font=\scriptsize\bfseries\color{BDSWarn},align=center] at (3.0,1.72) {Sicht wird spaeter\\angeglichen};
+      \end{tikzpicture}
+    \end{center}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Read-Your-Writes als Praxisbrücke}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{block}{Pragmatische Sicht}
+      Nicht jede Anwendung braucht globale Strong Consistency. Oft reicht es, dass derselbe Nutzer seine eigene Änderung sofort sieht.
+    \end{block}
+    \column{0.38\textwidth}
+    \begin{exampleblock}{Merksatz}
+      Konsistenz ist kein Alles-oder-Nichts-Schalter.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Interaktion: CAP-Szenario}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\textwidth}
+    \begin{exampleblock}{Arbeitsauftrag}
+      Entscheiden Sie für drei Szenarien, ob im Partition-Fall eher \textbf{C} oder \textbf{A} priorisiert wird. Begründen Sie knapp.
+    \end{exampleblock}
+    \begin{enumerate}
+      \item Zahlungsbuchung
+      \item Produktkatalog
+      \item Social Feed
+    \end{enumerate}
+    \column{0.36\textwidth}
+    \begin{alertblock}{Wichtig}
+      Partition Tolerance wird im Ausfallfall nicht verhandelt.
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSSand] (current page.south west) rectangle (current page.north east);
+    \fill[BDSWarn] (current page.west) rectangle ([xshift=1.6cm]current page.east);
+  \end{tikzpicture}
+  \vspace*{1.9cm}
+  \hspace*{1.2cm}
+  \begin{minipage}{0.70\textwidth}
+    {\fontsize{28}{32}\selectfont\bfseries\color{BDSNavy}CAP\par}
+    \vspace{0.35cm}
+    {\Large\color{BDSNavy!80}Netzpartitionen erzwingen eine Priorität.\par}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{CAP in einem Satz}
+  \begin{block}{Kernaussage}
+    Wenn eine Netzpartition auftritt, kann ein verteiltes System nicht gleichzeitig volle Konsistenz und volle Verfügbarkeit garantieren.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Visualisierung: CAP-Dreieck}
+  \begin{center}
+    \begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+      \coordinate (C) at (3.1,3.9);
+      \coordinate (A) at (0.95,0.95);
+      \coordinate (P) at (5.25,0.95);
+      \fill[BDSGold!28] (A) -- (C) -- (P) -- cycle;
+      \draw[line width=4pt,BDSInk] (A) -- (C) -- (P) -- cycle;
+      \node[draw=BDSInk,line width=2pt,fill=BDSBlue,text=white,circle,minimum size=1.0cm,font=\Large\bfseries] at (C) {C};
+      \node[draw=BDSInk,line width=2pt,fill=BDSTeal,text=white,circle,minimum size=1.0cm,font=\Large\bfseries] at (A) {A};
+      \node[draw=BDSInk,line width=2pt,fill=BDSGold,text=white,circle,minimum size=1.0cm,font=\Large\bfseries] at (P) {P};
+      \draw[line width=4pt,BDSWarn] (P) -- (3.1,2.05);
+      \node[draw=BDSInk,line width=1.8pt,fill=white,rounded corners=6pt,minimum width=2.7cm,minimum height=0.7cm,font=\small\bfseries] at (3.1,2.45) {Partition tritt auf};
+      \node[font=\large\bfseries\color{BDSBlue}] at (2.0,1.55) {C};
+      \node[font=\large\bfseries\color{BDSTeal}] at (4.2,1.55) {A};
+      \node[font=\small\bfseries\color{BDSMute}] at (3.1,0.08) {Unter Partition bleibt die Entscheidung zwischen Konsistenz und Verfuegbarkeit};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Auswertung der CAP-Interaktion}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Eher C priorisieren}
+      Zahlungsbuchung: falsche Doppelzustände sind teuer
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Eher A priorisieren}
+      Produktkatalog und Feed: vorübergehende Abweichungen oft tolerierbar
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{ACID ist nicht CAP}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{ACID}
+      Eigenschaften lokaler Transaktionen und ihrer Korrektheit
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{CAP}
+      Trade-off verteilter Systeme unter Netzpartition
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BDSNavy] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}
+  \vspace*{2.35cm}
+  \begin{center}
+    {\fontsize{29}{33}\selectfont\bfseries\color{white}CAP ist kein Dogma, sondern eine Entscheidungssituation.\par}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Transferfolie}
+  \begin{block}{Szenario}
+    Eine globale Lernplattform repliziert Kursmaterial weltweit. Kommentare sollen schnell sichtbar sein, Prüfungsabgaben dagegen korrekt und eindeutig.
+  \end{block}
+  \vspace{0.25cm}
+  \textbf{Frage:} Wo würden Sie eher auf Konsistenz, wo eher auf Verfügbarkeit priorisieren?
+\end{frame}
+
+\begin{frame}{Wissenssicherung}
+  \begin{alertblock}{Das sollte jetzt sitzen}
+    \begin{itemize}
+      \item Replikation verbessert nicht kostenlos alles, sondern verschiebt Trade-offs.
+      \item Strong und eventual consistency sind unterschiedliche Sichtbarkeitsversprechen.
+      \item CAP greift im Partition-Fall und erzwingt eine Priorität zwischen C und A.
+    \end{itemize}
+  \end{alertblock}
+\end{frame}
+
+\end{document}

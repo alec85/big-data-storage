@@ -1,0 +1,128 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE05: Storage-Paradigmen im Ueberblick}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Welche grundlegenden Speicherparadigmen gibt es und wofuer eignen sie sich?\\
+\textbf{Einordnung:} Block B, Aufbau einer Vergleichssprache fuer spaetere UEs
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen Storage-Paradigmen benennen und unterscheiden. (Bloom: Verstehen)
+  \item Die Studierenden koennen File-, Object- und DB-nahe Systeme entlang gemeinsamer Kriterien vergleichen. (Bloom: Verstehen)
+  \item Die Studierenden koennen typische Einsatzbereiche begruenden zuordnen. (Bloom: Anwenden)
+\end{itemize}
+
+\section{Warum die Veranstaltung ein Ordnungskapitel braucht}
+\coretag\\
+Die ersten vier Unterrichtseinheiten haben eine Logik vorbereitet, die in UE05 neu gebuendelt wird: Daten unterscheiden sich in Form, Zugriffsmuster unterscheiden sich in Kosten, und verteilte Systeme erzwingen Trade-offs. Damit ist allerdings noch nicht beantwortet, welche \emph{Art} von Speicher ueberhaupt vorliegt. Genau diese Frage stellt UE05. Sie fuehrt keine neue Produktfamilie ein, sondern eine Ordnungssprache. Ohne diese Ordnung drohen spaetere Vergleiche unscharf zu werden, weil Studierende Blockspeicher, Dateisysteme, Object Stores, Key-Value-Systeme und Datenbanken als austauschbare Schubladen wahrnehmen.
+
+Ein Storage-Paradigma ist kein Marketingetikett, sondern ein Ordnungsversprechen. Es legt fest, wie Daten adressiert werden, welche Struktur fuer die Daten vorausgesetzt oder angeboten wird und welche Art von Zugriff natuerlich erscheint. Genau diese drei Fragen sind fuer die weitere Vorlesung zentral. Wer weiss, dass ein Paradigma auf Pfaden, Objekt-IDs, Schluesseln oder Queries beruht, versteht spaetere Systementscheidungen deutlich leichter. UE05 baut daher das Vokabular auf, das in Block B bis F wieder gebraucht wird.
+
+\section{Was ein Speicherparadigma beschreibt}
+Ein Speicherparadigma beschreibt nicht primär die technische Implementierung, sondern die Sicht, in der ein System Daten anbietet. Das laesst sich an drei Grundfragen festmachen. Erstens: \emph{Wie wird adressiert?} Werden Bloecke ueber Offsets, Dateien ueber Pfade, Objekte ueber IDs oder Daten ueber ein Modell angesprochen? Zweitens: \emph{Welche Struktur wird mitgeliefert?} Reicht rohe Speicherflaeche, oder gibt es Dateien, Metadaten, Beziehungen oder Query-Semantik? Drittens: \emph{Welche Zugriffe liegen nahe?} Manche Systeme sind stark fuer Dateioperationen, andere fuer grosse Binaerobjekte, wieder andere fuer strukturierte Anfragen.
+
+Didaktisch wichtig ist dabei eine Abgrenzung: Ein Paradigma ist weder identisch mit einer konkreten Produktklasse noch mit einer einzelnen Software. Dasselbe Produkt kann sich mehreren Paradigmen annähern oder ein Paradigma auf eine bestimmte Weise auspraegen. Fuer die Klausur und fuer Architekturvergleiche ist deshalb die konzeptionelle Ebene wichtiger als die Nennung einzelner Werkzeuge.
+
+\section{Die Paradigmen im Ueberblick}
+\subsection{Block Storage}
+Block Storage ist die naechste Form an der Infrastruktur. Ein System stellt adressierbare Speicherbloecke bereit, typischerweise ohne fachliche Struktur. Das Betriebssystem, ein Dateisystem oder eine Datenbank muss selbst festlegen, wie diese Bloecke interpretiert werden. Genau darin liegt die Staerke des Paradigmas: Es ist flexibel, performant und gut geeignet als Fundament fuer andere Ebenen. Gleichzeitig liegt hier auch die Grenze. Wer Block Storage verwendet, bekommt keine Dateisicht, keine Objektmetadaten und keine modellierte Fachwelt frei Haus.
+
+In der Praxis wird Block Storage oft fuer virtuelle Maschinen, Datenbank-Volumes oder SAN-/Cloud-Volumes eingesetzt. Didaktisch sollte man sich merken: Block Storage ist selten die direkte Antwort auf ein Fachproblem, sondern haeufig die Basis, auf der andere Schichten arbeiten.
+
+\subsection{File Storage}
+File Storage organisiert Daten als Dateien in Verzeichnissen. Diese Sicht ist aus dem Alltag vertraut, weil sie direkt mit Pfaden, Namen und Ordnern arbeitet. Der grosse Vorteil ist die einfache mentale Ordnung. Dokumente, Projektordner oder Teamlaufwerke lassen sich damit intuitiv strukturieren. Genau deshalb ist File Storage fuer klassische Zusammenarbeit sehr natuerlich.
+
+Die Grenze liegt dort, wo sehr grosse, global verteilte Mengen oder webnahe Zugriffsszenarien dominieren. Dann kann die Verwaltung des Dateinamensraums selbst zum Flaschenhals werden. Die Datei- und Verzeichnislogik ist also stark, aber nicht kostenlos skalierbar.
+
+\subsection{Object Storage}
+Object Storage loest das Problem anders. Hier werden Daten als Objekte mit einer ID, einer Payload und Metadaten verwaltet. An die Stelle des klassischen Pfads tritt haeufig ein flacher Namensraum. Diese Form ist besonders gut geeignet fuer grosse Binaerdaten, Archive, Medien oder Data-Lake-artige Sammlungen. Ein zentrales Argument fuer Object Storage ist, dass Objekte sich gut ueber grosse Mengen und verteilte Umgebungen hinweg verwalten lassen.
+
+Die Grenze von Object Storage liegt nicht in mangelnder Leistungsfaehigkeit, sondern in seiner anderen Logik. Ein Object Store ist kein klassisches Dateisystem und keine vollwertige Datenbank. Wer feingranulare Dateioperationen oder reiche Query-Faehigkeiten erwartet, fordert Dinge an, fuer die das Paradigma gar nicht primaer gedacht ist.
+
+\subsection{Key-Value und DB-nahe Systeme}
+Key-Value-Systeme konzentrieren sich auf die Zuordnung von Schluessel zu Wert. Ihre Staerke liegt haeufig in einfachen, sehr schnellen Zugriffen auf klar identifizierbare Werte. Datenbanken dagegen bringen mehr Modell- und Querylogik mit. Sie arbeiten mit Tabellen, Dokumenten, Spaltenfamilien oder anderen Strukturen, in denen nicht nur das Speichern, sondern auch das gezielte Abfragen zentral ist.
+
+Fuer die Einordnung ist deshalb hilfreich: Key-Value steht eher fuer zugriffsoptimierte Direktadressierung, waehrend Datenbanken staerker in Richtung Fachmodell und Abfragesemantik gehen. Beide liegen naeher an der Anwendung als Block-, File- oder Object Storage.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Paradigma} & \textbf{Adressierung} & \textbf{Typische Staerke} & \textbf{Typische Grenze} \\
+\midrule
+Block & Offset / Blockadresse & Basis fuer Betriebssysteme, VMs und Engines & keine Fachstruktur, keine Dateisicht \\
+File & Pfad und Verzeichnis & vertraute Ordnungslogik fuer Dateien & Namensraum und Metadaten koennen skalierungsrelevant werden \\
+Object & Objekt-ID und Metadaten & grosse BLOBs, Archive, webnahe Nutzung, Data Lakes & kein klassischer Dateibaum, keine reichhaltige Query-Semantik \\
+Key-Value & Schluessel & schnelle Direktzugriffe, einfache Zugriffslogik & eingeschraenkte Abfragesprache \\
+DB-nah & Modell und Query & strukturierte Fachdaten und gezielte Abfragen & je nach Modell komplexer und teurer im Betrieb \\
+\bottomrule
+\end{tabularx}
+\caption{Storage-Paradigmen unterscheiden sich vor allem in Adressierung, Struktur und natuerlichen Zugriffen.}
+\end{table*}
+
+\section{File, Object und DB als drei verschiedene Ordnungslogiken}
+Fuer UE05 ist die Gegenueberstellung von File, Object und DB besonders wichtig, weil hier drei sehr unterschiedliche Denkformen aufeinandertreffen. File Storage organisiert ueber Pfade. Die zentrale Idee lautet: Ein Objekt hat seinen Platz in einem hierarchischen Namensraum. Object Storage organisiert ueber Objekt-IDs und Metadaten. Die zentrale Idee lautet: Ein Objekt ist eine Einheit, die nicht in einem klassischen Verzeichnisbaum aufgehen muss. Datenbanken organisieren ueber Modell und Query. Die zentrale Idee lautet: Ein Fachobjekt ist Teil einer strukturierten Welt, die nicht nur gespeichert, sondern sinnvoll abgefragt werden soll.
+
+Diese Unterschiede haben direkte Folgen fuer typische Einsatzszenarien. Teamdokumente profitieren von Dateisicht und Pfadlogik, Produktbilder oder Videodateien profitieren von objektartiger Verwaltung grosser Binaerobjekte, und transaktionale Produktdaten profitieren von modellierter Struktur und gezielten Abfragen. Genau deshalb waere es didaktisch falsch, Object Storage einfach als \glqq modernes Dateisystem\grqq\ oder Datenbanken als \glqq universellen Speicher\grqq\ zu beschreiben. Jedes Paradigma loest ein anderes Ordnungsproblem.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth]
+  \node[draw=black!85,line width=1.6pt,fill=teal!70!black,text=white,rounded corners=7pt,minimum width=2.4cm,minimum height=1.4cm,font=\bfseries] at (1.8,2.2) {File};
+  \node[draw=black!85,line width=1.3pt,fill=white,rounded corners=5pt,minimum width=2.1cm,minimum height=0.55cm,font=\scriptsize\bfseries] at (1.8,1.15) {/projekt/report.pdf};
+  \node[draw=black!85,line width=1.6pt,fill=orange!85!black,text=white,rounded corners=7pt,minimum width=2.4cm,minimum height=1.4cm,font=\bfseries] at (5.4,2.2) {Object};
+  \node[draw=black!85,line width=1.3pt,fill=white,rounded corners=5pt,minimum width=2.0cm,minimum height=0.8cm,font=\scriptsize\bfseries] at (5.4,1.15) {obj-847 + Meta};
+  \node[draw=black!85,line width=1.6pt,fill=blue!70!black,text=white,rounded corners=7pt,minimum width=2.4cm,minimum height=1.4cm,font=\bfseries] at (9.0,2.2) {DB};
+  \node[draw=black!85,line width=1.3pt,fill=white,rounded corners=5pt,minimum width=2.4cm,minimum height=0.8cm,font=\scriptsize\bfseries] at (9.0,1.15) {SELECT ... WHERE ...};
+  \draw[->,line width=2.4pt,black!80] (3.0,2.2) -- (4.1,2.2);
+  \draw[->,line width=2.4pt,black!80] (6.6,2.2) -- (7.7,2.2);
+\end{tikzpicture}
+\caption{File, Object und DB unterscheiden sich nicht nur in Technik, sondern in ihrer Ordnungslogik: Pfad, Objekt-ID und Query fuehren zu verschiedenen Nutzungsmustern.}
+\end{figure*}
+
+\section{Typische Fehlentscheidungen}
+Eine haeufige Fehlentscheidung besteht darin, ein vertrautes Paradigma auf jedes neue Problem zu ziehen. Wer jede grosse Medienmenge in ein klassisches Dateisystem pressen will, ignoriert die Staerken objektartiger Verwaltung. Wer jedes Fachproblem reflexhaft in einer Datenbank loesen will, unterschätzt, dass grosse Archive oder BLOB-Welten andere Anforderungen haben. Umgekehrt fuehrt die Vorstellung, ein Object Store koenne ein Dateisystem immer eins zu eins ersetzen, ebenfalls in die Irre. Die Dateisicht ist nicht nur eine Frage des Speicherns, sondern auch der erwarteten Operationen.
+
+Gerade fuer die Klausur lohnt sich deshalb eine ruhige Argumentationsweise: Zuerst wird beschrieben, wie auf die Daten zugegriffen wird. Danach wird gefragt, welche Struktur die Daten selbst mitbringen sollen. Erst am Ende wird entschieden, welches Paradigma naheliegt. Diese Reihenfolge verhindert oberflaechliche Antworten.
+
+\section{Wie argumentiere ich in der Klausur?}
+Beim Operator \textbf{erklaeren} sollte nicht nur ein Paradigma genannt, sondern seine Logik sauber entfaltet werden. Wer etwa Object Storage erklaert, sollte nicht bei \glqq speichert Objekte\grqq\ stehen bleiben, sondern Adressierung ueber IDs, Metadatenorientierung und den Fit fuer grosse BLOBs mitdenken. Beim Operator \textbf{vergleichen} muessen dieselben Kriterien fuer mehrere Paradigmen genutzt werden, zum Beispiel Adressierung, Metadaten, Zugriff und Grenzen. Erst diese Parallelitaet macht den Vergleich belastbar.
+
+Beim Operator \textbf{einordnen} oder \textbf{zuordnen} ist die wichtigste Regel: Nicht mit dem Produktnamen beginnen. Eine gute Antwort nimmt ein Szenario, beschreibt Datenart und Zugriff und leitet daraus das Paradigma ab. Typische Formulierungen sind dann etwa: \glqq Da grosse Binaerdaten mit einfacher ID und Metadaten dominieren, liegt Object Storage naeher als ein klassisches Dateisystem.\grqq\ Genau solche begruendeten Sätze sind in der Klausur staerker als reine Schlagwoerter.
+
+\section{Vertiefung: Warum HDFS und Object Stores spaeter getrennt behandelt werden}
+\exttag\\
+Fuer manche Studierende wirkt die Unterscheidung zwischen Dateisystemen und Object Stores zunaechst kuenstlich, weil beide grosse Datenmengen halten koennen. Die spaeteren UEs zeigen jedoch, dass die Unterschiede im Namensraum, in den Operationen und in den Architekturzielen folgenreich sind. UE05 legt dafuer nur den begrifflichen Boden. Es reicht hier zu verstehen, dass \glqq skaliert fuer viele Daten\grqq\ noch keine Aussage ueber dasselbe Paradigma ist.
+
+\section*{Zusammenfassung}
+UE05 schafft die Vergleichssprache fuer den Rest der Veranstaltung. Storage-Paradigmen unterscheiden sich vor allem in Adressierung, Struktur und typischen Zugriffen. Block Storage ist stark als Infrastrukturgrundlage, File Storage fuer geordnete Dateiwelten, Object Storage fuer grosse Objektmengen mit Metadaten, Key-Value fuer direkte Schluesselzugriffe und DB-nahe Systeme fuer modellierte Fachdaten. Fuer Einordnungen gilt: Erst die Zugriffs- und Strukturfrage klaeren, dann das passende Paradigma ableiten.
+
+\end{document}

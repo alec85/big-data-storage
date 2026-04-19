@@ -2,14 +2,19 @@
 \usepackage[a4paper,margin=1.7cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
 \usepackage{lmodern}
 \usepackage{microtype}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
 \usepackage{enumitem}
 \usepackage{hyperref}
 \usepackage{xcolor}
 \usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
 
 \titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
 \titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
@@ -25,64 +30,124 @@
 \maketitle
 
 \section*{Einordnung und Leitfrage}
-\textbf{Leitfrage:} Wie bestimmen Datenform und Zugriffsmuster die Speicherwahl?\\
+\textbf{Leitfrage:} Wie fuehrt der Weg von der Datenform ueber das Zugriffsmuster zur passenden Speicherlogik?\\
 \textbf{Einordnung:} Block A, Anschluss an UE01
 
 \section*{Lernziele}
 \begin{itemize}[leftmargin=*]
-  \item Die Studierenden koennen Datenformen (tabellarisch, semi-strukturiert, unstrukturiert) beschreiben. (Verstehen)
-  \item Die Studierenden koennen Zugriffsmuster zu Workloads zuordnen. (Anwenden)
-  \item Die Studierenden koennen Auswirkungen von OLTP/OLAP auf Speicherentscheidungen analysieren. (Analysieren)
+  \item Die Studierenden koennen erklaeren, warum sich Datenformen in ihren Speicheranforderungen unterscheiden. (Bloom: Verstehen)
+  \item Die Studierenden koennen typische Zugriffsmuster begruenden und mit physischen Konsequenzen verknuepfen. (Bloom: Analysieren)
+  \item Die Studierenden koennen fuer ein Szenario eine passende Speicherlogik herleiten, statt nur Technologien zu nennen. (Bloom: Anwenden)
 \end{itemize}
 
-\section{Datenformen und Struktur}
+\section{Warum diese UE mehr ist als eine Begriffsuebersicht}
 \coretag\\
-Daten liegen nicht immer als saubere Tabellen vor. Logdaten, JSON-Dokumente oder Medieninhalte
-haben andere Eigenschaften als relationale Tabellen. Die Datenform beeinflusst die Art, wie
-Daten gespeichert, validiert und abgefragt werden koennen.
+Die zweite Unterrichtseinheit schiebt einen entscheidenden Zwischenschritt zwischen die allgemeine Storage-Perspektive aus UE01 und die spaeteren Speicherparadigmen. In der Praxis scheitern Entscheidungen haeufig nicht daran, dass Verantwortliche die Namen von Datenbanken oder Dateisystemen nicht kennen. Sie scheitern daran, dass Datenform, Zugriff und Speicher als drei getrennte Fragen behandelt werden. Genau das fuehrt zu unscharfen Aussagen wie \glqq Wir haben JSON, also brauchen wir einen Document Store\grqq\ oder \glqq Das Datenvolumen ist gross, also nehmen wir ein Distributed File System\grqq. Solche Verkuerzungen uebersehen, dass nicht die Datenform allein, sondern ihre spaetere Nutzung ueber die geeignete Speicherlogik entscheidet.
 
-\begin{itemize}[leftmargin=*]
-  \item \textbf{Tabellarisch:} feste Spalten, klare Integritaet, typisch fuer Transaktionen.
-  \item \textbf{Semi-strukturiert:} flexible Attribute, z. B. JSON-Logs.
-  \item \textbf{Unstrukturiert:} grosse Objekte, Metadaten sind entscheidend.
-\end{itemize}
+Fuer die Klausur ist deshalb nicht nur wichtig, Datenformen oder Workloads benennen zu koennen. Wichtig ist vor allem die Argumentationskette. Ein tabellarischer Datensatz kann in einem transaktionalen System gut aufgehoben sein, wenn einzelne Datensaetze schnell und konsistent aktualisiert werden muessen. Derselbe Datentyp kann aber in einer scanfreundlichen Ablage besser aufgehoben sein, wenn spaeter vor allem umfangreiche Auswertungen ueber Zeitraeume, Regionen oder Produktgruppen laufen. Die zentrale Frage lautet daher nicht: \glqq Wie sehen die Daten aus?\grqq\ sondern: \glqq Wie werden sie erzeugt, wie werden sie gelesen und welche physische Organisation ist dafuer guenstig?\grqq
 
-\section{Zugriffsmuster als Entscheidungsbasis}
-\coretag\\
-Speicherwahl ist ohne Zugriffsmuster nicht sinnvoll. Vier Muster sind besonders haeufig:
+\section{Datenformen als Ausgangspunkt}
+\subsection{Was die Datenform beschreibt}
+Die Datenform beschreibt zunaechst nur, wie stark Struktur und Semantik bereits im Datensatz selbst angelegt sind. Tabellarische Daten besitzen ein relativ stabiles Schema. Die Felder sind klar benannt, Datentypen meist vorgegeben, und Beziehungen lassen sich ueber Schluessel oder Integritaetsbedingungen ausdruecken. Solche Daten passen gut zu Situationen, in denen einzelne Objekte praezise identifizierbar sind und Aenderungen sauber kontrolliert werden sollen. Typische Beispiele sind Bestellungen, Rechnungen oder Stammdaten.
 
-\begin{itemize}[leftmargin=*]
-  \item \textbf{Point Lookup:} Zugriff ueber einen Schluessel.
-  \item \textbf{Range Scan:} Abfrage ueber einen Wertebereich (z. B. Zeitachsen).
-  \item \textbf{Append:} sequentielles Schreiben von Ereignissen.
-  \item \textbf{Batch Read:} grosser, sequenzieller Lesezugriff.
-\end{itemize}
+Semi-strukturierte Daten sind flexibler. Ein JSON-Dokument oder ein Event-Log kann fuer viele Datensaetze dieselbe Grundidee teilen, ohne dass jedes Feld in jedem Datensatz auftauchen muss. Das ist praktisch, wenn Datenquellen wachsen, Attribute schrittweise hinzukommen oder verschiedene Ereignistypen gemeinsam gespeichert werden. Die Flexibilitaet hat jedoch eine Kehrseite: Je weniger strikt die Struktur vorgegeben ist, desto wichtiger wird spaeter die Frage, wie Attribute gefunden, gruppiert oder ueber laengere Zeitraeume ausgewertet werden.
 
-Diese Muster bestimmen, ob Indexe wichtig sind, ob Daten lokal liegen muessen und ob
-Durchsatz oder Latenz priorisiert wird.
+Unstrukturierte Daten schliesslich bestehen nicht aus Feldern, sondern aus grossen Objekten wie Bildern, Audiodateien, Videos oder Archiven. Die eigentliche Fachinformation liegt dann oft nicht im Dateikoerper, sondern in den Metadaten: Dateiname, Nutzerbezug, Zeitstempel, Kategorie, Aufloesung oder Zugriffsrechte. Wer solche Daten nur nach ihrer Dateigroesse einordnet, verpasst den Punkt. Denn fuer die Speicherentscheidung ist entscheidend, ob viele kleine Metadatenabfragen anfallen, grosse Dateien gestreamt werden oder Archive spaeter im Batch verarbeitet werden.
 
-\section{OLTP vs OLAP}
-\coretag\\
-OLTP-Systeme fokussieren auf viele kleine Transaktionen mit niedriger Latenz. OLAP-Systeme
-optimieren aggregierte Abfragen und Scans. Daraus folgen unterschiedliche Datenmodelle
-(Normalisierung vs Denormalisierung) und unterschiedliche Speicherarchitekturen.
+\subsection{Warum die Datenform allein nicht reicht}
+Die Datenform grenzt den moeglichen Suchraum ein, aber sie entscheidet noch nicht final. Eine Tabelle mit Bestellungen legt nahe, dass es eindeutige Schluessel, feste Attribute und Integritaetsbedingungen gibt. Daraus folgt aber noch nicht automatisch ein relationales Datenbanksystem. Sobald Millionen Bestellungen spaeter fast nur noch fuer periodische Analysen gelesen werden, veraendert sich die Sicht. Dann wird nicht mehr die schnelle Einzeltransaktion dominant, sondern der effiziente Scan grosser Bereiche. Umgekehrt kann ein JSON-Dokument in einem transaktionalen Kontext sehr wohl schnelle Einzelzugriffe benoetigen und damit indexgestuetzt organisiert werden.
 
-\section{Mini-Case}
-Ein E-Commerce-System speichert Bestellungen (tabellarisch) und klickbasierte Events
-(semi-strukturiert). Die Bestellungen benoetigen konsistente Transaktionen, die Events
-benoetigen hohen Durchsatz und kosteneffiziente Speicherung. Zwei Datenformen fuehren zu
-zwei Speicheranforderungen.
+Die didaktisch wichtige Einsicht lautet daher: Die Datenform beantwortet die Frage \glqq Was liegt vor?\grqq\ Sie beantwortet noch nicht die Frage \glqq Wie sollte es physisch organisiert werden?\grqq\ Zwischen beide Fragen gehoert das Zugriffsmuster.
 
-\section{Wissenssicherung}
-\begin{itemize}[leftmargin=*]
-  \item Das solltest du jetzt koennen: Datenformen unterscheiden, Zugriffsmuster benennen,
-  OLTP/OLAP einordnen.
-  \item Transferfrage: Welches Zugriffsmuster dominiert bei Zeitreihen?
-\end{itemize}
+\section{Zugriffsmuster als physische Anforderung}
+\subsection{Point Lookup, Range Scan und Append}
+Ein Zugriffsmuster beschreibt, wie ein System auf Daten zugreift. Genau daraus ergeben sich physische Konsequenzen. Beim \textbf{Point Lookup} soll ein einzelner Datensatz moeglichst schnell ueber einen Schluessel gefunden werden. Die physische Konsequenz lautet: Es braucht eine Struktur, die gezieltes Nachschlagen unterstuetzt. Das geschieht typischerweise ueber Indexe, Hash-Strukturen oder schluesselorientierte Ablagen. Der Vorteil liegt in niedriger Latenz fuer einzelne Abfragen. Der Nachteil ist, dass diese Strukturen gepflegt werden muessen. Jede Aenderung an relevanten Attributen zieht Verwaltungsaufwand nach sich.
+
+Ein \textbf{Range Scan} ist grundsaetzlich anders. Hier wird nicht ein einzelner Datensatz gesucht, sondern ein zusammenhaengender Wertebereich, etwa alle Events zwischen zwei Zeitpunkten oder alle Bestellungen eines Monats. Dafuer helfen isolierte Punktindexe nur begrenzt. Guenstig ist vielmehr eine physische Ordnung, bei der zusammengehoerige Werte auch zusammen gelesen werden koennen. Das fuehrt zu Sortierung, Partitionierung nach Bereichen oder zu speichernden Formaten, die sequenzielles Lesen effizient machen. Ein Range Scan begruendet also, warum Ordnung im Speicher einen direkten Leistungsgewinn erzeugt.
+
+Beim \textbf{Append} werden neue Datensaetze fortlaufend angehaengt, etwa bei Event-Streams, Sensordaten oder Logfiles. Die physische Konsequenz ist hier besonders klar: Das System sollte sequentielles Schreiben bevorzugen und moeglichst wenig bestehende Daten umorganisieren. Append-orientierte Workloads profitieren daher von Speicherformen, die hohe Schreibdurchsaetze erreichen, indem sie neue Daten hinten anfuegen, statt mitten im Bestand viele kleine Aenderungen vorzunehmen. Der Preis dafuer ist haeufig, dass spaetere punktgenaue Abfragen oder Ad-hoc-Filter nicht automatisch effizient sind.
+
+Schliesslich beschreibt \textbf{Batch Read} keine neue Art von Daten, sondern eine andere Nutzung. Es geht um grosse zusammenhaengende Lesevorgaenge, oft fuer Berichte, Auswertungen oder Trainingsdaten. Physisch bedeutet das: Hoher Durchsatz ist wichtiger als minimale Antwortzeit fuer Einzelfaelle. Datenlokalitaet, grosse sequenzielle Lesevorgaenge und scanfreundliche Formate werden dann wichtiger als feingranulare Update-Pfade.
+
+\subsection{Warum die Unterschiede begruendet werden muessen}
+In Klausuren und in der Praxis reicht es nicht, Zugriffsmuster nur zu benennen. Wer schreibt \glqq Hier liegt ein Range Scan vor\grqq\ hat noch nicht erklaert, warum das relevant ist. Die begruendete Aussage lautet erst dann vollstaendig, wenn die physische Folge mitgedacht wird. Ein Range Scan ist wichtig, \emph{weil} die Daten fuer einen Wertebereich zusammenhaengend gelesen werden sollen und deshalb physische Ordnung oder Partitionierung nuetzlich wird. Ein Point Lookup ist relevant, \emph{weil} schnelle Einzelabfragen ueber Schluessel nach einer index- oder hashgestuetzten Organisation verlangen. Ein Append ist nicht nur \glqq viel Schreiben\grqq, sondern \emph{fortlaufendes} Schreiben, das sequentielle Aufnahme bevorzugt und spaetere Auswertung zeitlich entkoppelt.
+
+Damit laesst sich auch der Unterschied zwischen OLTP und OLAP besser verstehen. OLTP ist meist von Point Lookups und kleinen Updates gepraegt. OLAP ist haeufig scanlastig und auf Aggregation ausgerichtet. Die Workload-Begriffe sind also nicht losgeloeste Etiketten, sondern beschreiben typische Buendel von Zugriffsmustern.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Zugriffsmuster} & \textbf{Typische Frage} & \textbf{Physische Konsequenz} & \textbf{Naheliegende Speicherlogik} \\
+\midrule
+Point Lookup & Welcher Datensatz gehoert zu genau diesem Schluessel? & Indexe oder schluesselnahe Ablage minimieren die Suchkosten fuer Einzelzugriffe. & transaktionales DBMS, Key-Value-nahe Logik \\
+Range Scan & Welche Datensaetze liegen in einem Wertebereich oder Zeitfenster? & Ordnung, Sortierung und Partitionierung senken die Kosten fuer zusammenhaengende Lesebereiche. & scanfreundliche Ablage, analytische Speicherformen \\
+Append & Wie koennen viele neue Ereignisse fortlaufend aufgenommen werden? & Sequentielles Schreiben und spaetere Verarbeitung sind guenstiger als staendige Reorganisation. & Log-, DFS- oder Object-Store-nahe Aufnahme \\
+Batch Read & Wie lassen sich grosse Datenmengen effizient am Stueck lesen? & Durchsatz, Datenlokalitaet und grosse Lesevorgaenge werden wichtiger als Einzellatenz. & Distributed File System, Object Store, analytische Dateiformate \\
+\bottomrule
+\end{tabularx}
+\caption{Zugriffsmuster sind nur dann hilfreich, wenn ihre physische Folge explizit mitgedacht wird.}
+\end{table*}
+
+\section{Die Kette Datenform zu Zugriff zu Speicher}
+Der Kern dieser UE ist eine dreistufige Herleitung. Am Anfang steht die Datenform, weil sie bestimmte Operationen wahrscheinlicher oder unplausibler macht. Tabellen mit stabilen Schluesseln laden zu gezielten Zugriffen und Integritaetspruefungen ein. Semi-strukturierte Ereignisse sprechen eher fuer flexible Aufnahme und spaetere Filterung. Grosse Medienobjekte machen deutlich, dass Dateiinhalt und Metadaten getrennt betrachtet werden sollten. Auf dieser Basis wird das dominante Zugriffsmuster bestimmt. Erst danach folgt die Speicherlogik.
+
+Diese Reihenfolge ist didaktisch sinnvoll, weil sie zwei verbreitete Fehler vermeidet. Der erste Fehler besteht darin, von Technologien aus zu denken. Dann wird etwa \glqq Object Store\grqq\ als Antwort genannt, ohne zu sagen, welche Problemstruktur er loest. Der zweite Fehler besteht darin, Datenformen direkt auf Produkte abzubilden. Dann heisst es etwa \glqq JSON braucht einen Document Store\grqq, obwohl JSON-Ereignisse je nach Zugriffsmuster genauso gut in einer append-orientierten Pipeline mit spaeterem Batch-Read landen koennen.
+
+Die Speicherlogik ist daher immer das Ergebnis einer Herleitung. Sie beschreibt nicht einfach ein Produkt, sondern eine zweckmaessige physische Organisation: transaktional und indexgestuetzt, scanfreundlich und bereichsorientiert oder sequenziell geschrieben und spaeter ausgewertet. Diese Logiken sind in spaeteren UEs jeweils mit konkreten Systemfamilien verbunden. In UE02 geht es zunaechst nur darum, die Denkrichtung sauber zu setzen.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+  \node[draw=none,fill=black!85,text=white,rounded corners=8pt,minimum width=4.0cm,minimum height=2.2cm,align=center,font=\bfseries] (a) at (2.3,1.6) {Datenform\\[0.2cm]\normalfont Tabelle\\Dokument\\Objekt};
+  \node[draw=none,fill=blue!70!black,text=white,rounded corners=8pt,minimum width=4.0cm,minimum height=2.2cm,align=center,font=\bfseries] (b) at (7.0,1.6) {Zugriff\\[0.2cm]\normalfont Lookup\\Scan\\Append};
+  \node[draw=none,fill=teal!70!black,text=white,rounded corners=8pt,minimum width=4.0cm,minimum height=2.2cm,align=center,font=\bfseries] (c) at (11.7,1.6) {Speicherlogik\\[0.2cm]\normalfont Index\\Ordnung\\sequentielle Ablage};
+  \draw[->,line width=2.5pt,orange!85!black] (4.45,1.6) -- (4.95,1.6);
+  \draw[->,line width=2.5pt,orange!85!black] (9.15,1.6) -- (9.65,1.6);
+  \node[font=\small\bfseries] at (4.7,2.55) {begrenzt};
+  \node[font=\small\bfseries] at (9.4,2.55) {bestimmt};
+\end{tikzpicture}
+\caption{Die Speicherentscheidung wird hergeleitet: Datenform schraenkt Moeglichkeiten ein, das Zugriffsmuster bestimmt die physische Organisation.}
+\end{figure*}
+
+\section{Mini-Case ShopNow: drei Datenarten, drei Speicherlogiken}
+Das Mini-Case \textit{ShopNow} ist bewusst so aufgebaut, dass nicht eine einzige Speicherloesung ausreicht. Das Unternehmen verarbeitet Bestellungen, Klick- und Nutzungsereignisse sowie Mediendateien fuer Produkte. Alle drei Datenarten gehoeren fachlich zu derselben Plattform, aber sie erzeugen sehr unterschiedliche Speicheranforderungen. Genau deshalb ist ShopNow ein gutes Pruefungsbeispiel.
+
+\subsection{Orders: transaktional, konsistent, schluesselorientiert}
+Bestellungen sind tabellarisch und fachlich stark strukturiert. Es gibt Kundenbezug, Zahlungsstatus, Lieferstatus, Positionen, Preise und Zeitstempel. Typische Zugriffe sind das gezielte Nachschlagen einzelner Bestellungen, das Aktualisieren eines Status oder das Pruefen, ob eine Zahlung bereits verbucht wurde. Das dominante Zugriffsmuster ist deshalb ein Point Lookup, ergaenzt um kleine Updates. Physisch spricht das fuer indexgestuetzte Organisation und fuer eine Speicherlogik, die Konsistenz und transaktionales Verhalten ernst nimmt.
+
+Die passende Herleitung lautet also: tabellarische Datenform, schluesselnahe Einzelzugriffe, daraus folgt eine transaktionale Speicherlogik. Ein relationales oder allgemein transaktionales DBMS ist nicht deshalb passend, weil Bestellungen \glqq irgendwie tabellarisch\grqq\ sind, sondern weil die Kombination aus Struktur, Integritaet und Einzelzugriffen genau diese Logik verlangt.
+
+\subsection{Events: flexibel, schnell geschrieben, spaeter ausgewertet}
+Bei Events sieht die Lage anders aus. ShopNow erzeugt fortlaufend Klicks, Suchanfragen, Warenkorb-Aktionen und Seitenaufrufe. Solche Daten sind typischerweise semi-strukturiert. Nicht jedes Ereignis besitzt dieselben Attribute, neue Eventtypen koennen hinzukommen, und das Volumen waechst schnell. Das dominante Muster ist zunaechst Append: Neue Ereignisse sollen verlustarm und mit hohem Durchsatz aufgenommen werden. Erst spaeter folgen Range Scans und Batch Reads, etwa fuer Tagesberichte, Funnel-Analysen oder ML-Features.
+
+Die Speicherlogik ergibt sich damit nicht aus dem JSON-Format, sondern aus der zeitlichen Nutzung. Vorn steht die sequentielle Aufnahme, hinten die scanfreundliche Auswertung. Deshalb liegt eine Logik nahe, die zuerst append-orientiert schreibt und spaeter eine analytische oder dateibasierte Auswertung ermoeglicht. Ein Distributed File System, ein Object Store oder eine darauf aufbauende Lake-Logik passt hier oft besser als ein klassisches transaktionales System. Die entscheidende Begruendung ist: Flexibles Schema plus hoher Schreibdurchsatz plus spaetere Bereichsauswertungen.
+
+\subsection{Media: grosse Objekte, Metadaten getrennt denken}
+Produktbilder, Videos oder PDFs verhalten sich noch einmal anders. Der Dateikoerper selbst wird selten geaendert, kann aber gross sein. Typische Zugriffe lesen ganze Objekte, oft ueber einen Dateischluessel oder eine URL. Gleichzeitig werden Metadaten wie Produkt-ID, Format, Sprache oder Freigabestatus separat benoetigt. Die Datenform ist deshalb unstrukturiert im Objekt, aber strukturiert in den Metadaten. Das dominante Muster fuer den Dateikoerper ist kein klassischer Range Scan, sondern das gezielte Lesen grosser Objekte.
+
+Die passende Speicherlogik trennt deshalb Objektablage und Metadatenzugriff. Fuer die eigentlichen Mediendateien ist eine objektorientierte, skalierbare Ablage plausibel. Fuer Metadaten kann zusaetzlich eine Datenbanklogik sinnvoll sein. In der Klausur waere eine gute Antwort also nicht einfach \glqq Media gehoert in einen Object Store\grqq, sondern die begruendete Form: grosse, selten geaenderte Objekte werden effizient als Objekte abgelegt; die Metadaten muessen separat such- und verknuepfbar bleiben.
+
+\subsection{Was man aus ShopNow lernen soll}
+ShopNow zeigt, dass \glqq ein Unternehmen\grqq\ kein sinnvolles Speicherkriterium ist. Innerhalb derselben Anwendung koennen unterschiedliche Speicherlogiken parallel sinnvoll sein, weil unterschiedliche Datenformen und Zugriffsmuster vorliegen. Genau das ist die zentrale Transferleistung dieser UE. Die fachliche Einheit einer Anwendung erzeugt nicht automatisch eine einheitliche physische Speicherstruktur.
+
+\section{Wie argumentiere ich in der Klausur?}
+In klausurtypischen Aufgaben werden selten nur Definitionen abgefragt. Hauefiger erscheinen Operatoren wie \textbf{erklaeren}, \textbf{vergleichen} oder \textbf{einordnen}. Wer mit diesen Operatoren sauber umgeht, gewinnt Punkte auch dann, wenn keine konkrete Produktkenntnis verlangt wird.
+
+Beim Operator \textbf{erklaeren} reicht eine Nennung nicht aus. Eine gute Antwort entfaltet Ursache und Wirkung. Wenn nach dem Unterschied zwischen Point Lookup und Range Scan gefragt wird, sollte nicht nur die Form des Zugriffs beschrieben werden. Es muss auch erklaert werden, welche physische Folge sich ergibt: Indexe fuer gezielte Einzelzugriffe, Ordnung oder Partitionierung fuer Bereichsleseoperationen. Die Struktur einer guten Erklaerung lautet daher: Begriff, typische Nutzung, physische Konsequenz.
+
+Beim Operator \textbf{vergleichen} muessen mindestens zwei Alternativen entlang eines gemeinsamen Kriteriums gegenuebergestellt werden. Ein Vergleich zwischen OLTP und OLAP sollte also nicht aus zwei getrennten Mini-Definitionen bestehen. Besser ist eine explizite Gegenueberstellung: OLTP priorisiert niedrige Latenz und konsistente Einzeltransaktionen, OLAP priorisiert Scans, Aggregationen und Durchsatz. Erst durch diese direkte Relation wird ein Vergleich vollstaendig.
+
+Beim Operator \textbf{einordnen} soll ein Szenario in einen groesseren Zusammenhang gestellt werden. Dann ist die richtige Antwort meist eine Herleitung. Beispiel: \glqq Ordnen Sie Event-Daten eines Online-Shops speicherseitig ein.\grqq\ Eine gute Antwort beginnt mit der Datenform, nennt danach das dominante Zugriffsmuster und leitet daraus die Speicherlogik ab. Genau dieser Dreischritt ist der erwartbare Argumentationskern.
+
+Eine knappe und belastbare Klausurantwort folgt oft demselben Muster: erst die Datenform bestimmen, dann den dominanten Zugriff benennen, anschliessend die physische Konsequenz nennen und daraus die Speicherlogik ableiten. Wer direkt mit einem Produktnamen einsteigt, laeuft Gefahr, die Begruendung zu ueberspringen.
+
+\section{Vertiefung: Warum ein schneller Speicher keine schlechte Organisation heilt}
+\exttag\\
+Eine typische Fehlvorstellung lautet, dass sich ungeeignete Datenorganisation durch \glqq schnellere Hardware\grqq\ kompensieren lasse. Das ist nur begrenzt richtig. Wenn ein Workload auf Range Scans beruht, helfen schnellere Einzelzugriffe nur bedingt, solange die Daten physisch ungeordnet vorliegen und grosse Bereiche teuer zusammengesucht werden muessen. Umgekehrt nutzt ein hochgradig sortierter Analysebestand wenig, wenn ein System staendig kleine konsistente Einzelupdates verarbeiten muss. Hardware veraendert die absolute Leistung, aber nicht den Grundkonflikt zwischen Zugriffsmuster und physischer Organisation. Genau deshalb ist die in UE02 eingefuehrte Argumentationskette spaeter fuer den Vergleich konkreter Speicherparadigmen so wichtig.
 
 \section*{Zusammenfassung}
-Datenformen beschreiben die Struktur, Zugriffsmuster beschreiben die Nutzung. Erst die
-Kombination bestimmt die passende Speicherlogik. OLTP und OLAP bilden eine zentrale Achse
-fuer die Einordnung.
+Die UE fuehrt eine zentrale Denkfigur der Veranstaltung ein. Datenform, Zugriffsmuster und Speicherlogik duerfen nicht isoliert betrachtet werden. Die Datenform beschreibt, was vorliegt. Das Zugriffsmuster beschreibt, wie diese Daten genutzt werden. Erst daraus laesst sich eine passende physische Organisation ableiten. Fuer die Klausur ist genau diese Herleitung entscheidend: nicht Produktnamen reproduzieren, sondern den Weg von der Problemstruktur zur Speicherentscheidung sauber argumentieren.
 
 \end{document}

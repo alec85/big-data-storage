@@ -1,0 +1,133 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE16: HDFS Eigenschaften, Fehlertoleranz und Grenzen}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Wo ist HDFS stark und wo liegen die Grenzen?\\
+\textbf{Einordnung:} Anschluss an UE15; aus Architekturablaeufen werden Staerken, Schwaechen und Einsatzregeln
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen HDFS-Fehlertoleranzmechanismen erklaeren. (Bloom: Verstehen)
+  \item Die Studierenden koennen Datenlokalitaet und Durchsatzlogik einordnen. (Bloom: Analysieren)
+  \item Die Studierenden koennen typische Grenzen wie Small Files und Random Writes benennen. (Bloom: Verstehen)
+\end{itemize}
+
+\section{Warum UE16 die Gegenseite sichtbar machen muss}
+\coretag\\
+UE15 hat HDFS als Architektur in Bewegung gezeigt: Rollen, Read Path, Write Path und Replikationslogik. Diese Sicht ist notwendig, aber noch nicht hinreichend. Ein System wird erst dann wirklich verstanden, wenn auch seine Grenzen lesbar werden. Genau das ist die Aufgabe von UE16. Die Studierenden sollen nicht nur sagen koennen, wie HDFS arbeitet, sondern auch, fuer welche Problemklasse dieses Arbeiten passend ist und wo die Architektur unguenstig wird.
+
+Didaktisch ist diese UE deshalb mehr als eine Liste von Nachteilen. Sie trainiert eine zentrale Unterscheidung fuer die Klausur und fuer spaetere Architekturentscheidungen: Ein Speichersystem ist nicht allgemein gut oder schlecht, sondern immer nur in Bezug auf bestimmte Datenformen, Zugriffsmuster und Leistungsziele passend oder unpassend. HDFS wird stark, wenn Durchsatz, Verteilung und robuste Speicherung grosser Datenmengen im Vordergrund stehen. Es wird schwach, wenn feingranulare Einzeloperationen oder sehr kleine Dateien dominieren.
+
+\section{Fehlertoleranz als Architekturprinzip}
+Fehlertoleranz beginnt in HDFS nicht erst mit dem eigentlichen Notfall. Bereits die normale Betriebslogik ist darauf angelegt, den Zustand des Clusters sichtbar und handhabbar zu halten. Heartbeats zeigen, ob DataNodes erreichbar bleiben. Block Reports liefern dem NameNode ein Bild davon, welche Bloecke tatsaechlich vorhanden sind. Replikation sorgt dafuer, dass einzelne Knotenausfaelle nicht unmittelbar Datenverlust bedeuten. Zusammengenommen bilden diese Mechanismen keine Zusatzfunktion, sondern einen Kern des Systems.
+
+Wichtig ist, dass Studierende dabei nicht nur Schlagworte lernen. Heartbeats bedeuten fachlich: Das System erkennt, wenn Speicherknoten aus der Sicht der Steuerung verschwinden. Block Reports bedeuten: Die Metadatenwelt bleibt mit der realen Blockwelt abgeglichen. Replikation bedeutet: Daten koennen auch dann noch gelesen oder neu verteilt werden, wenn einzelne Knoten oder Kopien ausfallen. Diese Dreiteilung ist fuer die Klausur hilfreich, weil sie Fehlertoleranz argumentativ ordnet.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Mechanismus} & \textbf{Beitrag} & \textbf{Worauf die Antwort in der Klausur zielen sollte} \\
+\midrule
+Heartbeat & Ausfaelle von DataNodes werden sichtbar & Erreichbarkeit und Reaktion des Systems \\
+Block Report & Metadatenbild bleibt aktuell & Wissen ueber reale Blockverteilung \\
+Replikation & Lesbarkeit und Neuaufbau trotz Ausfall & Verfuegbarkeit und Risikoabfederung \\
+\bottomrule
+\end{tabularx}
+\caption{Fehlertoleranz in HDFS entsteht aus Zusammenspiel, nicht aus einem einzelnen Trick.}
+\end{table*}
+
+\section{Datenlokalitaet und Performance}
+Ein zweiter Schluesselbegriff von UE16 ist Datenlokalitaet. Er verbindet Speicher- und Verarbeitungsperspektive. In grossen Datenwelten wird es teuer, Daten fuer jede Analyse erst ueber das Netz an entfernte Rechenknoten zu bewegen. Deshalb gewinnt HDFS dort an Wirkung, wo Verarbeitung moeglichst nahe an den bereits gespeicherten Bloecken geplant wird. Der Vorteil entsteht also nicht nur aus dem verteilten Speichern selbst, sondern aus der Kopplung von Speicherort und spaeterer Ausfuehrung.
+
+Diese Logik erklaert auch, warum HDFS oft ueber Durchsatz statt ueber Latenz beschrieben wird. Das System ist darauf ausgelegt, grosse Datenmengen robust und in geordneten Stroemen zu bewegen. Es zielt nicht primaer auf die kuerzestmoegliche Reaktionszeit pro einzelner Datei oder pro kleiner Abfrage. Wer diese Differenz nicht sauber zieht, kommt spaeter leicht zu falschen Architekturentscheidungen.
+
+\section{Warum Small Files problematisch sind}
+Das klassische Gegenbeispiel zu der Staerkenwelt von HDFS ist das Small-Files-Problem. Die Architektur mit grossen Bloecken und zentral verwalteten Metadaten entfaltet ihre Vorteile besonders dann, wenn Dateien selbst gross genug sind, um diese Blocklogik sinnvoll zu nutzen. Sehr viele kleine Dateien erzeugen dagegen vergleichsweise viel Metadatenaufwand, ohne die eigentliche Staerke grosser sequentieller Blockzugriffe auszuspielen.
+
+Didaktisch ist das ein sehr guter Punkt, um den Zusammenhang zwischen Dateiform und Speicherlogik zu verdeutlichen. Es geht nicht nur darum, dass \glqq viele kleine Dateien unbequem\grqq\ waeren. Das eigentliche Problem ist, dass die Dateiform gegen die Architektur arbeitet. HDFS ist auf grobe, durchsatzorientierte Datenwelten zugeschnitten. Eine Million kleiner Einzelobjekte fuehrt diese Zielsetzung an ihre Grenze.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=black!85,line width=1.5pt,fill=blue!75!black,text=white,rounded corners=7pt,minimum width=3.0cm,minimum height=0.9cm,font=\bfseries] at (2.0,0) {Compute fern};
+  \node[draw=black!85,line width=1.5pt,fill=orange!85!black,text=white,rounded corners=7pt,minimum width=2.8cm,minimum height=0.9cm,font=\bfseries] at (5.7,0) {Netzwerk};
+  \node[draw=black!85,line width=1.5pt,fill=teal!70!black,text=white,rounded corners=7pt,minimum width=3.3cm,minimum height=0.9cm,font=\bfseries] at (9.9,0) {Block lokal nutzen};
+  \draw[->,line width=1.5pt,black!85] (3.6,0) -- (4.2,0);
+  \draw[->,line width=1.5pt,black!85] (7.2,0) -- (8.0,0);
+\end{tikzpicture}
+\caption{Datenlokalitaet verschiebt den Fokus: Compute soll moeglichst nahe an bereits gespeicherten Bloecken arbeiten.}
+\end{figure*}
+
+\section{Warum niedrige Latenz und Random Writes schlecht passen}
+Neben Small Files gibt es zwei weitere klassische Grenzfaelle. Erstens ist HDFS nicht fuer niedrige Einzellatenz optimiert. Wer sehr schnelle Punktreaktionen auf viele kleine Anfragen erwartet, arbeitet nicht in der natuerlichen Leistungslogik des Systems. Zweitens passen haeufige Random Writes schlecht. HDFS fuehlt sich in grossen, geordneten Datenstroemen wohler als in vielen kleinen, unvorhersehbaren Aktualisierungen.
+
+Auch hier ist die Begruendung wichtiger als das Schlagwort. Niedrige Latenz und Random Writes sind nicht deshalb unpassend, weil HDFS \glqq alt\grqq\ oder \glqq unflexibel\grqq\ waere, sondern weil die Architektur auf andere Prioritaeten hin gebaut wurde. Fuer Studierende ist diese Form der Begruendung zentral, weil sie dieselbe Denkbewegung auch spaeter auf Object Stores oder andere Speicherformen anwenden koennen.
+
+\section{Geeignete und ungeeignete Workloads}
+HDFS passt gut zu grossen Logdateien, Sensordaten, ETL-Pipelines und allgemein zu Workloads, die von Scan-Logik, Blockorientierung und verteiltem Durchsatz profitieren. Weniger passend sind Systeme mit vielen kleinen Dateien, mit sehr schnellen Einzelzugriffen oder mit transaktionalen Update-Mustern. Diese Einordnung ist nicht nur ein Katalog von Beispielen, sondern die sichtbare Folge der Architekturentscheidungen aus UE14 und UE15.
+
+Didaktisch lohnt sich hier ein kompakter Entscheidungsgang: Zuerst wird gefragt, ob grosse, geordnete Datenstroeme oder feingranulare Einzelobjekte dominieren. Danach wird geklaert, ob Durchsatz oder niedrige Latenz wichtiger ist. Im dritten Schritt wird ueberlegt, ob die Daten eher append- oder scanartig verarbeitet werden oder ob haeufige kleine Aktualisierungen notwendig sind. Dieser Gang fuehrt zu einer deutlich robusteren Einordnung als pauschale Saetze wie \glqq HDFS ist gut fuer Big Data\grqq.
+
+\section{Warum Grenzen fuer die Wahlentscheidung produktiv sind}
+Grenzen werden in technischen Diskussionen haeufig als Makel missverstanden. Fuer die didaktische Arbeit in UE16 sind sie jedoch produktiv. Erst wenn klar ist, wo HDFS unpassend wird, entsteht eine echte Wahlkompetenz. Ein System, das scheinbar alles kann, wird in der Praxis und in der Klausur schnell unscharf beschrieben. Ein System mit klarer Passung laesst sich dagegen praezise begruenden.
+
+Genau deshalb sollte man Small Files, niedrige Einzellatenz und Random Writes nicht als Randnotizen behandeln. Sie markieren die Stellen, an denen die Architektur gegen die Arbeitsweise der Anwendung arbeitet. Das ist mehr als eine technische Einschraenkung. Es ist ein didaktischer Hinweis darauf, dass Speicherformen immer bestimmte Daten- und Zugriffswelten bevorzugen. Wer diese Einsicht verinnerlicht, kann spaeter auch Object Stores, Datenbanken oder Streaming-Speicher deutlich sauberer einordnen.
+
+\section{Ein kompakter Entscheidungsrahmen fuer Klausur und Praxis}
+Fuer Fallfragen zu HDFS reicht ein kurzer, aber klarer Entscheidungsrahmen. Im ersten Schritt wird die Dateiform beschrieben: wenige grosse Dateien oder sehr viele kleine Einheiten. Im zweiten Schritt wird das dominante Zugriffsmuster benannt: grosse Scans oder haeufige Punktzugriffe. Im dritten Schritt wird das Leistungsziel geklaert: Durchsatz oder niedrige Latenz. Erst danach sollte die konkrete Einordnung erfolgen.
+
+Dieser Rahmen verhindert den typischen Kurzschluss, HDFS allein aus dem Stichwort \glqq viele Daten\grqq\ zu empfehlen. Gute Antworten zeigen stattdessen, wie Form, Zugriff und Leistungsziel zusammenhaengen. Genau daran wird in UE16 geuebt: nicht an Produktnamen, sondern an einer sauberen Speicherargumentation.
+
+\section{Mini-Case: Archivplattform oder Dateimuell?}
+Nehmen wir zwei Faelle. Im ersten Fall sammelt ein Unternehmen taeglich grosse Log- und Ereignisdateien, die spaeter in Batch-Jobs analysiert werden. Im zweiten Fall soll ein System Millionen kleiner Dokumente mit sehr haeufigen Einzelzugriffen speichern. Auf den ersten Blick sind in beiden Faellen viele Daten im Spiel. Die HDFS-Eignung ist dennoch sehr unterschiedlich.
+
+Im ersten Fall greift die Architektur von HDFS natuerlich: grosse Dateien, verteilte Speicherung, spaetere Scans und robuste Ablage. Im zweiten Fall arbeitet die Dateiform gegen die Systemlogik. Der Mini-Case hilft deshalb, eine zentrale Erkenntnis von UE16 zu verankern: Datenmenge allein ist kein hinreichendes Kriterium. Entscheidend ist, wie die Daten geschnitten, gelesen, geschrieben und spaeter verarbeitet werden.
+
+\section{Warum HDFS besonders gut mit Batch-Logik harmoniert}
+Ein wichtiger Einordnungspunkt von UE16 ist die Naehe von HDFS zu Batch- und Scan-orientierten Verarbeitungsmustern. Wenn Daten in grossen Mengen eingelesen, ueber laengere Sequenzen gelesen und in zusammenhaengenden Jobs ausgewertet werden, kann HDFS seine Staerken sehr direkt ausspielen. Grosse Bloecke, Datenlokalitaet und verteilte Replikation greifen dann ineinander. Das System wird nicht nur zum Speicherort, sondern zu einer tragfaehigen Grundlage spaeterer Verarbeitung.
+
+Diese Passung ist didaktisch wertvoll, weil sie zeigt, dass Speicherwahl und Verarbeitungslogik nicht getrennt betrachtet werden sollten. HDFS ist besonders dann sinnvoll, wenn die Datenwelt selbst bereits in Richtung grosser Stroeme, planbarer Scans und robuster Verteilung weist. Genau deshalb ist die Verbindung zu spaeteren Compute-Systemen im Kurs kein Zufall, sondern Teil derselben Architekturidee.
+
+\section{Was aus UE16 fuer spaetere Vergleiche mitgenommen werden soll}
+UE16 ist nicht nur eine HDFS-UE, sondern auch ein Trainingsraum fuer spaetere Vergleiche. Studierende sollen hier lernen, wie man aus Dateiform, Zugriff und Leistungsziel eine Speicherentscheidung ableitet. Dieses Muster wird in den kommenden UEs erneut gebraucht, etwa wenn Object Stores oder andere Plattformformen eingeordnet werden. Wer an dieser Stelle schon sauber zwischen Durchsatz und Latenz, zwischen grosser Datei und Small Files, zwischen Scan und Punktzugriff unterscheiden kann, baut ein belastbares Argumentationsgeruest fuer den Rest des Blocks auf.
+
+Gerade deshalb sollte die UE nicht in einer blossen Sammlung technischer Stichwoerter enden. Der eigentliche Lerngewinn besteht darin, ein Speichersystem als Antwort auf eine Problemklasse lesen zu koennen. HDFS ist dafuer ein besonders gutes Beispiel, weil seine Staerken und Grenzen vergleichsweise klar zueinander passen.
+
+\section{Wie argumentiere ich in der Klausur?}
+Eine starke Klausurantwort zu UE16 beginnt nicht mit einer Liste von Vor- und Nachteilen. Besser ist die Reihenfolge Problemklasse, Architekturpassung, Grenze. Zuerst wird benannt, welche Art von Workload vorliegt. Dann wird erklaert, warum HDFS diesen Workload tragen kann oder eben nicht. Erst danach folgen konkrete Punkte wie Heartbeats, Replikation, Datenlokalitaet oder Small Files.
+
+Beim Operator \textbf{erklaeren} sollten Ursache und Wirkung sichtbar werden, etwa: \glqq Small Files sind problematisch, weil die Metadatenlast steigt und die Blocklogik kaum genutzt wird.\grqq Beim Operator \textbf{einordnen} hilft der Merksatz, dass HDFS fuer robusten Durchsatz ueber grosse Datenstroeme gebaut ist. Beim Operator \textbf{vergleichen} sollte HDFS gegen eine andere Problemwelt abgegrenzt werden, nicht nur gegen ein anderes Produkt.
+
+\section*{Zusammenfassung}
+UE16 vollendet die HDFS-Einfuehrung, indem Staerken und Grenzen klar sichtbar werden. Fehlertoleranz entsteht aus Heartbeats, Block Reports und Replikation. Datenlokalitaet erklaert, warum HDFS besonders zusammen mit verteilten Verarbeitungsumgebungen stark wird. Grenzen zeigen sich dort, wo Small Files, niedrige Latenz oder Random Writes dominieren. Damit wird HDFS nicht kleiner gemacht, sondern genauer verstanden.
+
+\end{document}

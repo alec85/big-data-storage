@@ -1,0 +1,131 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE04: Replikation, Konsistenz und CAP}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Wie balancieren verteilte Systeme Konsistenz und Verfuegbarkeit?\\
+\textbf{Einordnung:} Block A, Anschluss an UE03
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen Ziele der Replikation erklaeren. (Bloom: Verstehen)
+  \item Die Studierenden koennen strong und eventual consistency gegeneinander abgrenzen. (Bloom: Verstehen)
+  \item Die Studierenden koennen CAP auf einfache Szenarien anwenden. (Bloom: Anwenden)
+\end{itemize}
+
+\section{Warum Replikation mehr ist als ein Backup}
+\coretag\\
+Nach UE03 ist klar, wie Daten verteilt werden koennen. Damit ist aber noch nicht erklaert, wie ein System mit Ausfaellen, regionalen Distanzen oder hoher Leselast umgeht. Genau an dieser Stelle beginnt Replikation. Replikation bedeutet, dass derselbe logische Datenbestand in mehreren Kopien vorliegt. Diese Kopien koennen auf unterschiedlichen Knoten, in unterschiedlichen Racks oder sogar in verschiedenen Regionen liegen. Das klingt zunaechst nach einer einfachen Verbesserung: mehr Sicherheit, mehr Leistung, mehr Robustheit. Genau diese Intuition ist aber zu glatt. Replikation verbessert nur dann etwas kostenlos, wenn man die Folgekosten ignoriert.
+
+Jede zusaetzliche Kopie erzeugt naemlich eine neue Koordinationsfrage. Wenn ein Write auf mehreren Kopien sichtbar werden soll, muss entschieden werden, wann eine Aenderung als abgeschlossen gilt. Muss erst jede Kopie bestaetigen? Reicht eine Primärkopie? Duerfen andere Replikate zeitversetzt nachziehen? Diese Fragen sind keine technischen Details, sondern der eigentliche Stoff der UE. Replikation verschiebt ein System vom lokalen Speicherproblem zum verteilten Abstimmungsproblem.
+
+\section{Ziele der Replikation}
+\subsection{Verfuegbarkeit und Ausfallschutz}
+Das erste Ziel ist Ausfallsicherheit. Wenn ein einzelner Knoten ausfaellt, soll der Dienst nicht komplett stehen. Replikation schafft dafuer Redundanz. Eine Kopie kann ausfallen, eine andere uebernimmt. Didaktisch ist wichtig: Diese Redundanz ist nicht dieselbe wie ein klassisches Backup. Ein Backup dient Wiederherstellung im Nachhinein. Replikation dient der fortlaufenden Betriebsfaehigkeit waehrend des Problems.
+
+\subsection{Leseentlastung und regionale Naehe}
+Ein zweites Ziel ist die Entlastung bei Lesezugriffen. Wenn mehrere Kopien denselben Stand oder einen hinreichend aktuellen Stand anbieten koennen, lassen sich Reads auf mehrere Knoten verteilen. Das ist besonders attraktiv in globalen Architekturen. Kopien in unterschiedlichen Regionen koennen Antwortzeiten reduzieren, weil Nutzer nicht ueber Kontinente hinweg auf einen zentralen Standort zugreifen muessen.
+
+\subsection{Warum Replikation nicht kostenlos skaliert}
+Diese Vorteile haben einen Preis. Mehr Kopien bedeuten mehr Abstimmungsaufwand. Je strenger die Konsistenzanforderung, desto frueher muessen die Kopien sich einigen. Genau dadurch steigen Latenz und Stoerungsanfaelligkeit. Replikation ist also keine universelle Beschleunigung, sondern eine Verschiebung zwischen Verfuegbarkeit, Sichtbarkeit und Reaktionszeit.
+
+\section{Konsistenz als Sichtbarkeitsversprechen}
+\subsection{Strong Consistency}
+Strong Consistency formuliert eine starke Erwartung: Nach einem erfolgreichen Write sollen alle nachfolgenden Reads denselben neuen Zustand sehen. Fuer Anwender klingt das intuitiv richtig. Fachlich ist es aber ein teures Versprechen, weil mehrere Kopien vor der Antwort koordiniert werden muessen. In verteilten Umgebungen bedeutet das oft zusaetzliche Netzkommunikation und Wartezeit.
+
+Strong Consistency ist dann besonders plausibel, wenn widerspruechliche Zustande fachlich teuer sind. Zahlungsbuchungen, Sitzplatzvergaben oder Inventarabbuchungen sind typische Beispiele. Dort ist die Kostenfrage nicht nur technisch, sondern fachlich: Eine zu spaet sichtbare Aenderung kann doppelte Reservierungen oder falsche Buchungsstaende erzeugen.
+
+\subsection{Eventual Consistency}
+Eventual Consistency geht einen anderen Weg. Hier ist erlaubt, dass verschiedene Kopien zeitweise unterschiedliche Sichtstaende besitzen. Die Garantie lautet lediglich, dass sich diese Zustaende ohne weitere Aenderungen wieder angleichen. Das ist kein Zeichen schlechter Technik, sondern eine bewusste Priorisierung. Systeme gewinnen dadurch oft Verfuegbarkeit und geringere Schreiblatenz, weil nicht alle Kopien sofort auf denselben Stand gebracht werden muessen.
+
+Wichtig ist die Formulierung \glqq eventual\grqq. Sie bedeutet nicht \glqq irgendwann vielleicht\grqq, sondern \glqq mit zeitlicher Verzoegerung und ohne globale Sofortsicht\grqq. Ein stale read ist in diesem Modell nicht automatisch ein Fehler, sondern eine erwartbare Konsequenz des gewaehlteten Trade-offs.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Aspekt} & \textbf{Strong Consistency} & \textbf{Eventual Consistency} \\
+\midrule
+Sichtbarkeit nach Write & Alle nachfolgenden Reads sollen denselben neuen Stand sehen. & Unterschiedliche Kopien duerfen voruebergehend abweichen. \\
+Staerke & Hohe fachliche Eindeutigkeit. & Hohe Verfuegbarkeit und oft geringere Latenz. \\
+Preis & Mehr Koordination, mehr Wartezeit, empfindlicher gegen Stoerungen. & Stale reads und zeitweise unterschiedliche Sichten. \\
+Typischer Fit & Zahlungen, kritische Buchungen, eindeutige Zustandsaenderungen. & Produktkataloge, Feeds, global verteilte Inhalte. \\
+\bottomrule
+\end{tabularx}
+\caption{Konsistenzmodelle unterscheiden sich nicht nur in Begriffen, sondern in ihrem Sichtbarkeitsversprechen.}
+\end{table*}
+
+\section{Read-Your-Writes als pragmatische Perspektive}
+Zwischen voller Strong Consistency und lockerem Eventually-Modell liegen praxisnahe Zwischenformen. Ein wichtiges Beispiel ist Read-Your-Writes. Dabei muss nicht jeder Client sofort global denselben Stand sehen. Es reicht oft, wenn derselbe Nutzer seine eigene Aenderung unmittelbar wiederfindet. Diese Perspektive ist didaktisch hilfreich, weil sie zeigt, dass Konsistenz kein Alles-oder-Nichts-Schalter ist. In vielen Anwendungen geht es nicht um absolute globale Gleichzeitigkeit, sondern um fachlich ausreichende Sichtbarkeit.
+
+\section{CAP als Theorem ueber Stoerungssituationen}
+\subsection{Worueber CAP wirklich spricht}
+CAP wird oft falsch eingefuehrt, als ginge es um drei frei waehlbare Eigenschaften in jeder Lage. Praeziser ist: CAP beschreibt, was bei \emph{Netzpartitionen} passiert. Eine Partition liegt vor, wenn Teile eines verteilten Systems nicht mehr sicher miteinander kommunizieren koennen. In genau dieser Situation kann ein System nicht gleichzeitig volle Konsistenz und volle Verfuegbarkeit garantieren.
+
+Die Konsequenz wird oft zu mechanisch verkuerzt. Sie lautet nicht, dass ein System \glqq nie Konsistenz haben kann\grqq. Sie lautet vielmehr: Wenn die Verbindung zwischen Teilbereichen ausfaellt, muss priorisiert werden. Entweder werden Anfragen abgewiesen oder blockiert, um Konsistenz zu schuetzen. Oder das System bleibt verfuegbar und akzeptiert voruebergehend inkonsistente Sichtstaende.
+
+\subsection{Warum Partition Tolerance nicht optional ist}
+In real verteilten Systemen ist Partition Tolerance keine nette Zusatzoption. Sobald ein System ueber mehrere Knoten oder Regionen verteilt ist, muss mit Kommunikationsstoerungen gerechnet werden. Praktisch bedeutet das: Im Stoerungsfall ist P gesetzt. Die eigentliche Entscheidung betrifft dann C oder A. Genau diese Formulierung ist klausurrelevant, weil sie viele Fehlinterpretationen vermeidet.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[font=\Large\bfseries\color{blue!70!black}] at (3.2,4.0) {C};
+  \node[font=\Large\bfseries\color{teal!70!black}] at (0.9,0.9) {A};
+  \node[font=\Large\bfseries\color{orange!85!black}] at (5.5,0.9) {P};
+  \draw[line width=2.5pt,black!80] (1.3,1.3) -- (3.2,3.4) -- (5.1,1.3) -- cycle;
+  \node[font=\small\bfseries] at (3.2,-0.1) {Im Partition-Fall bleibt nur die Priorisierung zwischen C und A.};
+\end{tikzpicture}
+\caption{CAP betrifft die Entscheidung unter Netzpartition: P ist dann keine Wahl, sondern die Stoerungslage.}
+\end{figure*}
+
+\section{CAP an einfachen Szenarien anwenden}
+Ein Zahlungsdienst priorisiert im Partition-Fall typischerweise Konsistenz. Lieber wird eine Anfrage spaeter beantwortet oder voruebergehend blockiert, als dass zwei Regionen denselben Zahlungsvorgang unterschiedlich bewerten. Ein globaler Produktkatalog kann oft eher Verfuegbarkeit priorisieren. Ein Nutzer sieht dann moeglicherweise kurzzeitig einen alten Preis oder einen noch nicht propagierten Lagerstand, aber der Dienst bleibt erreichbar.
+
+Ein Social Feed ist ein weiteres Beispiel. Dort ist eventual consistency haeufig akzeptabel, weil eine geringfuegige Verzoegerung der Sichtbarkeit fachlich weniger problematisch ist als eine vollstaendige Nichtverfuegbarkeit. Gerade solche Gegenbeispiele helfen, CAP nicht moralisch, sondern kontextbezogen zu vermitteln.
+
+\section{ACID und CAP sauber trennen}
+ACID und CAP werden in Lehrveranstaltungen regelmaessig vermischt. Der Grund ist nachvollziehbar: Beide Themen handeln von Korrektheit und Verhalten bei Datenoperationen. Trotzdem beschreiben sie unterschiedliche Ebenen. ACID ist ein Rahmen fuer lokale Transaktionen: Atomaritaet, Konsistenz im Datenbanksinn, Isolation und Dauerhaftigkeit. CAP beschreibt dagegen die Unmoeglichkeit, bei Netzpartitionen gleichzeitig volle Konsistenz und volle Verfuegbarkeit in einem verteilten System zu garantieren.
+
+Eine gute Klausurantwort muss diese Ebenen trennen koennen. Wer schreibt \glqq ACID widerspricht CAP\grqq\ vermischt lokale Transaktionsgarantien mit verteilten Stoerungssituationen. Treffender ist: ACID beantwortet, wie einzelne Transaktionen korrekt ablaufen sollen. CAP beantwortet, welche Prioritaet ein verteiltes System unter Kommunikationsstoerung setzt.
+
+\section{Wie argumentiere ich in der Klausur?}
+Bei Fragen zu Replikation und CAP reicht es nicht, die Begriffe aufzuzählen. Eine tragfaehige Antwort benoetigt immer die Situation, das Risiko und die Priorisierung. Beim Operator \textbf{erklaeren} sollte also nicht nur definiert werden, was eventual consistency ist, sondern auch, warum Systeme sie waehlen: geringere Schreiblatenz, hoehere Verfuegbarkeit und die Bereitschaft, voruebergehend unterschiedliche Sichtstaende zu akzeptieren.
+
+Beim Operator \textbf{vergleichen} muessen strong und eventual consistency entlang derselben Kriterien gegenuebergestellt werden: Sichtbarkeit, Koordination, Latenz, Stoerungsverhalten. Beim Operator \textbf{einordnen} ist meist der Transfer auf ein Szenario entscheidend. Dann lautet die richtige Reihenfolge: erst fachliche Kritikalitaet benennen, dann das akzeptable Sichtbarkeitsniveau und erst daraus die Priorisierung zwischen C und A ableiten.
+
+\section{Vertiefung: Quorum als Brueckenidee}
+\exttag\\
+Spaetere UEs greifen Quorum-Modelle wieder auf. Fuer UE04 reicht eine intuitive Vorschau: Ein System kann Lese- und Schreibbestaetigungen ueber Teilmengen von Replikaten organisieren, statt immer alle Kopien abzuwarten. Das ist interessant, weil es zeigt, dass zwischen strenger Vollkoordination und loser Eventually-Sicht noch differenzierte Zwischenloesungen liegen. Die Details gehoeren spaeteren UEs, aber die Idee stützt bereits hier das Grundmotiv der Veranstaltung: Verteilte Systeme leben von bewusst gewaehlten Trade-offs.
+
+\section*{Zusammenfassung}
+Replikation schafft Ausfallschutz, Leseentlastung und regionale Naehe, aber jede Kopie erzeugt neuen Abstimmungsaufwand. Strong und eventual consistency unterscheiden sich vor allem im Sichtbarkeitsversprechen nach Writes. CAP beschreibt die Entscheidung unter Netzpartitionen: Dann ist P gesetzt, und ein System priorisiert C oder A. ACID und CAP gehoeren auf unterschiedliche Ebenen. Fuer die Klausur ist entscheidend, diese Trade-offs aus fachlichen Szenarien heraus zu begruenden.
+
+\end{document}

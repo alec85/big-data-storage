@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE19}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} Das Hadoop-Oekosystem als Schichtenmodell aus Speicher, Ressourcensteuerung, Verarbeitung und Metadaten verankern.\\
+\textbf{Leitfrage:} Wie greifen Storage und Processing im Hadoop-Oekosystem ineinander?
+
+\section*{Einordnung in den Block}
+UE19 ist der eigentliche Auftakt der Verarbeitungsebene. Nach den Speicherfragen aus den vorigen Bloecken sehen die Studierenden nun, dass eine Datenplattform mehr braucht als verteilten Speicher. Die UE soll deshalb deutlich machen, dass Verarbeitung, Ressourcenplanung und Tabellenabstraktion eigene Rollen spielen. Diese Perspektive ist wichtiger als die historische Frage, welche Einzeltools heute noch dominant sind.
+
+\section*{Roter Faden}
+Starten Sie mit der Ueberleitung von Speicher zu Verarbeitung. Danach setzen Sie die vier Kernbausteine HDFS, YARN, MapReduce und Metastore. Im Mittelteil folgt der Daten- und Jobfluss: Ein Job startet, YARN verteilt Ressourcen, MapReduce verarbeitet, HDFS speichert. Die Interaktion zur Zuordnung der Bausteine soll diese Ebenen nochmals klarmachen. Im Schlussdrittel erklaeren Sie, warum Metadaten fuer nutzbare Tabellen- und Schemasichten wichtig sind.
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item 0--5 Min: Einstieg und Uebergang von Storage zu Processing
+  \item 5--15 Min: Kernbausteine des Oekosystems
+  \item 15--25 Min: Job- und Datenfluss
+  \item 25--33 Min: Interaktion zur Bausteinzuordnung
+  \item 33--40 Min: Metadaten und Abstraktionsschicht
+  \item 40--45 Min: Transfer und Wissenssicherung
+\end{itemize}
+
+\section*{Was unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item Hadoop ist ein Oekosystem, kein einzelnes Speichersystem.
+  \item HDFS speichert, YARN plant Ressourcen, MapReduce verarbeitet.
+  \item Metadaten und Tabellenabstraktionen schaffen einen logischeren Zugriff auf Dateien.
+  \item Verarbeitungsebene bedeutet Datenfluss plus Ressourcenkoordination.
+\end{itemize}
+
+\section*{Didaktische Stolperstellen}
+\textbf{Stolperstelle 1:} Hadoop wird nur mit HDFS gleichgesetzt.\\
+\textbf{Hinweis:} Fordern Sie immer die Frage ein, welche Ebene gerade gemeint ist.
+
+\textbf{Stolperstelle 2:} YARN klingt wie ein technisches Detail.\\
+\textbf{Hinweis:} Beschreiben Sie es als Antwort auf die Frage, wer im Cluster Rechenplaetze bekommt.
+
+\textbf{Stolperstelle 3:} Metastore wird als eigene Datenspeicherung missverstanden.\\
+\textbf{Hinweis:} Stellen Sie klar, dass es um Abstraktion und Bedeutung ueber Dateien geht.
+
+\section*{Erwartbare Rueckfragen}
+\textbf{Ist Hadoop heute noch relevant?}\\
+Antwortlogik: Die Komponentenlogik ist bis heute wichtig, auch wenn moderne Plattformen einzelne Teile anders umsetzen.
+
+\textbf{Warum braucht man YARN, wenn die Daten schon in HDFS liegen?}\\
+Antwortlogik: Weil Speicher keine Rechenressourcen koordiniert.
+
+\textbf{Was macht der Metastore praktisch?}\\
+Antwortlogik: Er ermoeglicht Tabellen-, Schema- und Partitionssicht auf Dateidaten.
+
+\section*{Interaktion: Erwartungshorizont}
+Bei der Zuordnungsaufgabe sollte jede Komponente einer Hauptrolle zugeordnet werden. Wenn Studierende mehrere Rollen nennen, ist das nicht sofort falsch, aber die UE gewinnt didaktisch, wenn zuerst die primaere Funktion klar wird. Diese Klarheit ist fuer Klausurantworten spaeter sehr hilfreich.
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Hero-Folie:} \glqq Aus Speicher wird erst dann eine Plattform, wenn auch Rechenarbeit und Metadaten geordnet werden.\grqq
+
+\textbf{Oekosystem-Landkarte:} \glqq Jede Box loest ein anderes Problem. Genau deshalb braucht man sie getrennt.\grqq
+
+\textbf{Jobfluss-Folie:} \glqq Ein Job springt nicht direkt auf die Daten. Dazwischen liegen Planung und Verarbeitungslogik.\grqq
+
+\textbf{Metastore-Folie:} \glqq Dateien gewinnen eine fachlich nutzbare Form erst durch eine Metadaten- und Tabellensicht.\grqq
+
+\section*{Hinweise fuer Uebergaenge}
+Der Uebergang aus Block D kann lauten: \glqq Bisher wussten wir, wie Daten liegen. Jetzt geht es darum, wie auf dieser Basis verteilte Arbeit organisiert wird.\grqq Der Uebergang zu UE20 sollte andeuten, dass nun ein storage-nahes System im Stack betrachtet wird, das genau zwischen Speicher und Anwendungsebene interessant wird.
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Verstaendnis zeigt sich daran, dass Studierende Komponenten nicht nur benennen, sondern ihrer richtigen Ebene zuordnen koennen. Ein Warnsignal ist, wenn HDFS alle anderen Rollen \glqq mit erledigen\grqq\ soll oder wenn YARN nur als unerklaertes Akronym stehenbleibt.
+
+\section*{Kuerzungsoptionen}
+Wenn Zeit fehlt, kuerzen Sie zuerst die historische Einordnung einzelner Zusatztools und danach die ausfuehrlichere Metastore-Diskussion. Nicht kuerzen sollten Sie die Oekosystem-Landkarte, die Jobfluss-Folie, die Interaktion und die Wissenssicherung.
+
+\section*{Typische Fehlvorstellungen}
+\begin{itemize}[leftmargin=*]
+  \item Hadoop sei nur ein Speichersystem.
+  \item YARN sei im Grunde nur ein anderer Name fuer HDFS-Verwaltung.
+  \item MapReduce beschreibe nur irgendein Parallelrechnen ohne Datenflusslogik.
+  \item Tabellen auf Dateien braeuchten automatisch eine eigene Datenbank.
+\end{itemize}
+
+\section*{Diskussionsmanagement}
+Wenn die Diskussion in Toolnamen oder Versionen abdriftet, holen Sie sie mit einer Rueckfrage zurueck: \glqq Welches Problem in der Plattform loest dieser Baustein?\grqq Diese Rueckfrage haelt die UE konsequent auf der konzeptionellen Ebene.
+
+\end{document}

@@ -1,0 +1,138 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\newcommand{\coretag}{\textbf{Kernwissen}}
+\newcommand{\exttag}{\textbf{Vertiefung}}
+
+\title{UE14: Motivation und Anforderungen an Distributed File Systems}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Einordnung und Leitfrage}
+\textbf{Leitfrage:} Warum brauchen wir verteilte Dateisysteme?\\
+\textbf{Einordnung:} Einstieg in Block D; von Datenmodellen zu Speicher- und Dateisystem-Architektur
+
+\section*{Lernziele}
+\begin{itemize}[leftmargin=*]
+  \item Die Studierenden koennen Anforderungen an ein Distributed File System nennen. (Bloom: Verstehen)
+  \item Die Studierenden koennen das HDFS-Grundmodell mit Blocks, NameNode und DataNode erklaeren. (Bloom: Verstehen)
+  \item Die Studierenden koennen Datenlokalitaet als Leistungsprinzip einordnen. (Bloom: Verstehen)
+\end{itemize}
+
+\section{Warum Block D mit einer Motivationsfrage beginnt}
+\coretag\\
+Distributed File Systems wirken fuer viele Studierende zunaechst wie eine technische Spezialloesung. Genau deshalb beginnt UE14 bewusst nicht mit HDFS-Komponenten, sondern mit der Frage nach dem Bedarf. Ein lokales File System ist fuer viele alltaegliche Anwendungen voellig ausreichend. Erst wenn Datenmengen, Durchsatzanforderungen und Fehlertoleranz die Grenzen eines einzelnen Rechners deutlich machen, wird ein Distributed File System als eigenstaendige Architekturantwort verstaendlich.
+
+Diese didaktische Reihenfolge ist wichtig, weil sonst leicht ein Missverstaendnis entsteht: Ein Distributed File System sei einfach ein sehr grosser Speicherplatz oder ein ueber das Netz erreichbares Laufwerk. Das greift zu kurz. Ein DFS ist keine groessere Festplatte, sondern eine Antwort auf verteilte Last, auf grosse Datenmengen und auf den Ausfall einzelner Komponenten. UE14 legt damit die Grundlage fuer die spaeteren HDFS- und Object-Store-UEs.
+
+\section{Welche Probleme ein lokales File System nicht mehr gut loest}
+Ein einzelner Rechner kann nur begrenzte Speicherkapazitaet, begrenzten Durchsatz und begrenzte Ausfallsicherheit bieten. Solange Dateien klein bleiben und nur von einer Anwendung gelesen werden, ist das oft kein Problem. In Big-Data-Szenarien aendert sich die Lage jedoch. Dort sollen grosse Datenmengen gespeichert, von mehreren Prozessen oder Knoten parallel verarbeitet und auch bei Knotenausfaellen verfuegbar gehalten werden. Genau an dieser Stelle stoessen lokale Dateisysteme konzeptionell und technisch an Grenzen.
+
+Didaktisch hilfreich ist hier die Unterscheidung zwischen Kapazitaet und Durchsatz. Studierende denken bei grossen Datenmengen oft zuerst an \glqq mehr Speicherplatz\grqq. Fuer verteilte Analyse ist aber ebenso wichtig, wie schnell Daten gelesen und verarbeitet werden koennen. Ein Distributed File System wird daher nicht nur gebaut, um mehr Daten zu halten, sondern auch, um hohe Datenstroeme ueber viele Knoten hinweg tragfaehig zu machen.
+
+\section{Welche Denkbewegung UE14 trainiert}
+UE14 markiert einen didaktischen Uebergang im Kurs. Bisher standen vor allem Datenmodelle und Zugriffswelten im Vordergrund. Mit Block D rutscht die Speicherinfrastruktur selbst in den Fokus. Studierende sollen deshalb lernen, ein Speicherproblem nicht mehr nur ueber die Form der Daten, sondern ueber Verteilung, Ausfall und Durchsatz zu lesen. Diese Denkbewegung ist zentral, weil spaetere Architekturfragen sonst vorschnell auf Datenbankmodelle reduziert werden.
+
+Die Leitidee lautet: Ein Speicherkonzept ist immer auch eine Antwort auf eine Last- und Betriebswelt. Wer diese Perspektive versteht, kann spaeter HDFS, Object Stores oder hybride Architekturen deutlich sauberer vergleichen. UE14 ist damit keine isolierte Technikfolie, sondern die begriffliche Bruecke von Modellentscheidungen hin zu Plattformentscheidungen.
+
+\section{Anforderungen an ein Distributed File System}
+Ein Distributed File System muss mehrere Anforderungen gleichzeitig bedienen. Erstens braucht es Skalierung. Speicher und Leistung sollen durch Hinzufuegen weiterer Knoten wachsen koennen, ohne dass ein einzelner Zentralrechner alles tragen muss. Zweitens braucht es hohen Durchsatz, weil grosse Datenmengen typischerweise sequentiell und parallel gelesen werden. Drittens braucht es Fehlertoleranz. Wenn ein Knoten ausfaellt, darf nicht sofort die gesamte Datei unbrauchbar werden.
+
+Hinzu kommt eine vierte Anforderung, die leicht uebersehen wird: Metadaten muessen einfach und sauber organisiert werden. Es reicht nicht, Daten irgendwie zu verteilen. Das System muss auch wissen, welche Datei aus welchen Bloecken besteht und auf welchen Knoten diese Bloecke liegen. Genau hier wird spaeter die Rolle des NameNode verstaendlich.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Aspekt} & \textbf{Lokales File System} & \textbf{Distributed File System} \\
+\midrule
+Kapazitaet & an einen Rechner gebunden & ueber viele Knoten erweiterbar \\
+Durchsatz & durch einzelne Maschine begrenzt & paralleles Lesen und Schreiben moeglich \\
+Fehlertoleranz & Ausfall des Hosts ist kritisch & Replikation und Verteilung puffern Ausfaelle ab \\
+Verwaltung & lokale Metadaten und Pfade & zentral oder koordiniert verwaltete Metadaten \\
+\bottomrule
+\end{tabularx}
+\caption{Ein Distributed File System beantwortet andere Speicherfragen als ein lokales File System.}
+\end{table*}
+
+\section{Das HDFS-Grundmodell}
+HDFS ist das zentrale Grundmodell in UE14, allerdings nur auf konzeptioneller Ebene. Dateien werden in grosse Bloecke zerlegt. Diese Bloecke werden auf DataNodes gespeichert. Der NameNode verwaltet den Namensraum und weiss, aus welchen Bloecken eine Datei besteht und auf welchen Knoten diese Bloecke liegen. Diese Trennung von Metadaten und Daten ist die entscheidende Architekturidee.
+
+Didaktisch sollte HDFS hier nicht als Produktdetail behandelt werden, sondern als sauberes Beispiel fuer die Grundlogik eines Distributed File Systems. Blocks helfen bei Verteilung und Verwaltung. DataNodes tragen die physische Last. Der NameNode organisiert die Sicht auf das Gesamtsystem. Studierende muessen dabei nicht jede Ausnahme kennen, wohl aber die funktionale Rollenverteilung.
+
+\section{Mini-Case: Loganalyse ueber viele Maschinen}
+Ein typischer Big-Data-Fall fuer UE14 ist die Auswertung grosser Logmengen. Angenommen, ein Online-Dienst erzeugt taeglich viele Gigabyte oder sogar Terabyte an Web-, App- und Systemlogs. Diese Daten sollen nicht nur archiviert, sondern regelmaessig fuer Reports, Fehlersuche oder Musteranalysen verarbeitet werden. Ein einzelner Server geraet hier doppelt unter Druck: Er muss die Daten speichern und gleichzeitig hohe Leselast fuer Auswertungen bedienen.
+
+An diesem Punkt wird die Logik eines Distributed File Systems greifbar. Die Datei wird nicht als monolithischer Block auf einem einzelnen Host behandelt, sondern in grosse Bloecke zerlegt und ueber mehrere Knoten verteilt. Dadurch kann spaetere Verarbeitung parallel auf mehreren Maschinen anlaufen. Die Rechenlogik muss nicht erst alle Daten an einen Ort ziehen, sondern kann moeglichst dort ausgefuehrt werden, wo die Daten schon liegen. Genau deshalb ist Datenlokalitaet kein nachtraegliches Optimierungsdetail, sondern ein Grund fuer die Architekturentscheidung selbst.
+
+Das Mini-Case hilft auch, den Unterschied zu klassischen Office- oder Dateifreigabeszenarien sichtbar zu machen. Wer nur eine Datei gemeinsam bearbeiten oder austauschen will, braucht nicht automatisch ein Distributed File System. Wer dagegen grosse Datenmengen robust halten und als Rohstoff fuer verteilte Analyse nutzen will, stellt andere Anforderungen. UE14 trainiert genau diese Unterscheidung.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=black!85,line width=1.5pt,fill=blue!75!black,text=white,rounded corners=7pt,minimum width=4cm,minimum height=0.95cm,font=\bfseries] at (4.8,3.1) {NameNode};
+  \node[draw=black!85,line width=1.3pt,fill=teal!12,rounded corners=6pt,minimum width=2.5cm,minimum height=1.8cm,align=left] at (1.8,1.2) {\textbf{DataNode A}\\Block 1\\Block 3};
+  \node[draw=black!85,line width=1.3pt,fill=teal!12,rounded corners=6pt,minimum width=2.5cm,minimum height=1.8cm,align=left] at (4.8,1.2) {\textbf{DataNode B}\\Block 2\\Block 1};
+  \node[draw=black!85,line width=1.3pt,fill=teal!12,rounded corners=6pt,minimum width=2.5cm,minimum height=1.8cm,align=left] at (7.8,1.2) {\textbf{DataNode C}\\Block 3\\Block 2};
+\end{tikzpicture}
+\caption{Das HDFS-Grundbild trennt Metadaten im NameNode von den Datenbloecken auf DataNodes.}
+\end{figure*}
+
+\section{Warum grosse Blockgroessen sinnvoll sind}
+Eine typische Rueckfrage lautet, warum HDFS mit grossen Blockgroessen arbeitet. Die Antwort liegt in der Zielsetzung des Systems. Grosse Bloecke reduzieren den Verwaltungsaufwand, weil weniger Metadaten pro Datei verwaltet werden muessen. Zugleich passen sie zu Szenarien, in denen sehr grosse Dateien sequentiell gelesen und verarbeitet werden. Ein Distributed File System ist nicht fuer kleinste Einzeldateien mit minimaler Latenz optimiert, sondern fuer grossen Datendurchsatz.
+
+Gerade dieser Punkt hilft, das DFS sauber von alltaeglichen Dateisystemerwartungen abzugrenzen. Wer niedrige Latenz pro kleiner Datei als oberstes Ziel hat, denkt nicht in der natuerlichen Logik eines Systems wie HDFS. Wer dagegen grosse Datenmengen robust und parallel bewegen will, profitiert von der Blockidee.
+
+\section{Datenlokalitaet als Leistungsprinzip}
+Ein zentrales Prinzip verteilter Analyse lautet: Rechenlogik moeglichst zu den Daten bringen, nicht umgekehrt. Genau das meint Datenlokalitaet. Wenn ein Rechenknoten einen Block bereits lokal oder im selben Clusterbereich vorfindet, reduziert sich unnoetiger Netzverkehr. Das ist fuer grosse Datenmengen ein erheblicher Vorteil. Datenlokalitaet ist also keine Nebeneigenschaft, sondern eine echte Leistungslogik.
+
+Didaktisch ist dieser Punkt besonders wertvoll, weil er Speicher- und Verarbeitungsperspektive verbindet. Das Dateisystem ist nicht nur Ablage, sondern beeinflusst direkt, wie effizient spaetere Analyse- oder Batchprozesse arbeiten. Damit wird klar, warum Block D nicht isoliert vom spaeteren Verarbeitungsoekosystem gelesen werden darf.
+
+\section{DFS ist nicht einfach ein grosses NAS}
+Ein NAS ist im Alltagsverstaendnis oft ein zentral erreichbarer Dateispeicher. Ein Distributed File System geht deutlich weiter. Es verteilt Daten in Bloecke, verwaltet Replikation, erlaubt parallelen Zugriff ueber viele Knoten und traegt eine Architekturidee fuer grossskalige Datenverarbeitung. Diese Abgrenzung ist wichtig, weil Studierende sonst bekannte Begriffe aus dem IT-Alltag auf HDFS uebertragen und damit die Besonderheit des Modells verlieren.
+
+Gerade fuer die Klausur ist dieser Unterschied hilfreich. Wenn gefragt wird, warum ein DFS keine simple Erweiterung eines lokalen File Systems ist, sollte nicht nur \glqq mehr Speicher\grqq\ genannt werden. Wichtiger sind Verteilung, Blockorganisation, Metadatenverwaltung, Fehlertoleranz und Datenlokalitaet.
+
+\section{Warum die Blockidee den Zugriff bereits praegt}
+Dateien in grosse Bloecke zu zerlegen, ist nicht bloss eine interne Verwaltungsentscheidung. Die Blockidee praegt bereits die Art von Zugriffen, fuer die das System stark wird. Ein Distributed File System wie HDFS ist auf grosse, eher sequentielle Datenstroeme ausgelegt. Diese Zugriffslogik passt gut zu Batch-Analyse, ETL-Pipelines oder umfangreichen Scan-Operationen. Sie passt deutlich schlechter zu Szenarien, in denen sehr viele winzige Dateien mit minimaler Einzellatenz bedient werden muessen.
+
+Didaktisch ist das bedeutsam, weil Studierende haeufig von vertrauten Dateisystemerwartungen ausgehen. Im Alltag wirkt ein Dateisystem oft wie eine universelle Ablage. In der Big-Data-Perspektive wird aber sichtbar, dass Speicherstrukturen immer auch bestimmte Zugriffswelten bevorzugen. Wer diese Verbindung zwischen Speicherform und Zugriff versteht, erkennt spaeter leichter, warum HDFS und Object Stores andere Staerken haben als lokale Dateisysteme oder transaktionale Datenbanken.
+
+\section{Wann ein DFS unpassend waere}
+Gerade fuer die Einordnung ist nicht nur wichtig, wann ein Distributed File System stark ist, sondern auch, wann es die falsche Antwort waere. Wenn ein System vor allem sehr kleine Dateien mit niedriger Einzellatenz bedienen soll, wenn transaktionale Punktzugriffe dominieren oder wenn komplexe Fachabfragen ueber strukturierte Datensaetze im Vordergrund stehen, dann ist ein DFS meist nicht die natuerlichste Wahl. Die Architektur zielt nicht auf minimale Reaktionszeit pro Datei, sondern auf robusten Umgang mit grossen Datenmengen im verteilten Betrieb.
+
+Dieser Negativvergleich hilft auch in der Klausur. Eine gute Antwort zu UE14 muss nicht behaupten, ein DFS sei immer besser als ein lokales File System oder ein NAS. Staerker ist die Aussage, dass ein DFS fuer eine klar bestimmte Problemklasse gebaut wird. Wer diese Problemklasse benennen kann, zeigt Verstaendnis. Wer nur das Schlagwort \glqq verteilt\grqq\ wiederholt, bleibt zu oberflaechlich.
+
+\section{Typische Fehlvorstellungen}
+Eine erste Fehlvorstellung lautet, ein Distributed File System sei nur ein grosses NAS. Eine zweite besteht darin, den NameNode fuer den Speicherort aller Daten zu halten. Tatsaechlich speichert er vor allem Metadaten. Eine dritte Fehlvorstellung liest Datenlokalitaet als technische Kleinigkeit. In Wahrheit traegt sie direkt zur Leistungsfaehigkeit verteilter Verarbeitung bei.
+
+\section{Wie argumentiere ich in der Klausur?}
+Eine gute Klausurantwort zu UE14 beginnt mit der Problemseite: grosse Datenmengen, paralleler Durchsatz und Ausfall einzelner Knoten. Danach folgt die Architekturantwort: Bloecke, NameNode, DataNodes, Replikation. Erst im letzten Schritt sollten Details wie grosse Blockgroessen oder Datenlokalitaet eingeordnet werden. Diese Reihenfolge verhindert auswendig gelernte Produktbeschreibungen ohne Problembezug.
+
+Beim Operator \textbf{erklaeren} sollte sichtbar werden, welche Anforderung durch welches Architekturprinzip adressiert wird. Beim Operator \textbf{vergleichen} bietet sich das Gegenueber lokales FS versus DFS an. Beim Operator \textbf{einordnen} hilft der Merksatz: Ein DFS wird stark, wenn grosse Datenmengen robust und mit hohem Durchsatz ueber viele Knoten organisiert werden muessen.
+
+\section*{Zusammenfassung}
+UE14 zeigt Distributed File Systems als Antwort auf eine bestimmte Problemklasse: grosse Datenmengen, hoher Durchsatz und der Wunsch, Ausfaelle einzelner Maschinen abzufangen. HDFS dient dabei als Grundmodell mit Bloecken, NameNode und DataNodes. Grosse Blockgroessen und Datenlokalitaet sind keine Detailspielereien, sondern direkt aus der Zielsetzung des Systems ableitbar. Damit schafft UE14 die konzeptionelle Basis fuer alle folgenden DFS- und Object-Store-UEs.
+
+\end{document}

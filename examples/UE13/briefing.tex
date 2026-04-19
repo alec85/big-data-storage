@@ -1,0 +1,99 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE13}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} Aus einzelnen NoSQL-Typen eine belastbare Vergleichs- und Auswahlkompetenz entwickeln.\\
+\textbf{Leitfrage:} Welcher NoSQL-Typ passt zu welchem Problem?
+
+\section*{Einordnung in den Block}
+UE13 schliesst Block C didaktisch ab. Nach den Vertiefungen zu Key-Value, Document, Wide Column und Konsistenz geht es nun nicht mehr um einzelne Begriffe, sondern um Auswahl. Diese UE ist deshalb bewusst klausurnah, ohne zur bloßen Pruefungssimulation zu werden. Studierende sollen merken, dass sie die bisherigen Typen nicht nur wiedererkennen, sondern gegeneinander abwaegen und in Use Cases einsetzen koennen.
+
+\section*{Roter Faden}
+Starten Sie mit drei Fallbeispielen, damit der Vergleich nicht abstrakt beginnt. Danach legen Sie einen knappen Vergleichsrahmen fest: Modell, Abfrage, Konsistenz, Skalierung. Im Hauptteil sollten die Typen bewusst knapp und vergleichend behandelt werden, nicht noch einmal als Mini-Einzelvorlesungen. Die Interaktion ist zentral, weil dort die Begruendungslogik geuebt wird. Im letzten Drittel fuehren Sie von der Typwahl zur Modellskizze und schliessen mit einem klaren Transfer auf gemischte Architekturen.
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item 0--5 Min: Einstieg ueber drei Use Cases
+  \item 5--15 Min: Vergleichsrahmen und Matrix
+  \item 15--25 Min: Vier Typen knapp und gegeneinander
+  \item 25--33 Min: Interaktion zur Use-Case-Zuordnung
+  \item 33--40 Min: Modellskizze und Transfer
+  \item 40--45 Min: Wissenssicherung
+\end{itemize}
+
+\section*{Was unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item Der dominierende Workload ist der richtige Startpunkt fuer die Typwahl.
+  \item Kein NoSQL-Typ ist universell stark.
+  \item Gute Begruendungen nennen Staerke, Grenze und Preis der Fehlwahl.
+\end{itemize}
+
+\section*{Didaktische Stolperstellen}
+\textbf{Stolperstelle 1:} Studierende wollen oft sofort ein Produkt oder einen Typ nennen.\\
+\textbf{Hinweis:} Fragen Sie konsequent zuerst nach dem Zugriffsmuster.
+
+\textbf{Stolperstelle 2:} Document wird reflexhaft als \glqq flexibel, also passend\grqq\ behandelt.\\
+\textbf{Hinweis:} Halten Sie Gegenbeispiele sichtbar, etwa Graphpfade oder reine Key-Zugriffe.
+
+\textbf{Stolperstelle 3:} Vergleich wird als Aufzaehlung von Schlagworten verstanden.\\
+\textbf{Hinweis:} Verlangen Sie immer mindestens ein gemeinsames Kriterium, an dem verglichen wird.
+
+\section*{Erwartbare Rueckfragen}
+\textbf{Warum nicht immer einen Document Store nehmen?}\\
+Antwortlogik: Weil Dokumente nur dann natuerlich sind, wenn Objekt- und Zugriffseinheit zusammenfallen.
+
+\textbf{Kann eine Architektur mehrere Typen verwenden?}\\
+Antwortlogik: Ja, wenn mehrere sehr unterschiedliche Zugriffswelten gleichzeitig bedient werden muessen.
+
+\textbf{Muss ich Graph wirklich kennen, obwohl er nur ueberblicksartig vorkam?}\\
+Antwortlogik: Ja, aber nur auf dem Niveau seiner natuerlichen Staerke bei Beziehungen und Pfaden.
+
+\section*{Interaktion: Erwartungshorizont}
+Bei der Zuordnungsaufgabe sollten mehrere plausible Begruendungen zugelassen werden, solange Zugriff und Fachlogik sauber erklaert werden. Es geht nicht um ein reines richtig/falsch, sondern darum, ob die Begruendung den Typ natuerlich aus dem Use Case ableitet. Sammeln Sie Begruendungen sichtbar und markieren Sie, welche den Workload, welche das Modell und welche die Grenzen ansprechen.
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Vergleichsmatrix:} \glqq Wir vergleichen hier keine Produkte, sondern natuerliche Staerken verschiedener Modelltypen.\grqq
+
+\textbf{Hero-Folie zum Workload:} \glqq Wer beim Typ beginnt, ist oft schon zu frueh. Zuerst kommt die Frage nach dem Zugriff.\grqq
+
+\textbf{Modellskizze-Folie:} \glqq Eine gute Wahl endet nicht beim Namen des Typs, sondern fuehrt zu einem plausiblen Objekt- oder Schluesselbild.\grqq
+
+\section*{Hinweise fuer Uebergaenge}
+Der Uebergang aus UE12 kann lauten: \glqq Jetzt kennen wir nicht nur Typen, sondern auch ihre Konsistenz- und Replikationsfolgen. Daraus wird nun eine echte Auswahlfrage.\grqq Der Uebergang zu Block D darf betonen, dass auch verteilte Dateisysteme spaeter wieder ueber Workload und Architekturlogik eingeordnet werden.
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Verstaendnis zeigt sich daran, dass Studierende nicht nur Typen nennen, sondern dazu sagen koennen, welche Frage der Typ gut beantwortet und wo seine Grenze liegt. Ein Warnsignal ist, wenn fast jede Antwort auf \glqq flexibel\grqq, \glqq schnell\grqq\ oder \glqq skalierbar\grqq\ zusammenschrumpft.
+
+\section*{Kuerzungsoptionen}
+Wenn Zeit fehlt, kuerzen Sie zuerst die zweite Modellskizzenphase und danach den Transfer auf Multi-Model-Ideen. Nicht kuerzen sollten Sie den Vergleichsrahmen, die Interaktion und die Wissenssicherung.
+
+\section*{Typische Fehlvorstellungen}
+\begin{itemize}[leftmargin=*]
+  \item Ein NoSQL-Typ koenne alle Use Cases gleich gut tragen.
+  \item Vergleich sei nur eine Liste aus Vorteilen und Nachteilen.
+  \item Der Datentyp sei wichtiger als der Workload.
+\end{itemize}
+
+\section*{Diskussionsmanagement}
+Wenn die Diskussion zu stark in Einzelfaelle oder Produktnamen abgleitet, bringen Sie sie mit der Rueckfrage zurueck: \glqq Welche Frage an die Daten ist hier eigentlich dominant?\grqq Diese Rueckfrage traegt fast die gesamte UE.
+
+\end{document}

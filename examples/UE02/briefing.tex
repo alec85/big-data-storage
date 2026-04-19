@@ -2,6 +2,7 @@
 \usepackage[a4paper,margin=2.2cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
 \usepackage{lmodern}
 \usepackage{microtype}
 \usepackage{enumitem}
@@ -26,6 +27,12 @@ und Nutzung. Die Lernziele sind bewusst niedrigschwellig (Verstehen/Anwenden), w
 als Fundament fuer spaetere Detailthemen dient. Am Ende sollen die Studierenden in der Lage
 sein, bei einem Fallbeispiel die dominanten Zugriffe zu benennen und daraus eine plausible
 Speicherlogik abzuleiten.
+
+\section*{Einordnung in Block A}
+UE02 leistet die fachliche Brücke zwischen der Kurslandkarte aus UE01 und den Architektur-Trade-offs
+der folgenden Einheiten. Wenn die Studierenden nach dieser Sitzung Datenform, Zugriffsmuster und
+Workload voneinander trennen können, ist die Basis für UE03 bis UE04 gelegt. Ohne diese Trennung
+drohen spätere Begriffe wie Partitionierung oder Konsistenz abstrakt zu bleiben.
 
 \section*{Detaillierter Erzaehlbogen}
 Beginnen Sie mit dem Zwei-Welten-Fall (Orders vs Clickstream), um eine klare Spannung zu
@@ -53,6 +60,13 @@ beschrieben werden. Die UE endet mit einer Transferfolie und einer kurzen Wissen
 
 Puffer: Wenn die Diskussion lebhaft ist, kuerzen Sie die OLTP/OLAP-Vertiefung, nicht die
 Interaktion. Die Interaktion ist didaktisch zentral.
+
+\section*{Was inhaltlich unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item Datenform und Zugriffsmuster sind nicht dasselbe.
+  \item Speicherwahl wird aus dominanten Zugriffen begründet, nicht aus Toolnamen.
+  \item OLTP und OLAP beschreiben unterschiedliche Zielkonflikte.
+\end{itemize}
 
 \section*{Formulierungsvorschlaege (zentrale Stellen)}
 \textbf{Einstieg:} ``Wir haben zwei Datenwelten, die sich im selben System treffen. Die Frage ist
@@ -103,6 +117,15 @@ Die Interaktion umfasst vier Szenarien. Erwartete Zuordnungen:
 
 Wenn Studierende alternative Zuordnungen nennen, fordern Sie eine Begruendung. Das Ziel ist
 nicht ``richtig/falsch'', sondern der Bezug auf das dominante Zugriffsmuster.
+
+\section*{Tafelbild- oder Skizzenhinweis}
+Wenn Sie spontan an der Tafel ergänzen möchten, reicht eine dreistufige Kette:
+\begin{center}
+  Datenform $\rightarrow$ Zugriffsmuster $\rightarrow$ Speicherlogik
+\end{center}
+Ergänzen Sie darunter für das ShopNow-Beispiel jeweils ein konkretes Artefakt: Orders, Events,
+Media. Diese Skizze hilft besonders dann, wenn die Gruppe beginnt, vorschnell konkrete Systeme
+zu diskutieren.
 
 \section*{Woran erkenne ich Verstaendnis im Raum?}
 Gutes Verstaendnis zeigt sich, wenn Studierende in ihren Begruendungen explizit Datenform und

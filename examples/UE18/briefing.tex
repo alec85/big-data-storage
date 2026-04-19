@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+
+\title{Dozentenbriefing: UE18}
+\author{Big Data Storage}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Lehrintention und Leitfrage}
+\textbf{Lehrintention:} Block D mit einer klaren Vergleichs- und Entscheidungslogik abschliessen, statt nur Technologien wiederholen zu lassen.\\
+\textbf{Leitfrage:} Wie entscheide ich zwischen DFS und Object Store in modernen Datenplattformen?
+
+\section*{Einordnung in den Block}
+UE18 ist die Verdichtungs-UE von Block D. Die Studierenden bringen nun HDFS, Object Stores, Begriffe wie Durability sowie erste Plattformvorstellungen mit. Die Aufgabe der UE besteht darin, dieses Wissen in eine Vergleichskompetenz zu ueberfuehren. Genau deshalb sollte die UE nicht wie eine weitere Einzelfall-UE wirken, sondern wie ein bewusster Abschluss mit Entscheidungsfokus.
+
+\section*{Roter Faden}
+Starten Sie mit dem Kontrast zweier Speicherwelten fuer dieselben Daten. Fuehren Sie dann einen festen Vergleichsrahmen ein. Danach folgt die moderne Architekturperspektive mit Data Lake und Lakehouse. Die Interaktion zu drei Use Cases soll die Kriterien auf echte Entscheidungen anwenden. Im Schlussdrittel geht es um Abwaegungen zwischen Performance, Kosten und Governance sowie um die Frage, ob HDFS damit \glqq ueberholt\grqq\ sei.
+
+\section*{Timing-Hinweise (45 Min)}
+\begin{itemize}[leftmargin=*]
+  \item 0--5 Min: Einstieg ueber Speicherkontrast
+  \item 5--15 Min: Vergleichskriterien und Gegenueberstellung
+  \item 15--25 Min: Data Lake und Lakehouse
+  \item 25--33 Min: Interaktion zu drei Use Cases
+  \item 33--40 Min: Abwaegungen und Einordnung
+  \item 40--45 Min: Transfer und Wissenssicherung
+\end{itemize}
+
+\section*{Was unbedingt sitzen muss}
+\begin{itemize}[leftmargin=*]
+  \item DFS und Object Store muessen ueber gemeinsame Kriterien verglichen werden.
+  \item Data Lake bedeutet Trennung von Speicherbasis und spaeterer Verarbeitung.
+  \item Lakehouse ist in dieser UE nur als Konzept einer staerker organisierten Lake-Welt wichtig.
+  \item Eine Speicherentscheidung muss Workload, Plattformziel und Betriebslogik verbinden.
+\end{itemize}
+
+\section*{Didaktische Stolperstellen}
+\textbf{Stolperstelle 1:} Studierende geben nur Produkturteile ab.\\
+\textbf{Hinweis:} Fragen Sie immer nach dem Kriterium, das die Wahl tragen soll.
+
+\textbf{Stolperstelle 2:} Object Store wird pauschal als neue Standardantwort gesetzt.\\
+\textbf{Hinweis:} Halten Sie den Raum offen fuer Situationen, in denen DFS natuerlicher ist.
+
+\textbf{Stolperstelle 3:} Lakehouse wird als weiteres Produkt statt als Architekturidee gelesen.\\
+\textbf{Hinweis:} Betonen Sie die Hybridlogik und vermeiden Sie Produktdetails.
+
+\section*{Erwartbare Rueckfragen}
+\textbf{Ist HDFS heute ueberholt?}\\
+Antwortlogik: Nein. Es ist nicht universell, aber fuer bestimmte Workloads und Plattformformen weiterhin passend.
+
+\textbf{Warum sind Object Stores fuer Data Lakes so haeufig?}\\
+Antwortlogik: Weil sie als offene, stark skalierbare Speicherbasis gut zu mehreren Engines und Plattformnutzung passen.
+
+\textbf{Muss ein Lakehouse immer auf einem Object Store liegen?}\\
+Antwortlogik: Didaktisch reicht die Aussage, dass Lakehouse eine staerker organisierte Lake-Idee ist; konkrete Umsetzungen sind hier nicht der Fokus.
+
+\section*{Interaktion: Erwartungshorizont}
+Lassen Sie jede Gruppenentscheidung mit genau einem dominanten Kriterium begruenden. Wenn mehrere Kriterien genannt werden, ist das inhaltlich nicht falsch, aber die didaktische Uebung wird klarer, wenn ein Hauptkriterium benannt wird. So wird sichtbar, ob wirklich verstanden wurde, wie Entscheidungen zustande kommen.
+
+\section*{Sprechspur fuer zentrale Folien}
+\textbf{Hero-Folie:} \glqq Die bessere Speicherwahl ist kein Modeurteil, sondern eine Antwort auf Zugriff und Plattformlogik.\grqq
+
+\textbf{Vergleichsfolie:} \glqq Vergleiche werden erst dann sinnvoll, wenn dieselben Kriterien auf beide Optionen angewendet werden.\grqq
+
+\textbf{Data-Lake-Folie:} \glqq Der Speicher wird hier zur Basis fuer spaetere, moeglicherweise sehr unterschiedliche Verarbeitung.\grqq
+
+\textbf{Entscheidungsdreieck:} \glqq Man optimiert selten Performance, Kosten und Governance zugleich maximal.\grqq
+
+\section*{Hinweise fuer Uebergaenge}
+Der Uebergang aus UE17 kann lauten: \glqq Wir haben nun beide Speicherwelten gesehen. Jetzt geht es nicht mehr um neue Begriffe, sondern darum, wie man zwischen ihnen entscheidet.\grqq Der Uebergang aus Block D in spaetere UEs sollte andeuten, dass diese Entscheidungslogik fuer weitere Architekturszenarien wieder gebraucht wird.
+
+\section*{Woran erkenne ich Verstaendnis im Raum?}
+Verstaendnis zeigt sich daran, dass Studierende Entscheidungen nicht mehr ueber Schlagworte wie \glqq modern\grqq, \glqq cloud\grqq\ oder \glqq schnell\grqq\ treffen, sondern ueber Zugriff, Plattformlogik, Kosten und Governance. Ein Warnsignal ist, wenn alle Faelle automatisch beim Object Store landen oder wenn HDFS nur als veraltetes Sonderthema beschrieben wird.
+
+\section*{Kuerzungsoptionen}
+Wenn Zeit fehlt, kuerzen Sie zuerst die Lakehouse-Einordnung und danach die ausfuehrlichere Dreiecks-Diskussion. Nicht kuerzen sollten Sie die Vergleichsfolie, die Interaktion, die Entscheidungslogik und die Wissenssicherung.
+
+\section*{Typische Fehlvorstellungen}
+\begin{itemize}[leftmargin=*]
+  \item Object Store sei immer die bessere Wahl.
+  \item Ein Data Lake sei einfach nur ein grosser Speicherort.
+  \item Lakehouse sei eine dritte Speichergrundform.
+  \item Vergleiche koennten ohne feste Kriterien gefuehrt werden.
+\end{itemize}
+
+\section*{Diskussionsmanagement}
+Wenn Diskussionen in Lagerbildung kippen, brechen Sie diese mit einer Rueckfrage auf: \glqq Welches Kriterium entscheidet hier wirklich?\grqq Diese Rueckfrage fuehrt fast immer zur didaktisch produktiven Vergleichsebene zurueck.
+
+\end{document}
